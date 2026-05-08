@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform, StatusBar, StyleSheet, View } from "react-native";
+import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
 import type { InitialState } from "@react-navigation/native";
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -38,7 +38,7 @@ export default function App() {
 type AppBootstrap = "loading" | "onboarding" | "main";
 
 function AppContent() {
-  const { themeMode, colors, direction } = useAppPreferences();
+  const { themeMode, colors, direction, t } = useAppPreferences();
   const appTheme = createAppTheme(themeMode);
   const paperTheme = createPaperTheme(themeMode);
   const [bootstrap, setBootstrap] = useState<AppBootstrap>("loading");
@@ -83,7 +83,12 @@ function AppContent() {
             backgroundColor="transparent"
             barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
           />
-          {bootstrap === "loading" ? null : bootstrap === "onboarding" ? (
+          {bootstrap === "loading" ? (
+            <View style={styles.loadingShell}>
+              <Text style={[styles.loadingTitle, { color: colors.textPrimary }]}>{t("onboarding.appName")}</Text>
+              <Text style={[styles.loadingBody, { color: colors.textSecondary }]}>{t("app.loading")}</Text>
+            </View>
+          ) : bootstrap === "onboarding" ? (
             <OnboardingPanel
               onContinue={async () => {
                 await setOnboardingComplete();
@@ -110,5 +115,23 @@ function AppContent() {
 const styles = StyleSheet.create({
   appRoot: {
     flex: 1,
+  },
+  loadingShell: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  loadingTitle: {
+    fontSize: 28,
+    fontWeight: "800",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  loadingBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
+    textAlign: "center",
   },
 });

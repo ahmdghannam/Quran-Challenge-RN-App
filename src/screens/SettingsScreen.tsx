@@ -3,20 +3,20 @@ import { SegmentedButtons, Switch, Text } from "react-native-paper";
 import { useState } from "react";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AnimatedCard } from "../components/AnimatedCard";
-import { AppDialog } from "../components/AppDialog";
+import { AppDialog, AppDialogAction } from "../components/AppDialog";
 import { ChevronListRow } from "../components/ChevronListRow";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
-import { registerForPushNotificationsAsync, scheduleTestChallengeNotification } from "../services/notificationService";
+import { cancelAllChallengeNotifications, registerForPushNotificationsAsync, scheduleTestChallengeNotification } from "../services/notificationService";
+import { resetLocalData } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
 
 export function SettingsScreen({ navigation }: Props) {
-  const { colors, isRtl, language, setLanguage, themeMode, setThemeMode, t } = useAppPreferences();
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
+  const { colors, isRtl, language, reducedMotion, setLanguage, setReducedMotion, themeMode, setThemeMode, t } = useAppPreferences();
+  const [notice, setNotice] = useState<{ title: string; message: string; actions?: AppDialogAction[] } | null>(null);
 
   const dismissNotice = () => setNotice(null);
 
@@ -28,6 +28,35 @@ export function SettingsScreen({ navigation }: Props) {
     }
     await scheduleTestChallengeNotification(4000);
     setNotice({ title: t("settings.notifTestOkTitle"), message: t("settings.notifTestOkBody") });
+  };
+
+  const resetData = async (resetOnboarding = false) => {
+    await resetLocalData({ resetOnboarding });
+    await cancelAllChallengeNotifications();
+    setNotice({ title: t("settings.resetDoneTitle"), message: t("settings.resetDoneBody") });
+  };
+
+  const confirmReset = () => {
+    setNotice({
+      title: t("settings.resetConfirmTitle"),
+      message: t("settings.resetConfirmBody"),
+      actions: [
+        { label: t("common.cancel"), onPress: dismissNotice },
+        {
+          label: t("settings.resetWithOnboarding"),
+          onPress: () => {
+            void resetData(true);
+          },
+        },
+        {
+          label: t("settings.resetConfirmAction"),
+          variant: "primary",
+          onPress: () => {
+            void resetData(false);
+          },
+        },
+      ],
+    });
   };
 
   return (
@@ -74,9 +103,7 @@ export function SettingsScreen({ navigation }: Props) {
         <ChevronListRow
           icon="backup-restore"
           label={t("settings.resetData")}
-          onPress={() =>
-            setNotice({ title: t("settings.resetPlaceholderTitle"), message: t("settings.resetPlaceholderBody") })
-          }
+          onPress={confirmReset}
         />
       </View>
 
@@ -85,7 +112,7 @@ export function SettingsScreen({ navigation }: Props) {
         onDismiss={dismissNotice}
         title={notice?.title ?? ""}
         message={notice?.message ?? ""}
-        actions={[{ label: t("common.ok"), variant: "primary", onPress: dismissNotice }]}
+        actions={notice?.actions ?? [{ label: t("common.ok"), variant: "primary", onPress: dismissNotice }]}
       />
     </Screen>
   );

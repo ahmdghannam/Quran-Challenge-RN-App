@@ -9,9 +9,9 @@ import { HomeBottomNav } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
-import { loadChallengeConfig } from "../services/storageService";
+import { loadChallengeConfig, loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
-import { ChallengeConfig } from "../types/challenge";
+import { ChallengeConfig, UserProgress } from "../types/challenge";
 import { layout } from "../theme/layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
@@ -19,10 +19,12 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 export function HomeScreen({ navigation }: Props) {
   const { colors, t } = useAppPreferences();
   const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig | null>(null);
+  const [progress, setProgress] = useState<UserProgress | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       void loadChallengeConfig().then(setChallengeConfig);
+      void loadUserProgress().then(setProgress);
     }, [])
   );
 
@@ -38,6 +40,8 @@ export function HomeScreen({ navigation }: Props) {
           .replace("{end}", challengeConfig.random.windowEnd)
       : null;
   const hasReminderCopy = Boolean(scheduledLine ?? randomLine);
+  const streakLine = t("home.streakLine").replace("{count}", String(progress?.streakDays ?? 0));
+  const completedLine = t("home.completedLine").replace("{count}", String(progress?.completedCount ?? 0));
 
   return (
     <Screen respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
@@ -53,6 +57,8 @@ export function HomeScreen({ navigation }: Props) {
           <AnimatedCard variant="featured" delay={40} style={styles.todayCard}>
             <View style={styles.emptyState}>
               <MaterialCommunityIcons name="book-open-page-variant-outline" size={48} color={colors.primary} style={styles.emptyIcon} />
+              <Text style={[styles.streakLine, { color: colors.textPrimary }]}>{streakLine}</Text>
+              <Text style={[styles.completedLine, { color: colors.textSecondary }]}>{completedLine}</Text>
               {hasReminderCopy ? (
                 <View style={styles.statusLines}>
                   {scheduledLine ? (
@@ -76,6 +82,11 @@ export function HomeScreen({ navigation }: Props) {
               onPress={() => navigation.navigate("ScheduledSetup")}
             />
             <ChevronListRow icon="shuffle-variant" label={t("home.randomRow")} onPress={() => navigation.navigate("RandomSetup")} />
+          </View>
+          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.sessionMode")}</SectionEyebrow>
+          <View style={styles.listBlock}>
+            <ChevronListRow icon="numeric-5-circle-outline" label={t("home.session5")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })} />
+            <ChevronListRow icon="numeric-10-circle-outline" label={t("home.session10")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })} />
           </View>
         </View>
         <HomeBottomNav
@@ -119,8 +130,20 @@ const styles = StyleSheet.create({
     minHeight: 160,
   },
   emptyIcon: {
-    marginBottom: 16,
+    marginBottom: 12,
     opacity: 0.9,
+  },
+  streakLine: {
+    fontSize: 20,
+    fontWeight: "800",
+    textAlign: "center",
+    marginBottom: 4,
+  },
+  completedLine: {
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 15,

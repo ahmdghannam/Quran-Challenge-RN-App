@@ -21,7 +21,7 @@ const ROUND_DURATION = 45;
 const MIN_HISTORY_CONSUMED_RATIO = 0.1;
 
 export function ChallengeScreen({ route, navigation }: Props) {
-  const { colors, isRtl, t, language } = useAppPreferences();
+  const { colors, isRtl, reducedMotion, t, language } = useAppPreferences();
   const paperTheme = useTheme();
   const challengeInputTheme = {
     ...paperTheme,
@@ -35,8 +35,11 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const [feedbackTone, setFeedbackTone] = useState<"success" | "error" | null>(null);
   const [revealAnswer, setRevealAnswer] = useState(false);
   const [remainingSec, setRemainingSec] = useState(ROUND_DURATION);
+  const [sessionResolvedCount, setSessionResolvedCount] = useState(0);
+  const [sessionCorrectCount, setSessionCorrectCount] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulse = useSharedValue(1);
+  const sessionTotal = route.params.sessionTotal;
 
   const roundIdRef = useRef(0);
   const lastPersistedRoundIdRef = useRef<number | null>(null);
@@ -45,6 +48,26 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const flagsRef = useRef({ correct: false, timeout: false, wrong: false });
   const remainingSecRef = useRef(ROUND_DURATION);
   const deadlineRef = useRef<number | null>(null);
+  const sessionRecordedRoundIdRef = useRef<number | null>(null);
+
+  const modeLabel =
+    route.params.mode === "instant"
+      ? t("challenge.modeInstantLabel")
+      : route.params.mode === "scheduled"
+        ? t("challenge.modeScheduledLabel")
+        : t("challenge.modeRandomLabel");
+  const sessionComplete = Boolean(sessionTotal && sessionResolvedCount >= sessionTotal);
+  const challengeSubtitle = sessionTotal
+    ? t("challenge.sessionSubtitle")
+        .replace("{current}", String(Math.min(sessionResolvedCount + 1, sessionTotal)))
+        .replace("{total}", String(sessionTotal))
+        .replace("{correct}", String(sessionCorrectCount))
+    : `${t("challenge.mode")}: ${modeLabel}`;
+  const sessionScore = sessionTotal
+    ? t("challenge.sessionScore")
+        .replace("{correct}", String(sessionCorrectCount))
+        .replace("{total}", String(sessionTotal))
+    : "";
 
   useEffect(() => {
     ayahRef.current = ayah;
@@ -91,6 +114,20 @@ export function ChallengeScreen({ route, navigation }: Props) {
     }
   }, []);
 
+  const recordSessionRound = useCallback(
+    (correct: boolean) => {
+      if (!sessionTotal || sessionRecordedRoundIdRef.current === roundIdRef.current) {
+        return;
+      }
+      sessionRecordedRoundIdRef.current = roundIdRef.current;
+      setSessionResolvedCount((prev) => Math.min(prev + 1, sessionTotal));
+      if (correct) {
+        setSessionCorrectCount((prev) => prev + 1);
+      }
+    },
+    [sessionTotal]
+  );
+
   const applyTimeoutUi = useCallback(() => {
     if (flagsRef.current.correct || flagsRef.current.timeout) {
       return;
@@ -99,10 +136,11 @@ export function ChallengeScreen({ route, navigation }: Props) {
     remainingSecRef.current = 0;
     setRemainingSec(0);
     void finalizeRound(roundIdRef.current);
+    recordSessionRound(false);
     setFeedbackTone("error");
     setFeedback(t("challenge.timeout"));
     setRevealAnswer(true);
-  }, [finalizeRound, t]);
+  }, [finalizeRound, recordSessionRound, t]);
 
   const tick = useCallback(() => {
     const d = deadlineRef.current;
@@ -127,6 +165,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
   }, [clearTimer, tick]);
 
   const loadAyah = async () => {
+    if (sessionComplete) {
+      return;
+    }
     clearTimer();
     await finalizeRound(roundIdRef.current);
 
@@ -144,20 +185,23 @@ export function ChallengeScreen({ route, navigation }: Props) {
       setAyah(payload);
       startTimer();
     } catch {
-      setError("Could not load challenge ayah. Please try again.");
+      setError(t("challenge.loadError"));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    setSessionResolvedCount(0);
+    setSessionCorrectCount(0);
+    sessionRecordedRoundIdRef.current = null;
     void loadAyah();
     return () => {
       clearTimer();
       deadlineRef.current = null;
       void finalizeRound(roundIdRef.current);
     };
-  }, [route.params.mode, finalizeRound, clearTimer]);
+  }, [route.params.mode, route.params.sessionTotal, finalizeRound, clearTimer]);
 
   useFocusEffect(
     useCallback(() => {
@@ -228,6 +272,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
       deadlineRef.current = null;
       flagsRef.current.correct = true;
       void finalizeRound(roundIdRef.current);
+      recordSessionRound(true);
       setFeedbackTone("success");
       setFeedback(`${t("challenge.correct")} ${ayah.surahNameEnglish}.`);
       setRevealAnswer(true);
@@ -246,6 +291,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
     deadlineRef.current = null;
     flagsRef.current.wrong = true;
     void finalizeRound(roundIdRef.current);
+    recordSessionRound(false);
+    setFeedbackTone("error");
+    setFeedback(t("challenge.revealRecorded"));
     setRevealAnswer(true);
   };
 
@@ -258,7 +306,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
             ? t("challenge.titleScheduled")
             : t("challenge.titleRandom")
       }
-      subtitle={`${t("challenge.mode")}: ${route.params.mode}`}
+      subtitle={challengeSubtitle}
       onBack={() => navigation.goBack()}
     >
       <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
@@ -280,7 +328,16 @@ export function ChallengeScreen({ route, navigation }: Props) {
           <PrimaryButton label={t("challenge.retry")} onPress={() => void loadAyah()} />
         </AnimatedCard>
       )}
-      {!loading && ayah && (
+      {!loading && sessionComplete && (
+        <AnimatedCard variant="featured" delay={80}>
+          <Text style={[styles.sessionCompleteTitle, { color: colors.textPrimary }]}>{t("challenge.sessionCompleteTitle")}</Text>
+          <Text style={[styles.sessionCompleteBody, { color: colors.textSecondary }]}>
+            {t("challenge.sessionCompleteBody").replace("{score}", sessionScore)}
+          </Text>
+          <PrimaryButton label={t("challenge.finish")} onPress={() => navigation.navigate("Home")} />
+        </AnimatedCard>
+      )}
+      {!loading && ayah && !sessionComplete && (
         <>
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={90}>
@@ -308,10 +365,10 @@ export function ChallengeScreen({ route, navigation }: Props) {
             {!revealAnswer ? (
               <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
             ) : null}
-            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} variant="secondary" />
+            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} variant={revealAnswer ? "primary" : "secondary"} />
             {feedback ? (
               <Animated.View
-                entering={FadeIn.duration(220)}
+                entering={reducedMotion ? undefined : FadeIn.duration(220)}
                 style={[
                   styles.feedbackWrap,
                   { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
@@ -338,6 +395,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
                 <Text style={[styles.answerRevealText, { color: colors.textPrimary }]}>
                   {t("challenge.answerReveal")} {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
                 </Text>
+                <Text style={[styles.answerRevealHint, { color: colors.textSecondary }]}>
+                  {t("challenge.revealCountsIncorrect")}
+                </Text>
               </View>
             ) : null}
             <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
@@ -359,6 +419,18 @@ const styles = StyleSheet.create({
   progressMeta: { fontSize: 16, fontWeight: "800" },
   progressBar: { height: 10, borderRadius: 99 },
   loader: { marginVertical: 16 },
+  sessionCompleteTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  sessionCompleteBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 14,
+    textAlign: "center",
+  },
   ayahHint: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
   arabic: {
     fontSize: 34,
@@ -389,6 +461,12 @@ const styles = StyleSheet.create({
   },
   answerRevealText: {
     fontWeight: "700",
+  },
+  answerRevealHint: {
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 6,
+    fontWeight: "500",
   },
   hint: { fontSize: 12, lineHeight: 18, marginTop: 4 },
   error: { marginBottom: 12, fontWeight: "600" },

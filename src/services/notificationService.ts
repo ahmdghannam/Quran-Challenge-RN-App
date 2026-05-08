@@ -35,12 +35,12 @@ export async function registerForPushNotificationsAsync(): Promise<boolean> {
 export async function applyChallengeNotificationSchedule(config: ChallengeConfig): Promise<void> {
   try {
     await ensureNotificationChannel();
-    await Notifications.cancelAllScheduledNotificationsAsync();
-
     const errors = validateChallengeConfig(config);
     if (errors.length > 0) {
       return;
     }
+
+    await Notifications.cancelAllScheduledNotificationsAsync();
 
     if (config.scheduled.enabled) {
       const times = uniqueSortedTimes(config.scheduled.times);
@@ -116,4 +116,8 @@ export async function scheduleTestChallengeNotification(delayMs = 4000): Promise
 
 export async function cancelNotification(id: string): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(id);
+}
+
+export async function cancelAllChallengeNotifications(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
 }

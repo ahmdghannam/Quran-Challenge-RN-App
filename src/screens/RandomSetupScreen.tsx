@@ -48,6 +48,7 @@ export function RandomSetupScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowWindow")}</SectionEyebrow>
       <AnimatedCard delay={110}>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.windowLabel")}</Text>
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("random.windowHint")}</Text>
         <TimePickerField label={t("random.windowStart")} value={start} onChange={setStart} />
         <TimePickerField label={t("random.windowEnd")} value={end} onChange={setEnd} />
       </AnimatedCard>
@@ -128,6 +129,7 @@ export function RandomSetupScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
+  hint: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",

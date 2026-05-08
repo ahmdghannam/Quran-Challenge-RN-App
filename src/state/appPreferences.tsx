@@ -15,6 +15,11 @@ type TranslationKey =
   | "home.noChallenge"
   | "home.configScheduled"
   | "home.configRandom"
+  | "home.streakLine"
+  | "home.completedLine"
+  | "home.sessionMode"
+  | "home.session5"
+  | "home.session10"
   | "home.scheduling"
   | "home.scheduledRow"
   | "home.randomRow"
@@ -38,6 +43,17 @@ type TranslationKey =
   | "challenge.incorrect"
   | "challenge.timeout"
   | "challenge.answerReveal"
+  | "challenge.revealRecorded"
+  | "challenge.revealCountsIncorrect"
+  | "challenge.loadError"
+  | "challenge.modeInstantLabel"
+  | "challenge.modeScheduledLabel"
+  | "challenge.modeRandomLabel"
+  | "challenge.sessionSubtitle"
+  | "challenge.sessionScore"
+  | "challenge.sessionCompleteTitle"
+  | "challenge.sessionCompleteBody"
+  | "challenge.finish"
   | "challenge.retry"
   | "settings.title"
   | "settings.subtitle"
@@ -53,12 +69,16 @@ type TranslationKey =
   | "settings.reducedMotion"
   | "settings.testNotif"
   | "settings.resetData"
+  | "settings.resetConfirmTitle"
+  | "settings.resetConfirmBody"
+  | "settings.resetConfirmAction"
+  | "settings.resetDoneTitle"
+  | "settings.resetDoneBody"
+  | "settings.resetWithOnboarding"
   | "settings.notifDeniedTitle"
   | "settings.notifDeniedBody"
   | "settings.notifTestOkTitle"
   | "settings.notifTestOkBody"
-  | "settings.resetPlaceholderTitle"
-  | "settings.resetPlaceholderBody"
   | "history.title"
   | "history.subtitle"
   | "history.eyebrow"
@@ -98,6 +118,7 @@ type TranslationKey =
   | "random.eyebrowCount"
   | "random.enableLabel"
   | "random.windowLabel"
+  | "random.windowHint"
   | "random.windowStart"
   | "random.windowEnd"
   | "random.countLabel"
@@ -109,9 +130,13 @@ type TranslationKey =
   | "onboarding.chip"
   | "onboarding.appName"
   | "onboarding.heroBody"
+  | "onboarding.remindersTitle"
+  | "onboarding.remindersBody"
+  | "onboarding.privacyBody"
   | "onboarding.cardTitle"
   | "onboarding.cardBody"
-  | "onboarding.cta";
+  | "onboarding.cta"
+  | "app.loading";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -124,6 +149,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.noChallenge": "No challenge configured yet. Start instantly or set your daily rhythm.",
     "home.configScheduled": "Scheduled: {times}",
     "home.configRandom": "Random: {count}/day · {start}–{end}",
+    "home.streakLine": "{count}-day streak",
+    "home.completedLine": "{count} correct challenges completed",
+    "home.sessionMode": "Session mode",
+    "home.session5": "5-round session",
+    "home.session10": "10-round session",
     "home.scheduling": "Challenge Scheduling",
     "home.scheduledRow": "Scheduled challenge",
     "home.randomRow": "Random reminder challenge",
@@ -147,6 +177,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.incorrect": "Not quite. Try again or reveal the answer.",
     "challenge.timeout": "Time up. Reveal the answer and try the next Ayah.",
     "challenge.answerReveal": "Answer:",
+    "challenge.revealRecorded": "Attempt recorded.",
+    "challenge.revealCountsIncorrect": "Revealing the answer counts as an incorrect attempt. Your answer is locked for this round.",
+    "challenge.loadError": "Could not load challenge ayah. Please try again.",
+    "challenge.modeInstantLabel": "Instant",
+    "challenge.modeScheduledLabel": "Scheduled",
+    "challenge.modeRandomLabel": "Random reminder",
+    "challenge.sessionSubtitle": "Session {current}/{total} · {correct} correct",
+    "challenge.sessionScore": "{correct}/{total} correct",
+    "challenge.sessionCompleteTitle": "Session complete",
+    "challenge.sessionCompleteBody": "Final score: {score}. Start another session or review your history.",
+    "challenge.finish": "Finish session",
     "challenge.retry": "Retry",
     "settings.title": "Settings",
     "settings.subtitle": "Private by default",
@@ -162,12 +203,16 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.reducedMotion": "Reduced motion",
     "settings.testNotif": "Test notification permission",
     "settings.resetData": "Reset local data",
+    "settings.resetConfirmTitle": "Reset local data?",
+    "settings.resetConfirmBody": "This clears history, streaks, challenge settings, and scheduled notifications on this device.",
+    "settings.resetConfirmAction": "Reset",
+    "settings.resetDoneTitle": "Reset complete",
+    "settings.resetDoneBody": "History, streaks, challenge settings, and reminders were cleared.",
+    "settings.resetWithOnboarding": "Also show onboarding next launch",
     "settings.notifDeniedTitle": "Notifications",
     "settings.notifDeniedBody": "Permission was not granted. Enable notifications in system settings to use reminders.",
     "settings.notifTestOkTitle": "Test scheduled",
     "settings.notifTestOkBody": "A test notification is scheduled in about 4 seconds. Tap it to open a challenge.",
-    "settings.resetPlaceholderTitle": "Reset data",
-    "settings.resetPlaceholderBody": "Local reset will be available in a future update.",
     "history.title": "History & progress",
     "history.subtitle": "Track your growth daily",
     "history.eyebrow": "Activity",
@@ -207,20 +252,25 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.eyebrowCount": "Frequency",
     "random.enableLabel": "Enable random reminders",
     "random.windowLabel": "Window start and end",
+    "random.windowHint": "Random reminder times are generated inside this window and refreshed when the schedule syncs.",
     "random.windowStart": "Window opens",
     "random.windowEnd": "Window closes",
     "random.countLabel": "Challenges per day",
     "random.save": "Save random setup",
     "random.saveErrorTitle": "Could not save",
     "random.saveOkTitle": "Saved",
-    "random.saveOkBody": "Random reminders are scheduled for today and tomorrow.",
+    "random.saveOkBody": "Random reminders are scheduled for the upcoming week.",
     "onboarding.eyebrow": "Highlights",
     "onboarding.chip": "No login required",
     "onboarding.appName": "Quran Challenge",
     "onboarding.heroBody": "Train your memory with daily Ayah-based Surah guess challenges.",
+    "onboarding.remindersTitle": "Flexible reminders",
+    "onboarding.remindersBody": "Use fixed scheduled reminders or random reminder challenges inside a time window.",
+    "onboarding.privacyBody": "No account, no personal data, and progress stays on this device.",
     "onboarding.cardTitle": "Modern, focused, and gamified",
     "onboarding.cardBody": "Instant play, scheduled reminders, and random surprise challenges with smooth interactions.",
     "onboarding.cta": "Start journey",
+    "app.loading": "Preparing your Quran Challenge...",
   },
   ar: {
     "common.cancel": "إلغاء",
@@ -232,6 +282,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.noChallenge": "لا يوجد تحدي مضبوط حاليا. ابدأ الآن أو اضبط جدولك اليومي.",
     "home.configScheduled": "مجدول: {times}",
     "home.configRandom": "عشوائي: {count}/يوم · {start}–{end}",
+    "home.streakLine": "سلسلة {count} يوم",
+    "home.completedLine": "{count} تحديات صحيحة مكتملة",
+    "home.sessionMode": "جلسة تدريب",
+    "home.session5": "جلسة من 5 جولات",
+    "home.session10": "جلسة من 10 جولات",
     "home.scheduling": "جدولة التحديات",
     "home.scheduledRow": "تحدي مجدول",
     "home.randomRow": "تحدي التذكير العشوائي",
@@ -255,6 +310,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.incorrect": "ليست صحيحة بعد. حاول مرة أخرى أو انتقل لآية أخرى.",
     "challenge.timeout": "انتهى الوقت. جرّب آية جديدة.",
     "challenge.answerReveal": "الإجابة:",
+    "challenge.revealRecorded": "تم تسجيل المحاولة.",
+    "challenge.revealCountsIncorrect": "إظهار الإجابة يُحسب كمحاولة غير صحيحة. تم قفل الإجابة لهذه الجولة.",
+    "challenge.loadError": "تعذر تحميل آية التحدي. حاول مرة أخرى.",
+    "challenge.modeInstantLabel": "فوري",
+    "challenge.modeScheduledLabel": "مجدول",
+    "challenge.modeRandomLabel": "تذكير عشوائي",
+    "challenge.sessionSubtitle": "الجلسة {current}/{total} · {correct} صحيح",
+    "challenge.sessionScore": "{correct}/{total} صحيح",
+    "challenge.sessionCompleteTitle": "اكتملت الجلسة",
+    "challenge.sessionCompleteBody": "النتيجة النهائية: {score}. ابدأ جلسة أخرى أو راجع السجل.",
+    "challenge.finish": "إنهاء الجلسة",
     "challenge.retry": "إعادة المحاولة",
     "settings.title": "الإعدادات",
     "settings.subtitle": "خصوصيتك أولا",
@@ -270,12 +336,16 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.reducedMotion": "تقليل الحركة",
     "settings.testNotif": "اختبار إذن الإشعارات",
     "settings.resetData": "مسح البيانات المحلية",
+    "settings.resetConfirmTitle": "مسح البيانات المحلية؟",
+    "settings.resetConfirmBody": "سيتم مسح السجل والسلسلة وإعدادات التحديات والإشعارات المجدولة على هذا الجهاز.",
+    "settings.resetConfirmAction": "مسح",
+    "settings.resetDoneTitle": "تم المسح",
+    "settings.resetDoneBody": "تم مسح السجل والسلسلة وإعدادات التحديات والتذكيرات.",
+    "settings.resetWithOnboarding": "إظهار شاشة البداية عند التشغيل القادم",
     "settings.notifDeniedTitle": "الإشعارات",
     "settings.notifDeniedBody": "لم يُمنَح الإذن. فعّل الإشعارات من إعدادات النظام لاستخدام التذكيرات.",
     "settings.notifTestOkTitle": "تم جدولة الاختبار",
     "settings.notifTestOkBody": "سيتم إرسال إشعار تجريبي خلال نحو 4 ثوانٍ. اضغط عليه لفتح تحدٍ.",
-    "settings.resetPlaceholderTitle": "مسح البيانات",
-    "settings.resetPlaceholderBody": "ستتوفر إمكانية المسح المحلي في تحديث قادم.",
     "history.title": "السجل والتقدم",
     "history.subtitle": "تتبع نموك يوميا",
     "history.eyebrow": "النشاط",
@@ -315,20 +385,25 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.eyebrowCount": "عدد التحديات",
     "random.enableLabel": "تفعيل التذكيرات العشوائية",
     "random.windowLabel": "بداية ونهاية النافذة",
+    "random.windowHint": "يتم توليد أوقات التذكير العشوائي داخل هذه النافذة عند مزامنة الجدول.",
     "random.windowStart": "بداية النافذة",
     "random.windowEnd": "نهاية النافذة",
     "random.countLabel": "تحديات يوميا",
     "random.save": "حفظ الإعداد العشوائي",
     "random.saveErrorTitle": "تعذر الحفظ",
     "random.saveOkTitle": "تم الحفظ",
-    "random.saveOkBody": "تم جدولة التذكيرات العشوائية لليوم والغد.",
+    "random.saveOkBody": "تم جدولة التذكيرات العشوائية للأسبوع القادم.",
     "onboarding.eyebrow": "أبرز المزايا",
     "onboarding.chip": "بدون تسجيل",
     "onboarding.appName": "تحدي القرآن",
     "onboarding.heroBody": "درّب ذاكرتك بتحديات يومية على الآيات وتخمين السورة.",
+    "onboarding.remindersTitle": "تذكيرات مرنة",
+    "onboarding.remindersBody": "استخدم تذكيرات ثابتة أو تحديات تذكير عشوائية داخل نافذة زمنية.",
+    "onboarding.privacyBody": "لا حساب ولا بيانات شخصية؛ كل التقدم يبقى على هذا الجهاز.",
     "onboarding.cardTitle": "حديث، مركّز، وتفاعلي",
     "onboarding.cardBody": "لعب فوري، تذكيرات مجدولة، وتحديات مفاجئة بتجربة سلسة.",
     "onboarding.cta": "ابدأ الرحلة",
+    "app.loading": "جاري تجهيز تحدي القرآن...",
   },
 };
 
@@ -337,9 +412,11 @@ type AppPreferencesContextValue = {
   isRtl: boolean;
   direction: "ltr" | "rtl";
   themeMode: ThemeMode;
+  reducedMotion: boolean;
   colors: AppColors;
   setLanguage: (language: Language) => void;
   setThemeMode: (mode: ThemeMode) => void;
+  setReducedMotion: (enabled: boolean) => void;
   t: (key: TranslationKey) => string;
 };
 
@@ -349,6 +426,7 @@ const STORAGE_KEY = "qc:appPreferences:v1";
 export function AppPreferencesProvider({ children }: PropsWithChildren) {
   const [language, setLanguage] = useState<Language>("en");
   const [themeMode, setThemeMode] = useState<ThemeMode>("dark");
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const hydrate = async () => {
@@ -357,12 +435,15 @@ export function AppPreferencesProvider({ children }: PropsWithChildren) {
         return;
       }
       try {
-        const parsed = JSON.parse(raw) as { language?: Language; themeMode?: ThemeMode };
+        const parsed = JSON.parse(raw) as { language?: Language; themeMode?: ThemeMode; reducedMotion?: boolean };
         if (parsed.language) {
           setLanguage(parsed.language);
         }
         if (parsed.themeMode) {
           setThemeMode(parsed.themeMode);
+        }
+        if (typeof parsed.reducedMotion === "boolean") {
+          setReducedMotion(parsed.reducedMotion);
         }
       } catch {
         // Ignore malformed stored preferences.
@@ -372,8 +453,8 @@ export function AppPreferencesProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ language, themeMode }));
-  }, [language, themeMode]);
+    void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ language, themeMode, reducedMotion }));
+  }, [language, reducedMotion, themeMode]);
 
   const isRtl = language === "ar";
   const direction = isRtl ? "rtl" : "ltr";
@@ -384,12 +465,14 @@ export function AppPreferencesProvider({ children }: PropsWithChildren) {
       isRtl,
       direction,
       themeMode,
+      reducedMotion,
       colors: themeMode === "dark" ? darkColors : lightColors,
       setLanguage,
       setThemeMode,
+      setReducedMotion,
       t: (key) => translations[language][key],
     }),
-    [direction, isRtl, language, themeMode]
+    [direction, isRtl, language, reducedMotion, themeMode]
   );
 
   return <AppPreferencesContext.Provider value={value}>{children}</AppPreferencesContext.Provider>;

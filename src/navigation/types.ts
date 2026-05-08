@@ -5,7 +5,7 @@ export type RootStackParamList = {
   Home: undefined;
   ScheduledSetup: undefined;
   RandomSetup: undefined;
-  Challenge: { mode: ChallengeMode };
+  Challenge: { mode: ChallengeMode; sessionTotal?: 5 | 10 };
   History: undefined;
   Settings: undefined;
 };

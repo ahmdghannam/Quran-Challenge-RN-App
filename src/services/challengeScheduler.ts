@@ -95,30 +95,33 @@ function combineLocalDateWithTime(baseDate: Date, hhmm: string): Date | null {
   return d;
 }
 
-/** Schedulable dates: future times today (15s buffer) plus a full random set for tomorrow. */
+/** Schedulable dates: future times today (15s buffer) plus random sets for upcoming days. */
 export function buildDatesForRandomSchedule(
   now: Date,
   windowStart: string,
   windowEnd: string,
-  count: number
+  count: number,
+  daysAhead = 7
 ): Date[] {
   if (windowLengthMinutes(windowStart, windowEnd) == null) {
     return [];
   }
+  const out: Date[] = [];
   const timesToday = generateRandomTimesInWindow(windowStart, windowEnd, count);
   const cutoff = now.getTime() + 15_000;
   const todayDates = timesToday
     .map((t) => combineLocalDateWithTime(now, t))
     .filter((d): d is Date => d != null && d.getTime() > cutoff);
+  out.push(...todayDates);
 
-  const tomorrowBase = new Date(now);
-  tomorrowBase.setDate(tomorrowBase.getDate() + 1);
-  const timesTomorrow = generateRandomTimesInWindow(windowStart, windowEnd, count);
-  const tomorrowDates = timesTomorrow
-    .map((t) => combineLocalDateWithTime(tomorrowBase, t))
-    .filter((d): d is Date => d != null);
+  for (let offset = 1; offset <= daysAhead; offset += 1) {
+    const base = new Date(now);
+    base.setDate(base.getDate() + offset);
+    const times = generateRandomTimesInWindow(windowStart, windowEnd, count);
+    out.push(...times.map((t) => combineLocalDateWithTime(base, t)).filter((d): d is Date => d != null));
+  }
 
-  return [...todayDates, ...tomorrowDates];
+  return out;
 }
 
 export function validateChallengeConfig(config: ChallengeConfig): string[] {

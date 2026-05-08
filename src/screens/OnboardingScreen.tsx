@@ -21,7 +21,7 @@ export type OnboardingPanelProps = {
 
 /** UI only — parent decides navigation vs app gate (avoids linking stealing first paint). */
 export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
-  const { colors, direction, themeMode, t } = useAppPreferences();
+  const { colors, direction, reducedMotion, themeMode, t } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
   const startInset = direction === "rtl" ? insets.right : insets.left;
@@ -48,7 +48,7 @@ export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
           },
         ]}
       >
-        <Animated.View entering={FadeIn.duration(500)}>
+        <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(500)}>
           <Chip compact style={[styles.chip, { backgroundColor: colors.surfaceAlt }]} textStyle={{ color: colors.textPrimary }}>
             {t("onboarding.chip")}
           </Chip>
@@ -71,7 +71,12 @@ export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
           <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("onboarding.cardTitle")}</Text>
           <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.cardBody")}</Text>
         </AnimatedCard>
-        <Animated.View entering={FadeInDown.delay(180).duration(450)}>
+        <AnimatedCard delay={150}>
+          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("onboarding.remindersTitle")}</Text>
+          <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.remindersBody")}</Text>
+          <Text style={[styles.privacyBody, { color: colors.textSecondary }]}>{t("onboarding.privacyBody")}</Text>
+        </AnimatedCard>
+        <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(180).duration(450)}>
           <PrimaryButton label={t("onboarding.cta")} onPress={() => void onContinue()} />
         </Animated.View>
       </View>
@@ -109,4 +114,5 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 17, fontWeight: "700", marginBottom: 8, lineHeight: 24 },
   cardBody: { fontSize: 14, lineHeight: 21 },
+  privacyBody: { fontSize: 13, lineHeight: 20, marginTop: 10, fontWeight: "600" },
 });

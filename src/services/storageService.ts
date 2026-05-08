@@ -34,6 +34,46 @@ export const defaultUserProgress: UserProgress = {
   history: [],
 };
 
+function localDateKey(iso: string): string | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) {
+    return null;
+  }
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function addDaysKey(dateKey: string, deltaDays: number): string | null {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  if (!year || !month || !day) {
+    return null;
+  }
+  const d = new Date(year, month - 1, day);
+  d.setDate(d.getDate() + deltaDays);
+  return localDateKey(d.toISOString());
+}
+
+function computeStreakDays(history: ChallengeSessionRecord[]): number {
+  const correctDays = new Set(
+    history
+      .filter((entry) => entry.outcome === "correct")
+      .map((entry) => localDateKey(entry.endedAt))
+      .filter((key): key is string => key != null)
+  );
+  let cursor = localDateKey(new Date().toISOString());
+  if (cursor && !correctDays.has(cursor)) {
+    cursor = addDaysKey(cursor, -1);
+  }
+  let streak = 0;
+  while (cursor && correctDays.has(cursor)) {
+    streak += 1;
+    cursor = addDaysKey(cursor, -1);
+  }
+  return streak;
+}
+
 function isChallengeMode(v: string): v is ChallengeMode {
   return v === "instant" || v === "scheduled" || v === "random";
 }
@@ -105,7 +145,7 @@ export async function loadUserProgress(): Promise<UserProgress> {
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
     return {
       completedCount: typeof parsed.completedCount === "number" ? parsed.completedCount : 0,
-      streakDays: typeof parsed.streakDays === "number" ? parsed.streakDays : 0,
+      streakDays: computeStreakDays(normalizeHistory(parsed.history)),
       history: normalizeHistory(parsed.history),
     };
   } catch {
@@ -130,7 +170,19 @@ export async function appendChallengeSession(
   const history = [record, ...progress.history].slice(0, MAX_SESSION_HISTORY);
   const completedCount =
     entry.outcome === "correct" ? progress.completedCount + 1 : progress.completedCount;
-  await saveUserProgress({ ...progress, history, completedCount });
+  await saveUserProgress({ ...progress, history, completedCount, streakDays: computeStreakDays(history) });
+}
+
+export async function resetLocalData(options: { resetOnboarding?: boolean } = {}): Promise<void> {
+  const pairs: [string, string][] = [
+    [KEYS.challengeConfig, JSON.stringify(defaultChallengeConfig)],
+    [KEYS.userProgress, JSON.stringify(defaultUserProgress)],
+    [KEYS.appMeta, JSON.stringify({ version: STORAGE_VERSION })],
+  ];
+  if (options.resetOnboarding) {
+    pairs.push([KEYS.onboardingComplete, "0"]);
+  }
+  await AsyncStorage.multiSet(pairs);
 }
 
 export async function loadChallengeConfig(): Promise<ChallengeConfig> {

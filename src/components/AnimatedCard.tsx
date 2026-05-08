@@ -11,7 +11,7 @@ type AnimatedCardProps = PropsWithChildren<{
 }>;
 
 export function AnimatedCard({ children, delay = 0, style, variant = "default" }: AnimatedCardProps) {
-  const { colors, themeMode } = useAppPreferences();
+  const { colors, reducedMotion, themeMode } = useAppPreferences();
   const featured = variant === "featured";
   const backgroundColor = featured
     ? themeMode === "light"
@@ -24,7 +24,7 @@ export function AnimatedCard({ children, delay = 0, style, variant = "default" }
 
   return (
     <Animated.View
-      entering={FadeInUp.delay(delay).duration(450)}
+      entering={reducedMotion ? undefined : FadeInUp.delay(delay).duration(450)}
       style={[
         styles.card,
         { backgroundColor, borderColor, borderWidth, padding },
