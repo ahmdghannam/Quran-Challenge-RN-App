@@ -2,18 +2,25 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { Chip, ProgressBar, Text, TextInput } from "react-native-paper";
+import { ProgressBar, Text, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
+import { useAppPreferences } from "../state/appPreferences";
 import { AyahPayload } from "../types/challenge";
-import { colors } from "../theme/colors";
+import { isCorrectSurahAnswer } from "../utils/surahMatching";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Challenge">;
 
-export function ChallengeScreen({ route }: Props) {
+export function ChallengeScreen({ route, navigation }: Props) {
+  const { colors, t, language } = useAppPreferences();
+  const paperTheme = useTheme();
+  const challengeInputTheme = {
+    ...paperTheme,
+    colors: { ...paperTheme.colors, surface: colors.surfaceAlt },
+  };
   const ROUND_DURATION = 45;
   const [loading, setLoading] = useState(true);
   const [ayah, setAyah] = useState<AyahPayload | null>(null);
@@ -21,6 +28,7 @@ export function ChallengeScreen({ route }: Props) {
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackTone, setFeedbackTone] = useState<"success" | "error" | null>(null);
+  const [revealAnswer, setRevealAnswer] = useState(false);
   const [remainingSec, setRemainingSec] = useState(ROUND_DURATION);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulse = useSharedValue(1);
@@ -40,7 +48,8 @@ export function ChallengeScreen({ route }: Props) {
         if (prev <= 1) {
           clearTimer();
           setFeedbackTone("error");
-          setFeedback("Time up. Reveal the answer and try the next Ayah.");
+          setFeedback(t("challenge.timeout"));
+          setRevealAnswer(true);
           return 0;
         }
         return prev - 1;
@@ -54,6 +63,7 @@ export function ChallengeScreen({ route }: Props) {
     setAnswer("");
     setFeedback(null);
     setFeedbackTone(null);
+    setRevealAnswer(false);
     try {
       const payload = await fetchRandomAyah();
       setAyah(payload);
@@ -75,88 +85,108 @@ export function ChallengeScreen({ route }: Props) {
     transform: [{ scale: pulse.value }],
   }));
 
-  const normalize = (value: string) =>
-    value
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, " ");
-
   const validateAnswer = () => {
     if (!ayah) {
       return;
     }
     if (!answer.trim()) {
       setFeedbackTone("error");
-      setFeedback("Type a Surah name first.");
+      setFeedback(t("challenge.typeFirst"));
       return;
     }
 
-    const guess = normalize(answer);
-    const accepted = [normalize(ayah.surahNameEnglish), normalize(ayah.surahNameArabic)];
-    const isCorrect = accepted.includes(guess);
+    const { ok } = isCorrectSurahAnswer(answer, ayah.surahNumber);
 
     pulse.value = withTiming(1.06, { duration: 140 }, () => {
       pulse.value = withTiming(1, { duration: 140 });
     });
 
-    if (isCorrect) {
+    if (ok) {
       clearTimer();
       setFeedbackTone("success");
-      setFeedback(`Correct! This is Surah ${ayah.surahNameEnglish}.`);
+      setFeedback(`${t("challenge.correct")} ${ayah.surahNameEnglish}.`);
+      setRevealAnswer(true);
       return;
     }
     setFeedbackTone("error");
-    setFeedback("Not quite. Try again or reveal the answer.");
+    setFeedback(t("challenge.incorrect"));
   };
 
   return (
-    <Screen title="Instant Challenge" subtitle={`Mode: ${route.params.mode}`} scrollable>
+    <Screen title={t("challenge.title")} subtitle={`${t("challenge.mode")}: ${route.params.mode}`} onBack={() => navigation.goBack()} scrollable>
       <AnimatedCard delay={40}>
         <View style={styles.progressHeader}>
-          <Text style={styles.progressLabel}>Round time</Text>
-          <Text style={styles.progressLabel}>{remainingSec}s</Text>
+          <Text style={[styles.progressLabel, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
+          <Text style={[styles.progressLabel, { color: colors.textSecondary }]}>{remainingSec}s</Text>
         </View>
-        <ProgressBar progress={progress} color={remainingSec < 10 ? colors.danger : colors.primary} style={styles.progressBar} />
+        <ProgressBar
+          progress={progress}
+          color={remainingSec < 10 ? colors.danger : colors.primary}
+          style={[styles.progressBar, { backgroundColor: colors.surfaceAlt }]}
+        />
       </AnimatedCard>
       {loading && <ActivityIndicator color={colors.primary} />}
       {!loading && error && (
         <AnimatedCard>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
           <PrimaryButton label="Retry" onPress={() => void loadAyah()} />
         </AnimatedCard>
       )}
       {!loading && ayah && (
         <>
           <AnimatedCard delay={90}>
-            <Text style={styles.ayahHeading}>Read and identify the Surah</Text>
-            <Text style={styles.arabic}>{ayah.ayahTextArabic}</Text>
-            <View style={styles.metaRow}>
-              <Chip compact>Ayah {ayah.ayahNumber}</Chip>
-              <Chip compact>Surah #{ayah.surahNumber}</Chip>
-            </View>
+            <Text style={[styles.ayahHeading, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
+            <Text style={[styles.arabic, { color: colors.textPrimary }]}>{ayah.ayahTextArabic}</Text>
           </AnimatedCard>
           <AnimatedCard delay={130}>
             <TextInput
               mode="outlined"
-              label="Type Surah name"
-              placeholder="Example: Al-Baqarah"
+              label={t("challenge.inputLabel")}
+              placeholder={t("challenge.inputPlaceholder")}
+              placeholderTextColor={colors.textSecondary}
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
+              theme={challengeInputTheme}
               style={styles.input}
               returnKeyType="done"
               onSubmitEditing={validateAnswer}
+              right={<TextInput.Icon icon={language === "ar" ? "translate" : "alphabetical"} color={colors.textSecondary} />}
             />
-            <PrimaryButton label="Submit Answer" onPress={validateAnswer} disabled={remainingSec === 0} />
-            <PrimaryButton label="Next Ayah" onPress={() => void loadAyah()} />
+            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0} />
+            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} />
             {feedback ? (
-              <Animated.View entering={FadeIn.duration(220)} style={[styles.feedbackWrap, animatedFeedbackStyle]}>
-                <Text style={[styles.feedbackText, feedbackTone === "success" ? styles.success : styles.failure]}>{feedback}</Text>
+              <Animated.View
+                entering={FadeIn.duration(220)}
+                style={[
+                  styles.feedbackWrap,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                  animatedFeedbackStyle,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.feedbackText,
+                    { color: feedbackTone === "success" ? colors.success : colors.danger },
+                  ]}
+                >
+                  {feedback}
+                </Text>
               </Animated.View>
             ) : null}
-            <Text style={styles.hint}>
-              Hint: Answer in Arabic or English. Correct answer: {ayah.surahNameEnglish} ({ayah.surahNameArabic})
-            </Text>
+            {revealAnswer ? (
+              <View
+                style={[
+                  styles.answerRevealWrap,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                ]}
+              >
+                <Text style={[styles.answerRevealText, { color: colors.textPrimary }]}>
+                  {t("challenge.answerReveal")} {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                </Text>
+              </View>
+            ) : null}
+            <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
           </AnimatedCard>
         </>
       )}
@@ -170,34 +200,35 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 10,
   },
-  progressLabel: { color: colors.textSecondary, fontWeight: "600" },
-  progressBar: { height: 10, borderRadius: 99, backgroundColor: colors.surfaceAlt },
-  ayahHeading: { color: colors.textSecondary, fontSize: 14, marginBottom: 12 },
+  progressLabel: { fontWeight: "600" },
+  progressBar: { height: 10, borderRadius: 99 },
+  ayahHeading: { fontSize: 14, marginBottom: 12 },
   arabic: {
-    color: colors.textPrimary,
     fontSize: 34,
     lineHeight: 62,
     textAlign: "right",
     writingDirection: "rtl",
     marginBottom: 14,
   },
-  metaRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
   input: {
-    backgroundColor: colors.surfaceAlt,
     marginBottom: 12,
   },
   feedbackWrap: {
     padding: 12,
     borderRadius: 12,
-    backgroundColor: colors.surfaceAlt,
     marginBottom: 10,
+    borderWidth: 1,
   },
   feedbackText: { fontWeight: "700" },
-  success: { color: colors.success },
-  failure: { color: colors.danger },
-  hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
-  error: { color: colors.danger, marginBottom: 12 },
+  answerRevealWrap: {
+    padding: 10,
+    borderRadius: 10,
+    marginBottom: 10,
+    borderWidth: 1,
+  },
+  answerRevealText: {
+    fontWeight: "700",
+  },
+  hint: { fontSize: 12, lineHeight: 18 },
+  error: { marginBottom: 12 },
 });

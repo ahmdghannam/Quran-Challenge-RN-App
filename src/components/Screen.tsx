@@ -1,8 +1,8 @@
 import { PropsWithChildren } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors } from "../theme/colors";
+import { useAppPreferences } from "../state/appPreferences";
 import { AppHeader } from "./AppHeader";
 
 type ScreenProps = PropsWithChildren<{
@@ -11,30 +11,61 @@ type ScreenProps = PropsWithChildren<{
   subtitle?: string;
   onBack?: () => void;
   scrollable?: boolean;
+  /** Extra bottom inset for tab bars (handled automatically via safe area when false). */
+  respectBottomInset?: boolean;
 }>;
 
-export function Screen({ children, padded = true, title, subtitle, onBack, scrollable = true }: ScreenProps) {
+export function Screen({
+  children,
+  padded = true,
+  title,
+  subtitle,
+  onBack,
+  scrollable = true,
+  respectBottomInset = true,
+}: ScreenProps) {
+  const { colors } = useAppPreferences();
+  const insets = useSafeAreaInsets();
+  const bottomInset = respectBottomInset ? insets.bottom : 0;
+
   const content = (
     <View style={[styles.container, padded && styles.padded]}>
       {title ? <AppHeader title={title} subtitle={subtitle} onBack={onBack} /> : null}
       {children}
     </View>
   );
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={["#111827", colors.background]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }} style={styles.gradient}>
-        {scrollable ? <ScrollView contentContainerStyle={styles.scrollContent}>{content}</ScrollView> : content}
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={[colors.surfaceAlt, colors.background]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.7, y: 1 }}
+        style={[styles.gradient, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}
+      >
+        {scrollable ? (
+          <ScrollView
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottomInset, 12) }]}
+            keyboardShouldPersistTaps="handled"
+          >
+            {content}
+          </ScrollView>
+        ) : (
+          <View style={[styles.flexFill, { paddingBottom: bottomInset }]}>{content}</View>
+        )}
       </LinearGradient>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   gradient: {
+    flex: 1,
+  },
+  flexFill: {
     flex: 1,
   },
   scrollContent: {
@@ -45,6 +76,7 @@ const styles = StyleSheet.create({
   },
   padded: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingTop: 10,
+    paddingBottom: 8,
   },
 });

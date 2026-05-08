@@ -10,11 +10,12 @@ import { ChallengeScreen } from "../screens/ChallengeScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { hydrateStorage } from "../services/storageService";
-import { colors } from "../theme/colors";
+import { useAppPreferences } from "../state/appPreferences";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
+  const { colors } = useAppPreferences();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

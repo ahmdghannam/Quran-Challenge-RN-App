@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { IconButton, Text } from "react-native-paper";
-import { colors } from "../theme/colors";
+import { useAppPreferences } from "../state/appPreferences";
 
 type AppHeaderProps = {
   title: string;
@@ -11,17 +11,18 @@ type AppHeaderProps = {
 };
 
 export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: AppHeaderProps) {
+  const { colors } = useAppPreferences();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderColor: colors.outline, backgroundColor: colors.surface }]}>
       <View style={styles.leftArea}>
         {onBack ? <IconButton icon="arrow-left" size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
       </View>
       <View style={styles.centerArea}>
-        <Text variant="titleLarge" style={styles.title}>
+        <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }]}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" style={styles.subtitle}>
+          <Text variant="bodySmall" style={[styles.subtitle, { color: colors.textSecondary }]}>
             {subtitle}
           </Text>
         ) : null}
@@ -35,11 +36,14 @@ export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: 
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 8,
-    paddingBottom: 10,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 6,
+    paddingVertical: 10,
+    marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 62,
+    minHeight: 56,
   },
   leftArea: {
     width: 44,
@@ -55,10 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
-    color: colors.textPrimary,
     fontWeight: "700",
   },
-  subtitle: {
-    color: colors.textSecondary,
-  },
+  subtitle: {},
 });

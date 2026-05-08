@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { Text } from "react-native-paper";
-import { colors } from "../theme/colors";
+import { Icon, Text } from "react-native-paper";
+import { useAppPreferences } from "../state/appPreferences";
 
 type PrimaryButtonProps = {
   label: string;
@@ -12,14 +12,30 @@ type PrimaryButtonProps = {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function PrimaryButton({ label, onPress, disabled = false }: PrimaryButtonProps) {
+  const { colors, themeMode } = useAppPreferences();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
+  const isLight = themeMode === "light";
+  const fillDefault = isLight ? colors.primaryContainer : colors.primary;
+  const fillPressed = isLight ? colors.primaryContainerPressed : colors.primaryPressed;
+  const labelColor = isLight ? colors.onPrimaryContainer : colors.onPrimary;
+  const borderColor = isLight ? colors.primary : colors.outline;
+
   return (
     <AnimatedPressable
-      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled, animatedStyle]}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: pressed ? fillPressed : fillDefault,
+          borderColor,
+        },
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+        animatedStyle,
+      ]}
       onPress={onPress}
       disabled={disabled}
       onPressIn={() => {
@@ -29,18 +45,24 @@ export function PrimaryButton({ label, onPress, disabled = false }: PrimaryButto
         scale.value = withSpring(1);
       }}
     >
-      <Text style={styles.text}>{label}</Text>
+      <View style={styles.contentRow}>
+        <Text style={[styles.text, { color: labelColor }]}>{label}</Text>
+        <Icon source="chevron-right" size={20} color={labelColor} />
+      </View>
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: "transparent",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 10,
+    borderWidth: 1,
     marginBottom: 12,
+    minHeight: 52,
+    justifyContent: "center",
     shadowColor: "#000000",
     shadowOpacity: 0.24,
     shadowRadius: 10,
@@ -48,15 +70,21 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   pressed: {
-    backgroundColor: colors.primaryPressed,
+    opacity: 0.9,
   },
   disabled: {
     opacity: 0.55,
   },
+  contentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
   text: {
-    color: colors.textPrimary,
     fontSize: 16,
     fontWeight: "700",
-    textAlign: "center",
+    textAlign: "left",
+    flex: 1,
   },
 });

@@ -2,51 +2,41 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { HomeBottomNav } from "../components/HomeBottomNav";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { RootStackParamList } from "../navigation/types";
-import { colors } from "../theme/colors";
+import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
+  const { colors, t } = useAppPreferences();
+
   return (
-    <Screen title="Assalamu Alaikum" subtitle="Ready for your next challenge?">
+    <Screen title={t("home.title")} subtitle={t("home.subtitle")} scrollable={false} respectBottomInset={false}>
       <AnimatedCard delay={40}>
-        <Text style={styles.cardTitle}>Today at a glance</Text>
-        <Text style={styles.cardText}>No challenge configured yet. Start instantly or set your daily rhythm.</Text>
+        <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("home.today")}</Text>
+        <Text style={[styles.cardText, { color: colors.textSecondary }]}>{t("home.noChallenge")}</Text>
       </AnimatedCard>
       <AnimatedCard delay={90} style={styles.groupCard}>
-        <Text style={styles.sectionTitle}>Play</Text>
-        <PrimaryButton label="Start Instant Challenge" onPress={() => navigation.navigate("Challenge", { mode: "instant" })} />
-      </AnimatedCard>
-      <AnimatedCard delay={130} style={styles.groupCard}>
-        <Text style={styles.sectionTitle}>Challenge Scheduling</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.scheduling")}</Text>
         <PrimaryButton label="Set Scheduled Challenge" onPress={() => navigation.navigate("ScheduledSetup")} />
         <PrimaryButton label="Set Random Challenge" onPress={() => navigation.navigate("RandomSetup")} />
       </AnimatedCard>
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <PrimaryButton label="History" onPress={() => navigation.navigate("History")} />
-        </View>
-        <View style={styles.flex}>
-          <PrimaryButton label="Settings" onPress={() => navigation.navigate("Settings")} />
-        </View>
-      </View>
+      <HomeBottomNav
+        labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
+        onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
+        onHistory={() => navigation.navigate("History")}
+        onSettings={() => navigation.navigate("Settings")}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  cardTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: "700", marginBottom: 8 },
-  cardText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  sectionTitle: { color: colors.textPrimary, fontSize: 16, marginBottom: 12, fontWeight: "700" },
+  cardTitle: { fontSize: 18, fontWeight: "700", marginBottom: 8 },
+  cardText: { fontSize: 14, lineHeight: 20 },
+  sectionTitle: { fontSize: 16, marginBottom: 12, fontWeight: "700" },
   groupCard: { marginBottom: 10 },
-  row: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  flex: {
-    flex: 1,
-  },
 });

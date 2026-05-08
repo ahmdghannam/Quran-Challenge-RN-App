@@ -1,7 +1,7 @@
 import { PropsWithChildren } from "react";
 import { StyleSheet, ViewStyle } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
-import { colors } from "../theme/colors";
+import { useAppPreferences } from "../state/appPreferences";
 
 type AnimatedCardProps = PropsWithChildren<{
   delay?: number;
@@ -9,8 +9,9 @@ type AnimatedCardProps = PropsWithChildren<{
 }>;
 
 export function AnimatedCard({ children, delay = 0, style }: AnimatedCardProps) {
+  const { colors } = useAppPreferences();
   return (
-    <Animated.View entering={FadeInUp.delay(delay).duration(450)} style={[styles.card, style]}>
+    <Animated.View entering={FadeInUp.delay(delay).duration(450)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outline }, style]}>
       {children}
     </Animated.View>
   );
@@ -18,10 +19,8 @@ export function AnimatedCard({ children, delay = 0, style }: AnimatedCardProps) 
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.outline,
     padding: 16,
     marginBottom: 14,
     shadowColor: "#000000",
