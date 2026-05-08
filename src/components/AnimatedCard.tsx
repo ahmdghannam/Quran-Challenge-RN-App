@@ -6,12 +6,31 @@ import { useAppPreferences } from "../state/appPreferences";
 type AnimatedCardProps = PropsWithChildren<{
   delay?: number;
   style?: ViewStyle;
+  /** Stronger border / fill for primary content (e.g. today’s focus). */
+  variant?: "default" | "featured";
 }>;
 
-export function AnimatedCard({ children, delay = 0, style }: AnimatedCardProps) {
-  const { colors } = useAppPreferences();
+export function AnimatedCard({ children, delay = 0, style, variant = "default" }: AnimatedCardProps) {
+  const { colors, themeMode } = useAppPreferences();
+  const featured = variant === "featured";
+  const backgroundColor = featured
+    ? themeMode === "light"
+      ? colors.primaryContainer
+      : colors.surfaceAlt
+    : colors.surface;
+  const borderColor = featured ? colors.primary : colors.outline;
+  const borderWidth = featured ? 1.5 : 1;
+  const padding = featured ? 20 : 18;
+
   return (
-    <Animated.View entering={FadeInUp.delay(delay).duration(450)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outline }, style]}>
+    <Animated.View
+      entering={FadeInUp.delay(delay).duration(450)}
+      style={[
+        styles.card,
+        { backgroundColor, borderColor, borderWidth, padding },
+        style,
+      ]}
+    >
       {children}
     </Animated.View>
   );
@@ -20,8 +39,6 @@ export function AnimatedCard({ children, delay = 0, style }: AnimatedCardProps) 
 const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
-    borderWidth: 1,
-    padding: 16,
     marginBottom: 14,
     shadowColor: "#000000",
     shadowOpacity: 0.22,

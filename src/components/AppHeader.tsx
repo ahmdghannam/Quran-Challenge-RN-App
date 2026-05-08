@@ -13,53 +13,56 @@ type AppHeaderProps = {
 export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: AppHeaderProps) {
   const { colors } = useAppPreferences();
   return (
-    <View style={[styles.container, { borderColor: colors.outline, backgroundColor: colors.surface }]}>
-      <View style={styles.leftArea}>
-        {onBack ? <IconButton icon="arrow-left" size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
-      </View>
-      <View style={styles.centerArea}>
+    <View style={styles.row}>
+      <View style={[styles.side, styles.sideStart]}>{onBack ? <IconButton icon="arrow-left" size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}</View>
+      <View style={styles.center}>
         <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }]}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" style={[styles.subtitle, { color: colors.textSecondary }]}>
+          <Text variant="bodyMedium" style={[styles.subtitle, { color: colors.textSecondary }]}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      <View style={styles.rightArea}>
-        {rightIcon ? <IconButton icon={rightIcon} size={20} onPress={onRightPress} iconColor={colors.textPrimary} /> : null}
-      </View>
+      <View style={[styles.side, styles.sideEnd]}>{rightIcon ? <IconButton icon={rightIcon} size={20} onPress={onRightPress} iconColor={colors.textPrimary} /> : null}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 6,
-    paddingVertical: 10,
-    marginBottom: 10,
+  row: {
     flexDirection: "row",
-    alignItems: "center",
-    minHeight: 56,
+    alignItems: "flex-start",
+    marginBottom: 18,
+    paddingTop: 2,
   },
-  leftArea: {
-    width: 44,
-    alignItems: "center",
+  side: {
+    width: 48,
+    minHeight: 48,
     justifyContent: "center",
   },
-  centerArea: {
+  sideStart: {
+    marginLeft: -10,
+  },
+  sideEnd: {
+    marginRight: -10,
+  },
+  center: {
     flex: 1,
-  },
-  rightArea: {
-    width: 44,
-    alignItems: "center",
+    paddingHorizontal: 4,
     justifyContent: "center",
+    minHeight: 48,
   },
   title: {
-    fontWeight: "700",
+    fontSize: 26,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+    lineHeight: 32,
   },
-  subtitle: {},
+  subtitle: {
+    marginTop: 4,
+    lineHeight: 20,
+    fontWeight: "500",
+  },
 });

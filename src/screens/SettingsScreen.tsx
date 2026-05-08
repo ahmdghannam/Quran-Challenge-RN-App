@@ -1,10 +1,11 @@
-import { Alert, StyleSheet } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { SegmentedButtons, Switch, Text } from "react-native-paper";
 import { useState } from "react";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AnimatedCard } from "../components/AnimatedCard";
-import { PrimaryButton } from "../components/PrimaryButton";
+import { ChevronListRow } from "../components/ChevronListRow";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { registerForPushNotificationsAsync } from "../services/notificationService";
 import { useAppPreferences } from "../state/appPreferences";
@@ -21,16 +22,20 @@ export function SettingsScreen({ navigation }: Props) {
 
   return (
     <Screen title={t("settings.title")} subtitle={t("settings.subtitle")} onBack={() => navigation.goBack()}>
+      <SectionEyebrow>{t("settings.eyebrowPrivacy")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Data policy</Text>
-        <Text style={[styles.body, { color: colors.textSecondary }]}>No account, no personal data, and all progress remains on this device.</Text>
+        <Text style={[styles.cardHeading, { color: colors.textPrimary }]}>{t("settings.dataPolicyHeading")}</Text>
+        <Text style={[styles.body, { color: colors.textSecondary }]}>{t("settings.dataPolicyBody")}</Text>
       </AnimatedCard>
+
+      <SectionEyebrow marginBottom={12}>{t("settings.eyebrowExperience")}</SectionEyebrow>
       <AnimatedCard delay={120}>
-        <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>Reduced motion</Text>
-        <Switch value={reducedMotion} onValueChange={setReducedMotion} />
-      </AnimatedCard>
-      <AnimatedCard delay={150}>
-        <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>{t("settings.language")}</Text>
+        <View style={styles.toggleRow}>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("settings.reducedMotion")}</Text>
+          <Switch value={reducedMotion} onValueChange={setReducedMotion} />
+        </View>
+        <View style={[styles.divider, { backgroundColor: colors.outline }]} />
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("settings.language")}</Text>
         <SegmentedButtons
           value={language}
           onValueChange={(value) => setLanguage(value as "en" | "ar")}
@@ -39,9 +44,8 @@ export function SettingsScreen({ navigation }: Props) {
             { value: "ar", label: "العربية" },
           ]}
         />
-      </AnimatedCard>
-      <AnimatedCard delay={180}>
-        <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>{t("settings.theme")}</Text>
+        <View style={[styles.divider, { backgroundColor: colors.outline }]} />
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("settings.theme")}</Text>
         <SegmentedButtons
           value={themeMode}
           onValueChange={(value) => setThemeMode(value as "dark" | "light")}
@@ -51,14 +55,32 @@ export function SettingsScreen({ navigation }: Props) {
           ]}
         />
       </AnimatedCard>
-      <PrimaryButton label="Test Notification Permission" onPress={() => void onTestPermission()} />
-      <PrimaryButton label="Reset Local Data" onPress={() => Alert.alert("Reset", "Data reset flow coming next.")} />
+
+      <SectionEyebrow marginBottom={12}>{t("settings.eyebrowActions")}</SectionEyebrow>
+      <View style={styles.actions}>
+        <ChevronListRow icon="bell-ring-outline" label={t("settings.testNotif")} onPress={() => void onTestPermission()} />
+        <ChevronListRow icon="backup-restore" label={t("settings.resetData")} onPress={() => Alert.alert("Reset", "Data reset flow coming next.")} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 20, fontWeight: "700", marginBottom: 8 },
+  cardHeading: { fontSize: 17, fontWeight: "700", marginBottom: 8 },
   body: { fontSize: 14, lineHeight: 20 },
-  toggleLabel: { marginBottom: 8, fontWeight: "600" },
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
+  fieldLabel: { fontSize: 14, fontWeight: "600" },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: 14,
+    opacity: 0.85,
+  },
+  actions: {
+    marginBottom: 8,
+  },
 });

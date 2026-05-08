@@ -11,6 +11,8 @@ type TranslationKey =
   | "home.today"
   | "home.noChallenge"
   | "home.scheduling"
+  | "home.scheduledRow"
+  | "home.randomRow"
   | "home.play"
   | "home.history"
   | "home.settings"
@@ -28,12 +30,52 @@ type TranslationKey =
   | "challenge.incorrect"
   | "challenge.timeout"
   | "challenge.answerReveal"
+  | "challenge.retry"
   | "settings.title"
   | "settings.subtitle"
   | "settings.language"
   | "settings.theme"
   | "settings.themeDark"
-  | "settings.themeLight";
+  | "settings.themeLight"
+  | "settings.eyebrowPrivacy"
+  | "settings.eyebrowExperience"
+  | "settings.eyebrowActions"
+  | "settings.dataPolicyHeading"
+  | "settings.dataPolicyBody"
+  | "settings.reducedMotion"
+  | "settings.testNotif"
+  | "settings.resetData"
+  | "history.title"
+  | "history.subtitle"
+  | "history.eyebrow"
+  | "history.emptyTitle"
+  | "history.emptyBody"
+  | "challenge.eyebrowRound"
+  | "challenge.eyebrowAyah"
+  | "challenge.eyebrowAnswer"
+  | "scheduled.title"
+  | "scheduled.subtitle"
+  | "scheduled.eyebrowToggle"
+  | "scheduled.eyebrowTimes"
+  | "scheduled.enableLabel"
+  | "scheduled.timesLabel"
+  | "scheduled.save"
+  | "random.title"
+  | "random.subtitle"
+  | "random.eyebrowToggle"
+  | "random.eyebrowWindow"
+  | "random.eyebrowCount"
+  | "random.enableLabel"
+  | "random.windowLabel"
+  | "random.countLabel"
+  | "random.save"
+  | "onboarding.eyebrow"
+  | "onboarding.chip"
+  | "onboarding.appName"
+  | "onboarding.heroBody"
+  | "onboarding.cardTitle"
+  | "onboarding.cardBody"
+  | "onboarding.cta";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -42,6 +84,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.today": "Today at a glance",
     "home.noChallenge": "No challenge configured yet. Start instantly or set your daily rhythm.",
     "home.scheduling": "Challenge Scheduling",
+    "home.scheduledRow": "Scheduled challenge",
+    "home.randomRow": "Random challenge",
     "home.play": "Play",
     "home.history": "History",
     "home.settings": "Settings",
@@ -59,12 +103,52 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.incorrect": "Not quite. Try again or reveal the answer.",
     "challenge.timeout": "Time up. Reveal the answer and try the next Ayah.",
     "challenge.answerReveal": "Answer:",
+    "challenge.retry": "Retry",
     "settings.title": "Settings",
     "settings.subtitle": "Private by default",
     "settings.language": "Language",
     "settings.theme": "Theme",
     "settings.themeDark": "Dark",
     "settings.themeLight": "Light",
+    "settings.eyebrowPrivacy": "Privacy",
+    "settings.eyebrowExperience": "Experience",
+    "settings.eyebrowActions": "Actions",
+    "settings.dataPolicyHeading": "Data policy",
+    "settings.dataPolicyBody": "No account, no personal data, and all progress remains on this device.",
+    "settings.reducedMotion": "Reduced motion",
+    "settings.testNotif": "Test notification permission",
+    "settings.resetData": "Reset local data",
+    "history.title": "History & progress",
+    "history.subtitle": "Track your growth daily",
+    "history.eyebrow": "Activity",
+    "history.emptyTitle": "No completed challenges yet",
+    "history.emptyBody": "Start an instant challenge to build your first streak and unlock momentum.",
+    "challenge.eyebrowRound": "Round",
+    "challenge.eyebrowAyah": "Ayah",
+    "challenge.eyebrowAnswer": "Your answer",
+    "scheduled.title": "Scheduled challenge",
+    "scheduled.subtitle": "Daily fixed-time reminders",
+    "scheduled.eyebrowToggle": "Reminder",
+    "scheduled.eyebrowTimes": "Schedule",
+    "scheduled.enableLabel": "Enable scheduled reminders",
+    "scheduled.timesLabel": "Times (HH:mm, comma-separated)",
+    "scheduled.save": "Save schedule",
+    "random.title": "Random challenge",
+    "random.subtitle": "Surprise yourself during the day",
+    "random.eyebrowToggle": "Reminder",
+    "random.eyebrowWindow": "Time window",
+    "random.eyebrowCount": "Frequency",
+    "random.enableLabel": "Enable random reminders",
+    "random.windowLabel": "Window start and end",
+    "random.countLabel": "Challenges per day",
+    "random.save": "Save random setup",
+    "onboarding.eyebrow": "Highlights",
+    "onboarding.chip": "No login required",
+    "onboarding.appName": "Quran Challenge",
+    "onboarding.heroBody": "Train your memory with daily Ayah-based Surah guess challenges.",
+    "onboarding.cardTitle": "Modern, focused, and gamified",
+    "onboarding.cardBody": "Instant play, scheduled reminders, and random surprise challenges with smooth interactions.",
+    "onboarding.cta": "Start journey",
   },
   ar: {
     "home.title": "السلام عليكم",
@@ -72,6 +156,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.today": "ملخص اليوم",
     "home.noChallenge": "لا يوجد تحدي مضبوط حاليا. ابدأ الآن أو اضبط جدولك اليومي.",
     "home.scheduling": "جدولة التحديات",
+    "home.scheduledRow": "تحدي مجدول",
+    "home.randomRow": "تحدي عشوائي",
     "home.play": "العب",
     "home.history": "السجل",
     "home.settings": "الإعدادات",
@@ -89,12 +175,52 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.incorrect": "ليست صحيحة بعد. حاول مرة أخرى أو انتقل لآية أخرى.",
     "challenge.timeout": "انتهى الوقت. جرّب آية جديدة.",
     "challenge.answerReveal": "الإجابة:",
+    "challenge.retry": "إعادة المحاولة",
     "settings.title": "الإعدادات",
     "settings.subtitle": "خصوصيتك أولا",
     "settings.language": "اللغة",
     "settings.theme": "المظهر",
     "settings.themeDark": "داكن",
     "settings.themeLight": "فاتح",
+    "settings.eyebrowPrivacy": "الخصوصية",
+    "settings.eyebrowExperience": "التجربة",
+    "settings.eyebrowActions": "إجراءات",
+    "settings.dataPolicyHeading": "سياسة البيانات",
+    "settings.dataPolicyBody": "لا حساب ولا بيانات شخصية؛ كل التقدم يبقى على هذا الجهاز.",
+    "settings.reducedMotion": "تقليل الحركة",
+    "settings.testNotif": "اختبار إذن الإشعارات",
+    "settings.resetData": "مسح البيانات المحلية",
+    "history.title": "السجل والتقدم",
+    "history.subtitle": "تتبع نموك يوميا",
+    "history.eyebrow": "النشاط",
+    "history.emptyTitle": "لا تحديات مكتملة بعد",
+    "history.emptyBody": "ابدأ تحديا فوريا لبناء أول سلسلة وزخم.",
+    "challenge.eyebrowRound": "الجولة",
+    "challenge.eyebrowAyah": "الآية",
+    "challenge.eyebrowAnswer": "إجابتك",
+    "scheduled.title": "التحدي المجدول",
+    "scheduled.subtitle": "تذكيرات يومية بأوقات ثابتة",
+    "scheduled.eyebrowToggle": "التذكير",
+    "scheduled.eyebrowTimes": "المواعيد",
+    "scheduled.enableLabel": "تفعيل التذكيرات المجدولة",
+    "scheduled.timesLabel": "الأوقات (ساعة:دقيقة، مفصولة بفواصل)",
+    "scheduled.save": "حفظ الجدول",
+    "random.title": "التحدي العشوائي",
+    "random.subtitle": "فاجئ نفسك خلال اليوم",
+    "random.eyebrowToggle": "التذكير",
+    "random.eyebrowWindow": "النافذة الزمنية",
+    "random.eyebrowCount": "عدد التحديات",
+    "random.enableLabel": "تفعيل التذكيرات العشوائية",
+    "random.windowLabel": "بداية ونهاية النافذة",
+    "random.countLabel": "تحديات يوميا",
+    "random.save": "حفظ الإعداد العشوائي",
+    "onboarding.eyebrow": "أبرز المزايا",
+    "onboarding.chip": "بدون تسجيل",
+    "onboarding.appName": "تحدي القرآن",
+    "onboarding.heroBody": "درّب ذاكرتك بتحديات يومية على الآيات وتخمين السورة.",
+    "onboarding.cardTitle": "حديث، مركّز، وتفاعلي",
+    "onboarding.cardBody": "لعب فوري، تذكيرات مجدولة، وتحديات مفاجئة بتجربة سلسة.",
+    "onboarding.cta": "ابدأ الرحلة",
   },
 };
 

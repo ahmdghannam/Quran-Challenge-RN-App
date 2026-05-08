@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Alert, StyleSheet } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SegmentedButtons, Switch, Text, TextInput, useTheme } from "react-native-paper";
+import { SegmentedButtons, Switch, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RandomSetup">;
 
 export function RandomSetupScreen({ navigation }: Props) {
-  const { colors } = useAppPreferences();
+  const { colors, t } = useAppPreferences();
   const paperTheme = useTheme();
   const [enabled, setEnabled] = useState(false);
   const [start, setStart] = useState("08:00");
@@ -24,17 +25,18 @@ export function RandomSetupScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title="Random Challenge" subtitle="Surprise yourself during the day" onBack={() => navigation.goBack()}>
+    <Screen title={t("random.title")} subtitle={t("random.subtitle")} onBack={() => navigation.goBack()}>
+      <SectionEyebrow>{t("random.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text variant="titleMedium" style={[styles.label, { color: colors.textPrimary }]}>
-          Enable random reminders
-        </Text>
-        <Switch value={enabled} onValueChange={setEnabled} />
+        <View style={styles.toggleRow}>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("random.enableLabel")}</Text>
+          <Switch value={enabled} onValueChange={setEnabled} />
+        </View>
       </AnimatedCard>
+
+      <SectionEyebrow marginBottom={12}>{t("random.eyebrowWindow")}</SectionEyebrow>
       <AnimatedCard delay={110}>
-        <Text variant="titleMedium" style={[styles.label, { color: colors.textPrimary }]}>
-          Window start and end
-        </Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.windowLabel")}</Text>
         <TextInput
           mode="outlined"
           value={start}
@@ -56,10 +58,10 @@ export function RandomSetupScreen({ navigation }: Props) {
           style={styles.input}
         />
       </AnimatedCard>
+
+      <SectionEyebrow marginBottom={12}>{t("random.eyebrowCount")}</SectionEyebrow>
       <AnimatedCard delay={150}>
-        <Text variant="titleMedium" style={[styles.label, { color: colors.textPrimary }]}>
-          Challenges per day
-        </Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.countLabel")}</Text>
         <SegmentedButtons
           value={count}
           onValueChange={setCount}
@@ -72,7 +74,7 @@ export function RandomSetupScreen({ navigation }: Props) {
         />
       </AnimatedCard>
       <PrimaryButton
-        label="Save Random Setup"
+        label={t("random.save")}
         onPress={() => Alert.alert("Saved", `${count} random challenges/day between ${start}-${end}`)}
       />
     </Screen>
@@ -80,7 +82,13 @@ export function RandomSetupScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  label: { marginBottom: 10, fontWeight: "600" },
+  fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   input: {
     marginBottom: 10,
   },

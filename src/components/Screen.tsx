@@ -2,7 +2,9 @@ import { PropsWithChildren } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
+import { useScreenTopInset } from "../hooks/useScreenTopInset";
 import { useAppPreferences } from "../state/appPreferences";
+import { layout } from "../theme/layout";
 import { AppHeader } from "./AppHeader";
 
 type ScreenProps = PropsWithChildren<{
@@ -13,6 +15,10 @@ type ScreenProps = PropsWithChildren<{
   scrollable?: boolean;
   /** Extra bottom inset for tab bars (handled automatically via safe area when false). */
   respectBottomInset?: boolean;
+  /** Additional pixels below the global top inset + buffer (see `layout` tokens). */
+  contentTopPadding?: number;
+  /** Children draw into the status-bar region (e.g. full-bleed hero); top inset is applied inside children as needed. */
+  fullBleedTop?: boolean;
 }>;
 
 export function Screen({
@@ -23,17 +29,33 @@ export function Screen({
   onBack,
   scrollable = true,
   respectBottomInset = true,
+  contentTopPadding,
+  fullBleedTop = false,
 }: ScreenProps) {
   const { colors } = useAppPreferences();
   const insets = useSafeAreaInsets();
+  const screenTopInset = useScreenTopInset();
   const bottomInset = respectBottomInset ? insets.bottom : 0;
 
+  const titleExtra = title ? layout.screenTitleAdditionalPadding : 0;
+  const optionalExtra = contentTopPadding ?? 0;
+  const topPadding = fullBleedTop ? 0 : screenTopInset + titleExtra + optionalExtra;
+
+  const padLeft = fullBleedTop ? 0 : padded ? Math.max(insets.left, layout.screenHorizontalGutter) : insets.left;
+  const padRight = fullBleedTop ? 0 : padded ? Math.max(insets.right, layout.screenHorizontalGutter) : insets.right;
+
   const content = (
-    <View style={[styles.container, padded && styles.padded]}>
+    <View style={[styles.container, padded && styles.paddedContent]}>
       {title ? <AppHeader title={title} subtitle={subtitle} onBack={onBack} /> : null}
       {children}
     </View>
   );
+
+  const insetShellStyle = {
+    paddingTop: topPadding,
+    paddingLeft: padLeft,
+    paddingRight: padRight,
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -41,19 +63,21 @@ export function Screen({
         colors={[colors.surfaceAlt, colors.background]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0.7, y: 1 }}
-        style={[styles.gradient, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}
-      >
-        {scrollable ? (
-          <ScrollView
-            contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottomInset, 12) }]}
-            keyboardShouldPersistTaps="handled"
-          >
-            {content}
-          </ScrollView>
-        ) : (
-          <View style={[styles.flexFill, { paddingBottom: bottomInset }]}>{content}</View>
-        )}
-      </LinearGradient>
+        style={StyleSheet.absoluteFill}
+      />
+      {scrollable ? (
+        <ScrollView
+          style={styles.flexFill}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottomInset, 12) }]}
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={[styles.insetShell, insetShellStyle]}>{content}</View>
+        </ScrollView>
+      ) : (
+        <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
+      )}
     </View>
   );
 }
@@ -62,11 +86,11 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  gradient: {
-    flex: 1,
-  },
   flexFill: {
     flex: 1,
+  },
+  insetShell: {
+    flexGrow: 1,
   },
   scrollContent: {
     flexGrow: 1,
@@ -74,9 +98,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  padded: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
+  paddedContent: {
     paddingBottom: 8,
   },
 });

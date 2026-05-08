@@ -9,6 +9,8 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  /** Default horizontal padding for screen content under edge-to-edge. */
+  screenGutter: 20,
 } as const;
 
 export function createAppTheme(mode: "dark" | "light") {

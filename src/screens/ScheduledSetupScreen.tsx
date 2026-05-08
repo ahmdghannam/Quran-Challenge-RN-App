@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Alert, StyleSheet } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Switch, Text, TextInput, useTheme } from "react-native-paper";
+import { Switch, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ScheduledSetup">;
 
 export function ScheduledSetupScreen({ navigation }: Props) {
-  const { colors } = useAppPreferences();
+  const { colors, t } = useAppPreferences();
   const paperTheme = useTheme();
   const [enabled, setEnabled] = useState(false);
   const [times, setTimes] = useState("08:00, 20:00");
@@ -26,17 +27,18 @@ export function ScheduledSetupScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title="Scheduled Challenge" subtitle="Daily fixed-time reminders" onBack={() => navigation.goBack()}>
+    <Screen title={t("scheduled.title")} subtitle={t("scheduled.subtitle")} onBack={() => navigation.goBack()}>
+      <SectionEyebrow>{t("scheduled.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text variant="titleMedium" style={[styles.label, { color: colors.textPrimary }]}>
-          Enable scheduled reminders
-        </Text>
-        <Switch value={enabled} onValueChange={setEnabled} />
+        <View style={styles.toggleRow}>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("scheduled.enableLabel")}</Text>
+          <Switch value={enabled} onValueChange={setEnabled} />
+        </View>
       </AnimatedCard>
+
+      <SectionEyebrow marginBottom={12}>{t("scheduled.eyebrowTimes")}</SectionEyebrow>
       <AnimatedCard delay={120}>
-        <Text variant="titleMedium" style={[styles.label, { color: colors.textPrimary }]}>
-          Times (HH:mm, comma-separated)
-        </Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("scheduled.timesLabel")}</Text>
         <TextInput
           mode="outlined"
           value={times}
@@ -48,12 +50,18 @@ export function ScheduledSetupScreen({ navigation }: Props) {
           style={styles.input}
         />
       </AnimatedCard>
-      <PrimaryButton label="Save Schedule" onPress={save} />
+      <PrimaryButton label={t("scheduled.save")} onPress={save} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { marginBottom: 10, fontWeight: "600" },
+  fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   input: { marginBottom: 4 },
 });

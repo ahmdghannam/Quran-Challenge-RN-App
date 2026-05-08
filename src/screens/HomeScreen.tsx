@@ -1,42 +1,109 @@
+import { Fragment } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { StyleSheet, View } from "react-native";
-import { Text } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { ChevronListRow } from "../components/ChevronListRow";
 import { HomeBottomNav } from "../components/HomeBottomNav";
-import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
+import { layout } from "../theme/layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const { colors, t } = useAppPreferences();
+  const { colors, language, t } = useAppPreferences();
+  const rtl = language === "ar";
 
   return (
-    <Screen title={t("home.title")} subtitle={t("home.subtitle")} scrollable={false} respectBottomInset={false}>
-      <AnimatedCard delay={40}>
-        <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("home.today")}</Text>
-        <Text style={[styles.cardText, { color: colors.textSecondary }]}>{t("home.noChallenge")}</Text>
-      </AnimatedCard>
-      <AnimatedCard delay={90} style={styles.groupCard}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.scheduling")}</Text>
-        <PrimaryButton label="Set Scheduled Challenge" onPress={() => navigation.navigate("ScheduledSetup")} />
-        <PrimaryButton label="Set Random Challenge" onPress={() => navigation.navigate("RandomSetup")} />
-      </AnimatedCard>
-      <HomeBottomNav
-        labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
-        onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
-        onHistory={() => navigation.navigate("History")}
-        onSettings={() => navigation.navigate("Settings")}
-      />
+    <Screen scrollable={false} respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
+      <Fragment>
+        <View style={styles.mainColumn}>
+          <View style={[styles.hero, rtl && styles.heroRtl]}>
+            <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
+            <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
+          </View>
+
+          <SectionEyebrow>{t("home.today")}</SectionEyebrow>
+
+          <AnimatedCard variant="featured" delay={40} style={styles.todayCard}>
+            <View style={styles.emptyState}>
+              <MaterialCommunityIcons name="book-open-page-variant-outline" size={48} color={colors.primary} style={styles.emptyIcon} />
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{t("home.noChallenge")}</Text>
+            </View>
+          </AnimatedCard>
+
+          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.scheduling")}</SectionEyebrow>
+          <View style={styles.listBlock}>
+            <ChevronListRow
+              icon="calendar-clock"
+              label={t("home.scheduledRow")}
+              onPress={() => navigation.navigate("ScheduledSetup")}
+            />
+            <ChevronListRow icon="shuffle-variant" label={t("home.randomRow")} onPress={() => navigation.navigate("RandomSetup")} />
+          </View>
+        </View>
+        <HomeBottomNav
+          labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
+          onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
+          onHistory={() => navigation.navigate("History")}
+          onSettings={() => navigation.navigate("Settings")}
+        />
+      </Fragment>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  cardTitle: { fontSize: 18, fontWeight: "700", marginBottom: 8 },
-  cardText: { fontSize: 14, lineHeight: 20 },
-  sectionTitle: { fontSize: 16, marginBottom: 12, fontWeight: "700" },
-  groupCard: { marginBottom: 10 },
+  mainColumn: {
+    flex: 1,
+  },
+  hero: {
+    marginBottom: 20,
+  },
+  heroRtl: {
+    alignItems: "flex-end",
+  },
+  greeting: {
+    fontSize: 30,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+    marginBottom: 8,
+  },
+  tagline: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "500",
+  },
+  schedulingEyebrowExtra: {
+    marginTop: 4,
+  },
+  todayCard: {
+    flex: 1,
+    minHeight: 200,
+    marginBottom: 16,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 28,
+    paddingHorizontal: 8,
+  },
+  emptyIcon: {
+    marginBottom: 16,
+    opacity: 0.9,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: "600",
+    textAlign: "center",
+    maxWidth: 300,
+  },
+  listBlock: {
+    marginBottom: 8,
+  },
 });

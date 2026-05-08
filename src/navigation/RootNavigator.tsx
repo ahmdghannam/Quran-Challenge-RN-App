@@ -15,7 +15,7 @@ import { useAppPreferences } from "../state/appPreferences";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  const { colors } = useAppPreferences();
+  const { colors, themeMode } = useAppPreferences();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -44,6 +44,9 @@ export function RootNavigator() {
         headerShown: false,
         animation: "fade_from_bottom",
         contentStyle: { backgroundColor: colors.background },
+        statusBarTranslucent: true,
+        statusBarBackgroundColor: "transparent",
+        statusBarStyle: themeMode === "dark" ? "light" : "dark",
       }}
     >
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />

@@ -1,19 +1,25 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
-import { Chip, Text } from "react-native-paper";
+import { useScreenTopInset } from "../hooks/useScreenTopInset";
+import { Chip } from "react-native-paper";
 import { LinearGradient } from "expo-linear-gradient";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
+import { layout } from "../theme/layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Onboarding">;
 
 export function OnboardingScreen({ navigation }: Props) {
-  const { colors, themeMode } = useAppPreferences();
+  const { colors, themeMode, t } = useAppPreferences();
+  const insets = useSafeAreaInsets();
+  const screenTopInset = useScreenTopInset();
 
   const heroColors = useMemo(
     () =>
@@ -24,31 +30,43 @@ export function OnboardingScreen({ navigation }: Props) {
   );
 
   return (
-    <Screen padded={false} scrollable={false}>
-      <LinearGradient colors={[...heroColors]} style={styles.hero}>
+    <Screen padded={false} scrollable={false} fullBleedTop>
+      <LinearGradient
+        colors={[...heroColors]}
+        style={[
+          styles.hero,
+          {
+            paddingTop: screenTopInset + layout.onboardingHeroContentOffset,
+            paddingLeft: Math.max(insets.left, layout.screenHorizontalGutter),
+            paddingRight: Math.max(insets.right, layout.screenHorizontalGutter),
+          },
+        ]}
+      >
         <Animated.View entering={FadeIn.duration(500)}>
-          <Chip
-            compact
-            style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}
-            textStyle={{ color: colors.textPrimary }}
-          >
-            No login required
+          <Chip compact style={[styles.chip, { backgroundColor: colors.surfaceAlt }]} textStyle={{ color: colors.textPrimary }}>
+            {t("onboarding.chip")}
           </Chip>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Quran Challenge</Text>
-          <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Train your memory with daily Ayah-based Surah guess challenges.
-          </Text>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>{t("onboarding.appName")}</Text>
+          <Text style={[styles.body, { color: colors.textSecondary }]}>{t("onboarding.heroBody")}</Text>
         </Animated.View>
       </LinearGradient>
-      <View style={styles.content}>
-        <AnimatedCard delay={120}>
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Modern, focused, and gamified</Text>
-          <Text style={[styles.cardBody, { color: colors.textSecondary }]}>
-            Instant play, scheduled reminders, and random surprise challenges with smooth interactions.
-          </Text>
+      <View
+        style={[
+          styles.content,
+          {
+            paddingLeft: Math.max(insets.left, layout.screenHorizontalGutter),
+            paddingRight: Math.max(insets.right, layout.screenHorizontalGutter),
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
+        ]}
+      >
+        <SectionEyebrow>{t("onboarding.eyebrow")}</SectionEyebrow>
+        <AnimatedCard variant="featured" delay={120}>
+          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("onboarding.cardTitle")}</Text>
+          <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.cardBody")}</Text>
         </AnimatedCard>
         <Animated.View entering={FadeInDown.delay(180).duration(450)}>
-          <PrimaryButton label="Start Journey" onPress={() => navigation.replace("Home")} />
+          <PrimaryButton label={t("onboarding.cta")} onPress={() => navigation.replace("Home")} />
         </Animated.View>
       </View>
     </Screen>
@@ -57,9 +75,7 @@ export function OnboardingScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   hero: {
-    paddingHorizontal: 20,
-    paddingTop: 36,
-    paddingBottom: 26,
+    paddingBottom: 28,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
@@ -67,13 +83,12 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     marginBottom: 14,
   },
-  title: { fontSize: 36, fontWeight: "800", marginBottom: 10 },
-  body: { fontSize: 16, lineHeight: 24 },
+  title: { fontSize: 32, fontWeight: "800", marginBottom: 10, letterSpacing: -0.5 },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: "500" },
   content: {
-    padding: 16,
-    marginTop: 16,
+    paddingTop: 20,
     flex: 1,
   },
-  cardTitle: { fontSize: 18, fontWeight: "700", marginBottom: 8 },
+  cardTitle: { fontSize: 17, fontWeight: "700", marginBottom: 8, lineHeight: 24 },
   cardBody: { fontSize: 14, lineHeight: 21 },
 });

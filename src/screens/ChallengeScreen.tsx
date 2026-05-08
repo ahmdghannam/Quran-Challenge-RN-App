@@ -1,11 +1,12 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { ProgressBar, Text, TextInput, useTheme } from "react-native-paper";
+import { ProgressBar, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
 import { useAppPreferences } from "../state/appPreferences";
@@ -114,10 +115,11 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
   return (
     <Screen title={t("challenge.title")} subtitle={`${t("challenge.mode")}: ${route.params.mode}`} onBack={() => navigation.goBack()} scrollable>
-      <AnimatedCard delay={40}>
+      <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
+      <AnimatedCard variant="featured" delay={40}>
         <View style={styles.progressHeader}>
-          <Text style={[styles.progressLabel, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
-          <Text style={[styles.progressLabel, { color: colors.textSecondary }]}>{remainingSec}s</Text>
+          <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
+          <Text style={[styles.progressMeta, { color: colors.textPrimary }]}>{remainingSec}s</Text>
         </View>
         <ProgressBar
           progress={progress}
@@ -125,19 +127,21 @@ export function ChallengeScreen({ route, navigation }: Props) {
           style={[styles.progressBar, { backgroundColor: colors.surfaceAlt }]}
         />
       </AnimatedCard>
-      {loading && <ActivityIndicator color={colors.primary} />}
+      {loading && <ActivityIndicator color={colors.primary} style={styles.loader} />}
       {!loading && error && (
         <AnimatedCard>
           <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
-          <PrimaryButton label="Retry" onPress={() => void loadAyah()} />
+          <PrimaryButton label={t("challenge.retry")} onPress={() => void loadAyah()} />
         </AnimatedCard>
       )}
       {!loading && ayah && (
         <>
+          <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={90}>
-            <Text style={[styles.ayahHeading, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
+            <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
             <Text style={[styles.arabic, { color: colors.textPrimary }]}>{ayah.ayahTextArabic}</Text>
           </AnimatedCard>
+          <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
           <AnimatedCard delay={130}>
             <TextInput
               mode="outlined"
@@ -198,30 +202,33 @@ const styles = StyleSheet.create({
   progressHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "baseline",
     marginBottom: 10,
   },
-  progressLabel: { fontWeight: "600" },
+  progressCaption: { fontSize: 13, fontWeight: "600" },
+  progressMeta: { fontSize: 16, fontWeight: "800" },
   progressBar: { height: 10, borderRadius: 99 },
-  ayahHeading: { fontSize: 14, marginBottom: 12 },
+  loader: { marginVertical: 16 },
+  ayahHint: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
   arabic: {
     fontSize: 34,
     lineHeight: 62,
     textAlign: "right",
     writingDirection: "rtl",
-    marginBottom: 14,
+    marginBottom: 4,
   },
   input: {
     marginBottom: 12,
   },
   feedbackWrap: {
-    padding: 12,
+    padding: 14,
     borderRadius: 12,
     marginBottom: 10,
     borderWidth: 1,
   },
   feedbackText: { fontWeight: "700" },
   answerRevealWrap: {
-    padding: 10,
+    padding: 12,
     borderRadius: 10,
     marginBottom: 10,
     borderWidth: 1,
@@ -229,6 +236,6 @@ const styles = StyleSheet.create({
   answerRevealText: {
     fontWeight: "700",
   },
-  hint: { fontSize: 12, lineHeight: 18 },
-  error: { marginBottom: 12 },
+  hint: { fontSize: 12, lineHeight: 18, marginTop: 4 },
+  error: { marginBottom: 12, fontWeight: "600" },
 });

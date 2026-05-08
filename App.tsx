@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { StatusBar } from "react-native";
+import { Platform, StatusBar } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { isEdgeToEdge } from "react-native-is-edge-to-edge";
 import * as Notifications from "expo-notifications";
 import { PaperProvider } from "react-native-paper";
 import * as NavigationBar from "expo-navigation-bar";
@@ -39,10 +40,14 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const chrome = colors.surface;
-    void SystemUI.setBackgroundColorAsync(chrome);
-    void NavigationBar.setBackgroundColorAsync(chrome);
-    void NavigationBar.setButtonStyleAsync(themeMode === "dark" ? "light" : "dark");
+    void SystemUI.setBackgroundColorAsync("transparent");
+
+    if (Platform.OS === "android") {
+      void NavigationBar.setButtonStyleAsync(themeMode === "dark" ? "light" : "dark");
+      if (!isEdgeToEdge()) {
+        void NavigationBar.setBackgroundColorAsync(colors.surface);
+      }
+    }
   }, [colors.surface, themeMode]);
 
   return (
@@ -50,9 +55,9 @@ function AppContent() {
       <PaperProvider theme={paperTheme}>
         <NavigationContainer theme={appTheme} linking={linking}>
           <StatusBar
+            translucent
+            backgroundColor="transparent"
             barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
-            backgroundColor={colors.surface}
-            translucent={false}
           />
           <RootNavigator />
         </NavigationContainer>
