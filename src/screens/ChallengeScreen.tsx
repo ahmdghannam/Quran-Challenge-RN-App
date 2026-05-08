@@ -1,6 +1,7 @@
+import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { ProgressBar, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
@@ -41,6 +42,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const modeRef = useRef(route.params.mode);
   const flagsRef = useRef({ correct: false, timeout: false, wrong: false });
   const remainingSecRef = useRef(ROUND_DURATION);
+  const deadlineRef = useRef<number | null>(null);
 
   useEffect(() => {
     ayahRef.current = ayah;
@@ -74,35 +76,47 @@ export function ChallengeScreen({ route, navigation }: Props) {
     lastPersistedRoundIdRef.current = roundId;
   }, []);
 
-  const clearTimer = () => {
+  const clearTimer = useCallback(() => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-  };
+  }, []);
 
-  const startTimer = () => {
+  const applyTimeoutUi = useCallback(() => {
+    if (flagsRef.current.correct || flagsRef.current.timeout) {
+      return;
+    }
+    flagsRef.current.timeout = true;
+    remainingSecRef.current = 0;
+    setRemainingSec(0);
+    void finalizeRound(roundIdRef.current);
+    setFeedbackTone("error");
+    setFeedback(t("challenge.timeout"));
+    setRevealAnswer(true);
+  }, [finalizeRound, t]);
+
+  const tick = useCallback(() => {
+    const d = deadlineRef.current;
+    if (d == null || flagsRef.current.correct || flagsRef.current.timeout) {
+      return;
+    }
+    const next = Math.max(0, Math.ceil((d - Date.now()) / 1000));
+    remainingSecRef.current = next;
+    setRemainingSec(next);
+    if (next <= 0) {
+      clearTimer();
+      applyTimeoutUi();
+    }
+  }, [applyTimeoutUi, clearTimer]);
+
+  const startTimer = useCallback(() => {
     clearTimer();
+    deadlineRef.current = Date.now() + ROUND_DURATION * 1000;
     setRemainingSec(ROUND_DURATION);
     remainingSecRef.current = ROUND_DURATION;
-    timerRef.current = setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          clearTimer();
-          remainingSecRef.current = 0;
-          flagsRef.current.timeout = true;
-          void finalizeRound(roundIdRef.current);
-          setFeedbackTone("error");
-          setFeedback(t("challenge.timeout"));
-          setRevealAnswer(true);
-          return 0;
-        }
-        const next = prev - 1;
-        remainingSecRef.current = next;
-        return next;
-      });
-    }, 1000);
-  };
+    timerRef.current = setInterval(tick, 250);
+  }, [clearTimer, tick]);
 
   const loadAyah = async () => {
     clearTimer();
@@ -132,9 +146,53 @@ export function ChallengeScreen({ route, navigation }: Props) {
     void loadAyah();
     return () => {
       clearTimer();
+      deadlineRef.current = null;
       void finalizeRound(roundIdRef.current);
     };
-  }, [route.params.mode, finalizeRound]);
+  }, [route.params.mode, finalizeRound, clearTimer]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const resume = () => {
+        if (!ayahRef.current || flagsRef.current.correct || flagsRef.current.timeout) {
+          return;
+        }
+        const left = remainingSecRef.current;
+        if (left <= 0) {
+          applyTimeoutUi();
+          return;
+        }
+        deadlineRef.current = Date.now() + left * 1000;
+        clearTimer();
+        timerRef.current = setInterval(tick, 250);
+        tick();
+      };
+
+      resume();
+
+      return () => {
+        const d = deadlineRef.current;
+        if (d != null && !flagsRef.current.correct && !flagsRef.current.timeout) {
+          const left = Math.max(0, Math.ceil((d - Date.now()) / 1000));
+          remainingSecRef.current = left;
+          setRemainingSec(left);
+        }
+        clearTimer();
+      };
+    }, [applyTimeoutUi, clearTimer, tick])
+  );
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        return;
+      }
+      if (timerRef.current && deadlineRef.current != null && ayahRef.current && !flagsRef.current.correct && !flagsRef.current.timeout) {
+        tick();
+      }
+    });
+    return () => sub.remove();
+  }, [tick]);
 
   const progress = useMemo(() => remainingSec / ROUND_DURATION, [remainingSec]);
   const animatedFeedbackStyle = useAnimatedStyle(() => ({
@@ -159,6 +217,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
     if (ok) {
       clearTimer();
+      deadlineRef.current = null;
       flagsRef.current.correct = true;
       void finalizeRound(roundIdRef.current);
       setFeedbackTone("success");
