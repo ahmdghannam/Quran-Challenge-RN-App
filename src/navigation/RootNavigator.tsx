@@ -1,0 +1,57 @@
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useEffect, useState } from "react";
+import * as Notifications from "expo-notifications";
+import { RootStackParamList } from "./types";
+import { OnboardingScreen } from "../screens/OnboardingScreen";
+import { HomeScreen } from "../screens/HomeScreen";
+import { ScheduledSetupScreen } from "../screens/ScheduledSetupScreen";
+import { RandomSetupScreen } from "../screens/RandomSetupScreen";
+import { ChallengeScreen } from "../screens/ChallengeScreen";
+import { HistoryScreen } from "../screens/HistoryScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { hydrateStorage } from "../services/storageService";
+import { colors } from "../theme/colors";
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export function RootNavigator() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const boot = async () => {
+      await hydrateStorage();
+      setReady(true);
+    };
+    void boot();
+  }, []);
+
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(() => {
+      // Notification deep-link handling can be expanded with explicit navigation ref if needed.
+    });
+    return () => sub.remove();
+  }, []);
+
+  if (!ready) {
+    return null;
+  }
+
+  return (
+    <Stack.Navigator
+      initialRouteName="Onboarding"
+      screenOptions={{
+        headerShown: false,
+        animation: "fade_from_bottom",
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="ScheduledSetup" component={ScheduledSetupScreen} />
+      <Stack.Screen name="RandomSetup" component={RandomSetupScreen} />
+      <Stack.Screen name="Challenge" component={ChallengeScreen} />
+      <Stack.Screen name="History" component={HistoryScreen} />
+      <Stack.Screen name="Settings" component={SettingsScreen} />
+    </Stack.Navigator>
+  );
+}
