@@ -66,12 +66,14 @@ export function SchedulingScreen({ navigation }: Props) {
             styles.quickAction,
             {
               backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
-              borderColor: colors.primary,
+              borderColor: colors.outline,
             },
           ]}
         >
-          <MaterialCommunityIcons name="calendar-clock" size={24} color={colors.primary} />
-          <Text style={[styles.quickActionTitle, { color: colors.onPrimaryContainer }]}>{t("home.scheduledRow")}</Text>
+          <View style={[styles.quickIconWrap, { backgroundColor: colors.primaryContainer }]}>
+            <MaterialCommunityIcons name="calendar-clock" size={24} color={colors.primary} />
+          </View>
+          <Text style={[styles.quickActionTitle, { color: colors.textPrimary }]}>{t("home.scheduledRow")}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -80,12 +82,14 @@ export function SchedulingScreen({ navigation }: Props) {
             styles.quickAction,
             {
               backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
-              borderColor: colors.primary,
+              borderColor: colors.outline,
             },
           ]}
         >
-          <MaterialCommunityIcons name="shuffle-variant" size={24} color={colors.primary} />
-          <Text style={[styles.quickActionTitle, { color: colors.onPrimaryContainer }]}>{t("home.randomRow")}</Text>
+          <View style={[styles.quickIconWrap, { backgroundColor: colors.primaryContainer }]}>
+            <MaterialCommunityIcons name="shuffle-variant" size={24} color={colors.primary} />
+          </View>
+          <Text style={[styles.quickActionTitle, { color: colors.textPrimary }]}>{t("home.randomRow")}</Text>
         </Pressable>
       </View>
 
@@ -125,16 +129,25 @@ const styles = StyleSheet.create({
   },
   quickAction: {
     flex: 1,
-    minHeight: 112,
+    height: 148,
+    minWidth: 0,
     borderRadius: 18,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 14,
     justifyContent: "space-between",
+  },
+  quickIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
   },
   quickActionTitle: {
     fontSize: 15,
     lineHeight: 20,
     fontWeight: "800",
+    minHeight: 60,
   },
   scheduleList: {
     gap: 12,

@@ -15,11 +15,11 @@ export function AnimatedCard({ children, delay = 0, style, variant = "default" }
   const featured = variant === "featured";
   const backgroundColor = featured
     ? themeMode === "light"
-      ? colors.primaryContainer
+      ? colors.surface
       : colors.surfaceAlt
     : colors.surface;
-  const borderColor = featured ? colors.primary : colors.outline;
-  const borderWidth = featured ? 1.5 : 1;
+  const borderColor = featured ? (themeMode === "light" ? colors.outline : colors.primary) : colors.outline;
+  const borderWidth = featured ? (themeMode === "light" ? 1 : 1.5) : 1;
   const padding = featured ? 20 : 18;
 
   return (
@@ -41,9 +41,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 14,
     shadowColor: "#000000",
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
+    shadowOpacity: 0.1,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 4,
   },
 });
