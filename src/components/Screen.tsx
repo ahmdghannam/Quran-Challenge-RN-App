@@ -1,4 +1,4 @@
-import { PropsWithChildren, ReactNode, useMemo, useState } from "react";
+import { PropsWithChildren, ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -41,9 +41,6 @@ export function Screen({
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
-  const [viewportHeight, setViewportHeight] = useState(0);
-  const [bodyHeight, setBodyHeight] = useState(0);
-  const [footerHeight, setFooterHeight] = useState(0);
   const bottomInset = respectBottomInset ? insets.bottom : 0;
 
   const titleExtra = title ? layout.screenTitleAdditionalPadding : 0;
@@ -56,10 +53,7 @@ export function Screen({
   const padEnd = fullBleedTop ? 0 : padded ? Math.max(endInset, layout.screenHorizontalGutter) : endInset;
 
   const content = (
-    <View
-      style={[scrollable ? styles.scrollContainer : styles.container, padded && styles.paddedContent]}
-      onLayout={(event) => setBodyHeight(event.nativeEvent.layout.height)}
-    >
+    <View style={[styles.container, padded && styles.paddedContent]}>
       {title ? <AppHeader title={title} subtitle={subtitle} onBack={onBack} /> : null}
       {children}
     </View>
@@ -70,16 +64,7 @@ export function Screen({
     paddingStart: padStart,
     paddingEnd: padEnd,
   };
-  const baseBottomPadding = Math.max(bottomInset, 12);
-  const measuredContentHeight = topPadding + bodyHeight + baseBottomPadding;
-  const measuredViewportHeight = viewportHeight;
-  const shouldScroll = useMemo(
-    () => measuredContentHeight > measuredViewportHeight + 1,
-    [measuredContentHeight, measuredViewportHeight]
-  );
-  const scrollBottomPadding = shouldScroll
-    ? baseBottomPadding + (fixedFooter ? Math.max(fixedFooterBottomPadding, footerHeight) : 0)
-    : baseBottomPadding;
+  const scrollBottomPadding = Math.max(bottomInset, 12) + (fixedFooter ? fixedFooterBottomPadding : 0);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, direction }]}>
@@ -93,10 +78,6 @@ export function Screen({
         <ScrollView
           style={styles.flexFill}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
-          scrollEnabled={shouldScroll}
-          bounces={shouldScroll}
-          alwaysBounceVertical={false}
-          onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           keyboardShouldPersistTaps="handled"
@@ -106,11 +87,7 @@ export function Screen({
       ) : (
         <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
       )}
-      {fixedFooter ? (
-        <View style={styles.fixedFooter} onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>
-          {fixedFooter}
-        </View>
-      ) : null}
+      {fixedFooter ? <View style={styles.fixedFooter}>{fixedFooter}</View> : null}
     </View>
   );
 }
@@ -131,7 +108,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContainer: {},
   paddedContent: {
     paddingBottom: 8,
   },
