@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AppState } from "react-native";
 import { RootStackParamList } from "./types";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
@@ -10,27 +10,15 @@ import { ChallengeScreen } from "../screens/ChallengeScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { applyChallengeNotificationSchedule } from "../services/notificationService";
-import { hydrateStorage, loadChallengeConfig } from "../services/storageService";
+import { loadChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
   const { colors, themeMode } = useAppPreferences();
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const boot = async () => {
-      await hydrateStorage();
-      setReady(true);
-    };
-    void boot();
-  }, []);
-
-  useEffect(() => {
-    if (!ready) {
-      return;
-    }
     const sync = () => {
       void (async () => {
         const cfg = await loadChallengeConfig();
@@ -44,15 +32,11 @@ export function RootNavigator() {
       }
     });
     return () => sub.remove();
-  }, [ready]);
-
-  if (!ready) {
-    return null;
-  }
+  }, []);
 
   return (
     <Stack.Navigator
-      initialRouteName="Onboarding"
+      initialRouteName="Home"
       screenOptions={{
         headerShown: false,
         animation: "fade_from_bottom",

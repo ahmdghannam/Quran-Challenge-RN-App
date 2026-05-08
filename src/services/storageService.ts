@@ -15,6 +15,7 @@ const KEYS = {
   challengeConfig: "qc:challengeConfig:v1",
   userProgress: "qc:userProgress:v1",
   appMeta: "qc:appMeta:v1",
+  onboardingComplete: "qc:onboardingComplete:v1",
 } as const;
 
 export const defaultChallengeConfig: ChallengeConfig = {
@@ -161,4 +162,13 @@ export async function loadChallengeConfig(): Promise<ChallengeConfig> {
 
 export async function saveChallengeConfig(config: ChallengeConfig): Promise<void> {
   await AsyncStorage.setItem(KEYS.challengeConfig, JSON.stringify(config));
+}
+
+export async function loadOnboardingComplete(): Promise<boolean> {
+  const raw = await AsyncStorage.getItem(KEYS.onboardingComplete);
+  return raw === "1";
+}
+
+export async function setOnboardingComplete(): Promise<void> {
+  await AsyncStorage.setItem(KEYS.onboardingComplete, "1");
 }

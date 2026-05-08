@@ -11,12 +11,16 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
+import { setOnboardingComplete } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { layout } from "../theme/layout";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Onboarding">;
+export type OnboardingPanelProps = {
+  onContinue: () => void | Promise<void>;
+};
 
-export function OnboardingScreen({ navigation }: Props) {
+/** UI only — parent decides navigation vs app gate (avoids linking stealing first paint). */
+export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
   const { colors, themeMode, t } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
@@ -66,10 +70,23 @@ export function OnboardingScreen({ navigation }: Props) {
           <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.cardBody")}</Text>
         </AnimatedCard>
         <Animated.View entering={FadeInDown.delay(180).duration(450)}>
-          <PrimaryButton label={t("onboarding.cta")} onPress={() => navigation.replace("Home")} />
+          <PrimaryButton label={t("onboarding.cta")} onPress={() => void onContinue()} />
         </Animated.View>
       </View>
     </Screen>
+  );
+}
+
+type Props = NativeStackScreenProps<RootStackParamList, "Onboarding">;
+
+export function OnboardingScreen({ navigation }: Props) {
+  return (
+    <OnboardingPanel
+      onContinue={async () => {
+        await setOnboardingComplete();
+        navigation.replace("Home");
+      }}
+    />
   );
 }
 
