@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -49,19 +49,37 @@ export function HomeScreen({ navigation }: Props) {
       contentTopPadding={layout.homeHeroAdditionalTop}
       fixedFooter={
         <HomeBottomNav
-          labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
+          labels={{ schedule: t("home.schedule"), play: t("home.play"), history: t("home.history") }}
+          onSchedule={() => navigation.navigate("Scheduling")}
           onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
           onHistory={() => navigation.navigate("History")}
-          onSettings={() => navigation.navigate("Settings")}
         />
       }
       padded
     >
-        <View>
-          <View style={styles.hero}>
-            <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
-            <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
+      <View>
+        <View style={styles.hero}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroCopy}>
+              <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
+              <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("home.settings")}
+              onPress={() => navigation.navigate("Settings")}
+              style={({ pressed }) => [
+                styles.settingsButton,
+                {
+                  borderColor: colors.outline,
+                  backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+                },
+              ]}
+            >
+              <MaterialCommunityIcons name="cog-outline" size={22} color={colors.textPrimary} />
+            </Pressable>
           </View>
+        </View>
 
           <SectionEyebrow>{t("home.today")}</SectionEyebrow>
 
@@ -85,21 +103,12 @@ export function HomeScreen({ navigation }: Props) {
             </View>
           </AnimatedCard>
 
-          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.scheduling")}</SectionEyebrow>
-          <View style={styles.listBlock}>
-            <ChevronListRow
-              icon="calendar-clock"
-              label={t("home.scheduledRow")}
-              onPress={() => navigation.navigate("ScheduledSetup")}
-            />
-            <ChevronListRow icon="shuffle-variant" label={t("home.randomRow")} onPress={() => navigation.navigate("RandomSetup")} />
-          </View>
           <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.sessionMode")}</SectionEyebrow>
           <View style={styles.listBlock}>
             <ChevronListRow icon="numeric-5-circle-outline" label={t("home.session5")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })} />
             <ChevronListRow icon="numeric-10-circle-outline" label={t("home.session10")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })} />
           </View>
-        </View>
+      </View>
     </Screen>
   );
 }
@@ -107,6 +116,23 @@ export function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   hero: {
     marginBottom: 20,
+  },
+  heroTopRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  heroCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  settingsButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   greeting: {
     fontSize: 30,

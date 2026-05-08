@@ -6,10 +6,10 @@ import type { AppColors } from "../theme/palettes";
 import { useAppPreferences } from "../state/appPreferences";
 
 type HomeBottomNavProps = {
-  labels: { play: string; history: string; settings: string };
+  labels: { schedule: string; play: string; history: string };
+  onSchedule: () => void;
   onPlay: () => void;
   onHistory: () => void;
-  onSettings: () => void;
 };
 
 type SideItemProps = {
@@ -38,7 +38,7 @@ function SideNavItem({ icon, label, onPress, colors }: SideItemProps) {
   );
 }
 
-export function HomeBottomNav({ labels, onPlay, onHistory, onSettings }: HomeBottomNavProps) {
+export function HomeBottomNav({ labels, onSchedule, onPlay, onHistory }: HomeBottomNavProps) {
   const { colors } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 12);
@@ -56,9 +56,9 @@ export function HomeBottomNav({ labels, onPlay, onHistory, onSettings }: HomeBot
         ]}
       >
         <View style={styles.dockRow}>
-          <SideNavItem icon="history" label={labels.history} onPress={onHistory} colors={colors} />
+          <SideNavItem icon="calendar-clock" label={labels.schedule} onPress={onSchedule} colors={colors} />
           <CenterPlay label={labels.play} onPress={onPlay} colors={colors} />
-          <SideNavItem icon="cog-outline" label={labels.settings} onPress={onSettings} colors={colors} />
+          <SideNavItem icon="history" label={labels.history} onPress={onHistory} colors={colors} />
         </View>
       </View>
     </View>

@@ -21,6 +21,9 @@ type TranslationKey =
   | "home.session5"
   | "home.session10"
   | "home.scheduling"
+  | "home.schedule"
+  | "home.upcomingSchedules"
+  | "home.noUpcomingSchedules"
   | "home.scheduledRow"
   | "home.randomRow"
   | "home.play"
@@ -155,6 +158,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.session5": "5-round session",
     "home.session10": "10-round session",
     "home.scheduling": "Challenge Scheduling",
+    "home.schedule": "Schedule",
+    "home.upcomingSchedules": "Upcoming reminders",
+    "home.noUpcomingSchedules": "No reminders enabled yet. Add scheduled or random reminders below.",
     "home.scheduledRow": "Scheduled challenge",
     "home.randomRow": "Random reminder challenge",
     "home.play": "Play",
@@ -288,6 +294,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.session5": "جلسة من 5 جولات",
     "home.session10": "جلسة من 10 جولات",
     "home.scheduling": "جدولة التحديات",
+    "home.schedule": "الجدولة",
+    "home.upcomingSchedules": "التذكيرات القادمة",
+    "home.noUpcomingSchedules": "لا توجد تذكيرات مفعلة بعد. أضف تذكيرات مجدولة أو عشوائية أدناه.",
     "home.scheduledRow": "تحدي مجدول",
     "home.randomRow": "تحدي التذكير العشوائي",
     "home.play": "العب",

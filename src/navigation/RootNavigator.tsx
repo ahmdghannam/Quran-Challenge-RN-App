@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { RootStackParamList } from "./types";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { HomeScreen } from "../screens/HomeScreen";
+import { SchedulingScreen } from "../screens/SchedulingScreen";
 import { ScheduledSetupScreen } from "../screens/ScheduledSetupScreen";
 import { RandomSetupScreen } from "../screens/RandomSetupScreen";
 import { ChallengeScreen } from "../screens/ChallengeScreen";
@@ -48,6 +49,7 @@ export function RootNavigator() {
     >
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Scheduling" component={SchedulingScreen} />
       <Stack.Screen name="ScheduledSetup" component={ScheduledSetupScreen} />
       <Stack.Screen name="RandomSetup" component={RandomSetupScreen} />
       <Stack.Screen name="Challenge" component={ChallengeScreen} />
