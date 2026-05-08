@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SegmentedButtons, Switch } from "react-native-paper";
+import { Switch } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { AppDialog } from "../components/AppDialog";
 import { PrimaryButton } from "../components/PrimaryButton";
@@ -55,16 +55,36 @@ export function RandomSetupScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowCount")}</SectionEyebrow>
       <AnimatedCard delay={150}>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.countLabel")}</Text>
-        <SegmentedButtons
-          value={count}
-          onValueChange={setCount}
-          buttons={[
-            { value: "1", label: "1" },
-            { value: "2", label: "2" },
-            { value: "3", label: "3" },
-            { value: "4", label: "4" },
-          ]}
-        />
+        <View style={styles.countRow}>
+          {(["1", "2", "3", "4"] as const).map((v) => {
+            const selected = count === v;
+            return (
+              <Pressable
+                key={v}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => setCount(v)}
+                style={({ pressed }) => [
+                  styles.countCell,
+                  {
+                    borderColor: selected ? colors.primary : colors.outline,
+                    backgroundColor: selected ? colors.primaryContainer : colors.surfaceAlt,
+                    opacity: pressed ? 0.88 : 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.countCellLabel,
+                    { color: selected ? colors.onPrimaryContainer : colors.textPrimary },
+                  ]}
+                >
+                  {v}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </AnimatedCard>
       <PrimaryButton
         label={t("random.save")}
@@ -113,5 +133,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
+  },
+  countRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 8,
+    width: "100%",
+  },
+  countCell: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  countCellLabel: {
+    fontSize: 17,
+    fontWeight: "700",
   },
 });
