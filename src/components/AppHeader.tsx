@@ -11,16 +11,18 @@ type AppHeaderProps = {
 };
 
 export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: AppHeaderProps) {
-  const { colors } = useAppPreferences();
+  const { colors, isRtl } = useAppPreferences();
   return (
     <View style={styles.row}>
-      <View style={[styles.side, styles.sideStart]}>{onBack ? <IconButton icon="arrow-left" size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}</View>
+      <View style={[styles.side, styles.sideStart]}>
+        {onBack ? <IconButton icon={isRtl ? "arrow-right" : "arrow-left"} size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
+      </View>
       <View style={styles.center}>
-        <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }]}>
+        <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }, isRtl && styles.rtlText]}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodyMedium" style={[styles.subtitle, { color: colors.textSecondary }]}>
+          <Text variant="bodyMedium" style={[styles.subtitle, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
             {subtitle}
           </Text>
         ) : null}
@@ -43,10 +45,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sideStart: {
-    marginLeft: -10,
+    marginStart: -10,
   },
   sideEnd: {
-    marginRight: -10,
+    marginEnd: -10,
   },
   center: {
     flex: 1,
@@ -64,5 +66,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
     lineHeight: 20,
     fontWeight: "500",
+  },
+  rtlText: {
+    writingDirection: "rtl",
   },
 });

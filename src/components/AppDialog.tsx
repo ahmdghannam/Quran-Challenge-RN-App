@@ -17,13 +17,12 @@ type AppDialogProps = {
 };
 
 export function AppDialog({ visible, onDismiss, title, message, actions }: AppDialogProps) {
-  const { colors, language, themeMode } = useAppPreferences();
-  const rtl = language === "ar";
+  const { colors, direction, isRtl, themeMode } = useAppPreferences();
   const scrim = themeMode === "dark" ? "rgba(0,0,0,0.55)" : "rgba(15,23,42,0.45)";
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onDismiss}>
-      <View style={styles.root} pointerEvents="box-none">
+      <View style={[styles.root, { direction }]} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Dismiss"
@@ -40,7 +39,7 @@ export function AppDialog({ visible, onDismiss, title, message, actions }: AppDi
           ]}
           pointerEvents="auto"
         >
-          <Text style={[styles.title, { color: colors.textPrimary }, rtl && styles.titleRtl]} numberOfLines={3}>
+          <Text style={[styles.title, { color: colors.textPrimary }, isRtl && styles.titleRtl]} numberOfLines={3}>
             {title}
           </Text>
 
@@ -51,10 +50,10 @@ export function AppDialog({ visible, onDismiss, title, message, actions }: AppDi
             showsVerticalScrollIndicator={message.length > 80}
             bounces={false}
           >
-            <Text style={[styles.message, { color: colors.textSecondary }, rtl && styles.messageRtl]}>{message}</Text>
+            <Text style={[styles.message, { color: colors.textSecondary }, isRtl && styles.messageRtl]}>{message}</Text>
           </ScrollView>
 
-          <View style={[styles.actions, rtl && styles.actionsRtl]}>
+          <View style={styles.actions}>
             {actions.map((a, i) => {
               const primary = a.variant === "primary";
               return (
@@ -121,7 +120,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   titleRtl: {
-    textAlign: "right",
     writingDirection: "rtl",
   },
   messageScroll: {
@@ -136,7 +134,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   messageRtl: {
-    textAlign: "right",
     writingDirection: "rtl",
   },
   actions: {
@@ -146,9 +143,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     marginTop: 14,
-  },
-  actionsRtl: {
-    flexDirection: "row-reverse",
   },
   btnPrimary: {
     minWidth: 88,

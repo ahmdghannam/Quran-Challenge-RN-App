@@ -14,7 +14,7 @@ import { useAppPreferences } from "../state/appPreferences";
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
 
 export function SettingsScreen({ navigation }: Props) {
-  const { colors, language, setLanguage, themeMode, setThemeMode, t } = useAppPreferences();
+  const { colors, isRtl, language, setLanguage, themeMode, setThemeMode, t } = useAppPreferences();
   const [reducedMotion, setReducedMotion] = useState(false);
   const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
 
@@ -34,19 +34,20 @@ export function SettingsScreen({ navigation }: Props) {
     <Screen title={t("settings.title")} subtitle={t("settings.subtitle")} onBack={() => navigation.goBack()}>
       <SectionEyebrow>{t("settings.eyebrowPrivacy")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text style={[styles.cardHeading, { color: colors.textPrimary }]}>{t("settings.dataPolicyHeading")}</Text>
-        <Text style={[styles.body, { color: colors.textSecondary }]}>{t("settings.dataPolicyBody")}</Text>
+        <Text style={[styles.cardHeading, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.dataPolicyHeading")}</Text>
+        <Text style={[styles.body, { color: colors.textSecondary }, isRtl && styles.rtlText]}>{t("settings.dataPolicyBody")}</Text>
       </AnimatedCard>
 
       <SectionEyebrow marginBottom={12}>{t("settings.eyebrowExperience")}</SectionEyebrow>
       <AnimatedCard delay={120}>
         <View style={styles.toggleRow}>
-          <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("settings.reducedMotion")}</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.reducedMotion")}</Text>
           <Switch value={reducedMotion} onValueChange={setReducedMotion} />
         </View>
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("settings.language")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.language")}</Text>
         <SegmentedButtons
+          style={styles.segmentedButtons}
           value={language}
           onValueChange={(value) => setLanguage(value as "en" | "ar")}
           buttons={[
@@ -55,8 +56,9 @@ export function SettingsScreen({ navigation }: Props) {
           ]}
         />
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("settings.theme")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.theme")}</Text>
         <SegmentedButtons
+          style={styles.segmentedButtons}
           value={themeMode}
           onValueChange={(value) => setThemeMode(value as "dark" | "light")}
           buttons={[
@@ -99,6 +101,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   fieldLabel: { fontSize: 14, fontWeight: "600" },
+  segmentedButtons: {
+    direction: "ltr",
+  },
+  rtlText: {
+    writingDirection: "rtl",
+  },
   divider: {
     height: StyleSheet.hairlineWidth,
     marginVertical: 14,

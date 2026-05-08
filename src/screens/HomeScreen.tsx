@@ -17,8 +17,7 @@ import { layout } from "../theme/layout";
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const { colors, language, t } = useAppPreferences();
-  const rtl = language === "ar";
+  const { colors, t } = useAppPreferences();
   const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig | null>(null);
 
   useFocusEffect(
@@ -44,7 +43,7 @@ export function HomeScreen({ navigation }: Props) {
     <Screen respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
       <Fragment>
         <View>
-          <View style={[styles.hero, rtl && styles.heroRtl]}>
+          <View style={styles.hero}>
             <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
             <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
           </View>
@@ -93,9 +92,6 @@ export function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   hero: {
     marginBottom: 20,
-  },
-  heroRtl: {
-    alignItems: "flex-end",
   },
   greeting: {
     fontSize: 30,

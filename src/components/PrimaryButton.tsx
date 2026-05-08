@@ -11,11 +11,10 @@ type PrimaryButtonProps = {
 };
 
 export function PrimaryButton({ label, onPress, disabled = false, variant = "primary" }: PrimaryButtonProps) {
-  const { colors, language } = useAppPreferences();
-  const rtl = language === "ar";
+  const { colors, isRtl } = useAppPreferences();
   const secondary = variant === "secondary";
 
-  const iconName = secondary ? "skip-next-outline" : rtl ? "chevron-left" : "chevron-right";
+  const iconName = secondary ? "skip-next-outline" : isRtl ? "chevron-left" : "chevron-right";
 
   return (
     <Pressable
@@ -37,13 +36,12 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = "pri
             },
       ]}
     >
-      <View style={[styles.row, rtl && styles.rowRtl]}>
+      <View style={styles.row}>
         <Text
           style={[
             styles.label,
             {
               color: secondary ? colors.primary : colors.onPrimary,
-              textAlign: rtl ? "right" : "left",
             },
           ]}
           numberOfLines={2}
@@ -87,9 +85,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  rowRtl: {
-    flexDirection: "row-reverse",
   },
   label: {
     flex: 1,

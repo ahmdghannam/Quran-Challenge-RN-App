@@ -18,7 +18,7 @@ import { isCorrectSurahAnswer } from "../utils/surahMatching";
 type Props = NativeStackScreenProps<RootStackParamList, "Challenge">;
 
 export function ChallengeScreen({ route, navigation }: Props) {
-  const { colors, t, language } = useAppPreferences();
+  const { colors, isRtl, t, language } = useAppPreferences();
   const paperTheme = useTheme();
   const challengeInputTheme = {
     ...paperTheme,
@@ -279,7 +279,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
               theme={challengeInputTheme}
-              style={styles.input}
+              style={[styles.input, isRtl && styles.inputRtl]}
               returnKeyType="done"
               onSubmitEditing={validateAnswer}
               right={<TextInput.Icon icon={language === "ar" ? "translate" : "alphabetical"} color={colors.textSecondary} />}
@@ -346,6 +346,10 @@ const styles = StyleSheet.create({
   },
   input: {
     marginBottom: 12,
+  },
+  inputRtl: {
+    textAlign: "right",
+    writingDirection: "rtl",
   },
   feedbackWrap: {
     padding: 14,

@@ -31,8 +31,7 @@ function nextSuggestedSlot(existing: string[]): string {
 }
 
 export function ScheduledSetupScreen({ navigation }: Props) {
-  const { colors, language, t } = useAppPreferences();
-  const rtl = language === "ar";
+  const { colors, isRtl, t } = useAppPreferences();
   const [enabled, setEnabled] = useState(false);
   const [times, setTimes] = useState<string[]>(["08:00", "20:00"]);
   const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
@@ -88,9 +87,9 @@ export function ScheduledSetupScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("scheduled.eyebrowTimes")}</SectionEyebrow>
       <AnimatedCard delay={120}>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 6 }]}>{t("scheduled.timesLabel")}</Text>
-        <Text style={[styles.hint, { color: colors.textSecondary }, rtl && styles.hintRtl]}>{t("scheduled.timesHint")}</Text>
+        <Text style={[styles.hint, { color: colors.textSecondary }, isRtl && styles.hintRtl]}>{t("scheduled.timesHint")}</Text>
         {times.map((time, i) => (
-          <View key={`t-${i}`} style={[styles.timeRow, rtl && styles.timeRowRtl]}>
+          <View key={`t-${i}`} style={styles.timeRow}>
             <View style={styles.timeRowField}>
               <TimePickerField
                 value={time}
@@ -117,7 +116,6 @@ export function ScheduledSetupScreen({ navigation }: Props) {
               borderColor: colors.primary,
               backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
             },
-            rtl && styles.addRowRtl,
           ]}
         >
           <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primary} />
@@ -140,7 +138,7 @@ export function ScheduledSetupScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
   hint: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  hintRtl: { textAlign: "right" },
+  hintRtl: { writingDirection: "rtl" },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -151,9 +149,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-  },
-  timeRowRtl: {
-    flexDirection: "row-reverse",
   },
   timeRowField: {
     flex: 1,
@@ -168,9 +163,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     marginTop: 4,
-  },
-  addRowRtl: {
-    flexDirection: "row-reverse",
   },
   addLabel: {
     fontSize: 15,

@@ -14,9 +14,8 @@ type TimePickerFieldProps = {
 };
 
 export function TimePickerField({ label, value, onChange }: TimePickerFieldProps) {
-  const { colors, language, themeMode, t } = useAppPreferences();
+  const { colors, direction, isRtl, language, themeMode, t } = useAppPreferences();
   const scrim = themeMode === "dark" ? "rgba(0,0,0,0.55)" : "rgba(15,23,42,0.45)";
-  const rtl = language === "ar";
   const [iosOpen, setIosOpen] = useState(false);
   const [iosDraft, setIosDraft] = useState(() => hhmmToLocalDate(value));
 
@@ -60,7 +59,7 @@ export function TimePickerField({ label, value, onChange }: TimePickerFieldProps
   return (
     <>
       {label ? (
-        <Text style={[styles.staticLabel, { color: colors.textPrimary }, rtl && styles.staticLabelRtl]}>{label}</Text>
+        <Text style={[styles.staticLabel, { color: colors.textPrimary }, isRtl && styles.staticLabelRtl]}>{label}</Text>
       ) : null}
       <Pressable
         accessibilityRole="button"
@@ -73,13 +72,12 @@ export function TimePickerField({ label, value, onChange }: TimePickerFieldProps
             backgroundColor: colors.surfaceAlt,
             opacity: pressed ? 0.92 : 1,
           },
-          rtl && styles.fieldRtl,
         ]}
       >
         <MaterialCommunityIcons name="clock-outline" size={22} color={colors.primary} />
         <Text style={[styles.timeText, { color: colors.textPrimary }]}>{timeLabel}</Text>
         <MaterialCommunityIcons
-          name={rtl ? "chevron-left" : "chevron-right"}
+          name={isRtl ? "chevron-left" : "chevron-right"}
           size={22}
           color={colors.textSecondary}
         />
@@ -89,8 +87,8 @@ export function TimePickerField({ label, value, onChange }: TimePickerFieldProps
         <Modal visible={iosOpen} animationType="slide" transparent onRequestClose={closeIos}>
           <View style={styles.modalRoot}>
             <Pressable style={[styles.backdrop, { backgroundColor: scrim }]} onPress={closeIos} />
-            <View style={[styles.sheet, { backgroundColor: colors.surface, borderTopColor: colors.outline }]}>
-              <View style={[styles.sheetHeader, rtl && styles.sheetHeaderRtl]}>
+            <View style={[styles.sheet, { backgroundColor: colors.surface, borderTopColor: colors.outline, direction }]}>
+              <View style={styles.sheetHeader}>
                 <Button mode="text" onPress={closeIos} textColor={colors.textSecondary}>
                   {t("common.cancel")}
                 </Button>
@@ -136,8 +134,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   staticLabelRtl: {
-    textAlign: "right",
     alignSelf: "stretch",
+    writingDirection: "rtl",
   },
   field: {
     flexDirection: "row",
@@ -148,9 +146,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     marginBottom: 12,
-  },
-  fieldRtl: {
-    flexDirection: "row-reverse",
   },
   timeText: {
     flex: 1,
@@ -166,8 +161,6 @@ const styles = StyleSheet.create({
   },
   sheet: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    left: 0,
-    right: 0,
     bottom: 0,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -180,9 +173,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 4,
     paddingTop: 8,
-  },
-  sheetHeaderRtl: {
-    flexDirection: "row-reverse",
   },
   doneLabel: {
     fontWeight: "700",

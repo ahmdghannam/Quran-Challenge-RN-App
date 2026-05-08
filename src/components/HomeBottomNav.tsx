@@ -39,10 +39,9 @@ function SideNavItem({ icon, label, onPress, colors }: SideItemProps) {
 }
 
 export function HomeBottomNav({ labels, onPlay, onHistory, onSettings }: HomeBottomNavProps) {
-  const { colors, language } = useAppPreferences();
+  const { colors } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 12);
-  const rtl = language === "ar";
 
   return (
     <View style={[styles.shell, { paddingBottom: bottomPad }]}>
@@ -56,7 +55,7 @@ export function HomeBottomNav({ labels, onPlay, onHistory, onSettings }: HomeBot
           },
         ]}
       >
-        <View style={[styles.dockRow, rtl && styles.dockRowRtl]}>
+        <View style={styles.dockRow}>
           <SideNavItem icon="history" label={labels.history} onPress={onHistory} colors={colors} />
           <CenterPlay label={labels.play} onPress={onPlay} colors={colors} />
           <SideNavItem icon="cog-outline" label={labels.settings} onPress={onSettings} colors={colors} />
@@ -110,9 +109,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingTop: 4,
     paddingBottom: 12,
-  },
-  dockRowRtl: {
-    flexDirection: "row-reverse",
   },
   sideItem: {
     flex: 1,

@@ -21,9 +21,11 @@ export type OnboardingPanelProps = {
 
 /** UI only — parent decides navigation vs app gate (avoids linking stealing first paint). */
 export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
-  const { colors, themeMode, t } = useAppPreferences();
+  const { colors, direction, themeMode, t } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
+  const startInset = direction === "rtl" ? insets.right : insets.left;
+  const endInset = direction === "rtl" ? insets.left : insets.right;
 
   const heroColors = useMemo(
     () =>
@@ -41,8 +43,8 @@ export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
           styles.hero,
           {
             paddingTop: screenTopInset + layout.onboardingHeroContentOffset,
-            paddingLeft: Math.max(insets.left, layout.screenHorizontalGutter),
-            paddingRight: Math.max(insets.right, layout.screenHorizontalGutter),
+            paddingStart: Math.max(startInset, layout.screenHorizontalGutter),
+            paddingEnd: Math.max(endInset, layout.screenHorizontalGutter),
           },
         ]}
       >
@@ -58,8 +60,8 @@ export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
         style={[
           styles.content,
           {
-            paddingLeft: Math.max(insets.left, layout.screenHorizontalGutter),
-            paddingRight: Math.max(insets.right, layout.screenHorizontalGutter),
+            paddingStart: Math.max(startInset, layout.screenHorizontalGutter),
+            paddingEnd: Math.max(endInset, layout.screenHorizontalGutter),
             paddingBottom: Math.max(insets.bottom, 16),
           },
         ]}

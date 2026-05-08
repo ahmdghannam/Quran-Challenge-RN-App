@@ -12,15 +12,13 @@ type ChevronListRowProps = {
 };
 
 export function ChevronListRow({ icon, label, onPress }: ChevronListRowProps) {
-  const { colors, language } = useAppPreferences();
-  const rtl = language === "ar";
+  const { colors, isRtl } = useAppPreferences();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        rtl && styles.rowRtl,
         {
           borderColor: colors.outline,
           backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
@@ -29,7 +27,7 @@ export function ChevronListRow({ icon, label, onPress }: ChevronListRowProps) {
     >
       <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
       <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
-      <MaterialCommunityIcons name={rtl ? "chevron-left" : "chevron-right"} size={22} color={colors.textSecondary} />
+      <MaterialCommunityIcons name={isRtl ? "chevron-left" : "chevron-right"} size={22} color={colors.textSecondary} />
     </Pressable>
   );
 }
@@ -44,9 +42,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 14,
     borderWidth: 1,
-  },
-  rowRtl: {
-    flexDirection: "row-reverse",
   },
   label: {
     flex: 1,

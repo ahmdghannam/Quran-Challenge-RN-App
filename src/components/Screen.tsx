@@ -32,7 +32,7 @@ export function Screen({
   contentTopPadding,
   fullBleedTop = false,
 }: ScreenProps) {
-  const { colors } = useAppPreferences();
+  const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
   const bottomInset = respectBottomInset ? insets.bottom : 0;
@@ -41,8 +41,10 @@ export function Screen({
   const optionalExtra = contentTopPadding ?? 0;
   const topPadding = fullBleedTop ? 0 : screenTopInset + titleExtra + optionalExtra;
 
-  const padLeft = fullBleedTop ? 0 : padded ? Math.max(insets.left, layout.screenHorizontalGutter) : insets.left;
-  const padRight = fullBleedTop ? 0 : padded ? Math.max(insets.right, layout.screenHorizontalGutter) : insets.right;
+  const startInset = direction === "rtl" ? insets.right : insets.left;
+  const endInset = direction === "rtl" ? insets.left : insets.right;
+  const padStart = fullBleedTop ? 0 : padded ? Math.max(startInset, layout.screenHorizontalGutter) : startInset;
+  const padEnd = fullBleedTop ? 0 : padded ? Math.max(endInset, layout.screenHorizontalGutter) : endInset;
 
   const content = (
     <View style={[styles.container, padded && styles.paddedContent]}>
@@ -53,12 +55,12 @@ export function Screen({
 
   const insetShellStyle = {
     paddingTop: topPadding,
-    paddingLeft: padLeft,
-    paddingRight: padRight,
+    paddingStart: padStart,
+    paddingEnd: padEnd,
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <View style={[styles.root, { backgroundColor: colors.background, direction }]}>
       <LinearGradient
         colors={[colors.surfaceAlt, colors.background]}
         start={{ x: 0, y: 0 }}

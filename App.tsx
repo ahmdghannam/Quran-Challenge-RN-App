@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform, StatusBar } from "react-native";
+import { Platform, StatusBar, StyleSheet, View } from "react-native";
 import type { InitialState } from "@react-navigation/native";
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -38,7 +38,7 @@ export default function App() {
 type AppBootstrap = "loading" | "onboarding" | "main";
 
 function AppContent() {
-  const { themeMode, colors } = useAppPreferences();
+  const { themeMode, colors, direction } = useAppPreferences();
   const appTheme = createAppTheme(themeMode);
   const paperTheme = createPaperTheme(themeMode);
   const [bootstrap, setBootstrap] = useState<AppBootstrap>("loading");
@@ -74,58 +74,41 @@ function AppContent() {
     }
   }, [colors.surface, themeMode]);
 
-  if (bootstrap === "loading") {
-    return (
-      <SafeAreaProvider>
-        <PaperProvider theme={paperTheme}>
-          <StatusBar
-            translucent
-            backgroundColor="transparent"
-            barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
-          />
-        </PaperProvider>
-      </SafeAreaProvider>
-    );
-  }
-
-  if (bootstrap === "onboarding") {
-    return (
-      <SafeAreaProvider>
-        <PaperProvider theme={paperTheme}>
-          <StatusBar
-            translucent
-            backgroundColor="transparent"
-            barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
-          />
-          <OnboardingPanel
-            onContinue={async () => {
-              await setOnboardingComplete();
-              setBootstrap("main");
-            }}
-          />
-        </PaperProvider>
-      </SafeAreaProvider>
-    );
-  }
-
   return (
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
-        <NavigationContainer
-          ref={navigationRef}
-          theme={appTheme}
-          linking={linking}
-          initialState={mainInitialState}
-        >
-          <NotificationResponseBridge />
+        <View style={[styles.appRoot, { direction }]}>
           <StatusBar
             translucent
             backgroundColor="transparent"
             barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
           />
-          <RootNavigator />
-        </NavigationContainer>
+          {bootstrap === "loading" ? null : bootstrap === "onboarding" ? (
+            <OnboardingPanel
+              onContinue={async () => {
+                await setOnboardingComplete();
+                setBootstrap("main");
+              }}
+            />
+          ) : (
+            <NavigationContainer
+              ref={navigationRef}
+              theme={appTheme}
+              linking={linking}
+              initialState={mainInitialState}
+            >
+              <NotificationResponseBridge />
+              <RootNavigator />
+            </NavigationContainer>
+          )}
+        </View>
       </PaperProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  appRoot: {
+    flex: 1,
+  },
+});

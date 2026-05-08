@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
 import { AppColors, darkColors, lightColors } from "../theme/palettes";
 
-type Language = "en" | "ar";
+export type Language = "en" | "ar";
 type ThemeMode = "dark" | "light";
 
 type TranslationKey =
@@ -331,6 +331,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 
 type AppPreferencesContextValue = {
   language: Language;
+  isRtl: boolean;
+  direction: "ltr" | "rtl";
   themeMode: ThemeMode;
   colors: AppColors;
   setLanguage: (language: Language) => void;
@@ -370,16 +372,21 @@ export function AppPreferencesProvider({ children }: PropsWithChildren) {
     void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ language, themeMode }));
   }, [language, themeMode]);
 
+  const isRtl = language === "ar";
+  const direction = isRtl ? "rtl" : "ltr";
+
   const value = useMemo<AppPreferencesContextValue>(
     () => ({
       language,
+      isRtl,
+      direction,
       themeMode,
       colors: themeMode === "dark" ? darkColors : lightColors,
       setLanguage,
       setThemeMode,
       t: (key) => translations[language][key],
     }),
-    [language, themeMode]
+    [direction, isRtl, language, themeMode]
   );
 
   return <AppPreferencesContext.Provider value={value}>{children}</AppPreferencesContext.Provider>;
