@@ -21,7 +21,7 @@ const ROUND_DURATION = 45;
 const MIN_HISTORY_CONSUMED_RATIO = 0.1;
 
 export function ChallengeScreen({ route, navigation }: Props) {
-  const { colors, isRtl, reducedMotion, t, language } = useAppPreferences();
+  const { colors, isRtl, reducedMotion, t } = useAppPreferences();
   const paperTheme = useTheme();
   const challengeInputTheme = {
     ...paperTheme,
@@ -366,20 +366,25 @@ export function ChallengeScreen({ route, navigation }: Props) {
           </AnimatedCard>
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
           <AnimatedCard delay={130}>
+            <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
+              {t("challenge.inputLabel")}
+            </Text>
             <TextInput
               mode="outlined"
-              label={t("challenge.inputLabel")}
-              placeholder={t("challenge.inputPlaceholder")}
+              label=""
+              placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
               placeholderTextColor={colors.textSecondary}
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
+              textAlign={isRtl ? "right" : "left"}
               theme={challengeInputTheme}
-              style={[styles.input, isRtl && styles.inputRtl]}
+              style={styles.input}
+              contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+              outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
               returnKeyType="done"
               onSubmitEditing={validateAnswer}
               editable={!revealAnswer}
-              right={<TextInput.Icon icon={language === "ar" ? "translate" : "alphabetical"} color={colors.textSecondary} />}
             />
             <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0 || revealAnswer} variant="primary" />
             {!revealAnswer ? (
@@ -467,9 +472,25 @@ const styles = StyleSheet.create({
   input: {
     marginBottom: 12,
   },
-  inputRtl: {
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  inputLabelRtl: {
     textAlign: "right",
     writingDirection: "rtl",
+  },
+  inputContent: {
+    textAlign: "left",
+    writingDirection: "ltr",
+  },
+  inputContentRtl: {
+    textAlign: "right",
+    writingDirection: "rtl",
+  },
+  inputOutlineRtl: {
+    direction: "rtl",
   },
   feedbackWrap: {
     padding: 14,

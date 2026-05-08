@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, ListRenderItem, StyleSheet, Text, View } from "react-native";
+import { FlatList, ListRenderItem, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -27,6 +27,8 @@ function formatDate(iso: string, locale: string) {
 export function HistoryScreen({ navigation }: Props) {
   const { colors, t, language } = useAppPreferences();
   const [sessions, setSessions] = useState<ChallengeSessionRecord[]>([]);
+  const [outcomeFilter, setOutcomeFilter] = useState<ChallengeOutcome | "all">("all");
+  const [modeFilter, setModeFilter] = useState<ChallengeMode | "all">("all");
 
   const refresh = useCallback(async () => {
     const progress = await loadUserProgress();
@@ -39,7 +41,16 @@ export function HistoryScreen({ navigation }: Props) {
     }, [refresh])
   );
 
-  const correctInList = useMemo(() => sessions.filter((s) => s.outcome === "correct").length, [sessions]);
+  const filteredSessions = useMemo(
+    () =>
+      sessions.filter(
+        (session) =>
+          (outcomeFilter === "all" || session.outcome === outcomeFilter) &&
+          (modeFilter === "all" || session.mode === modeFilter)
+      ),
+    [modeFilter, outcomeFilter, sessions]
+  );
+  const correctInList = useMemo(() => filteredSessions.filter((s) => s.outcome === "correct").length, [filteredSessions]);
 
   const modeLabel = (mode: ChallengeMode) => {
     switch (mode) {
@@ -73,6 +84,29 @@ export function HistoryScreen({ navigation }: Props) {
     }
   };
 
+  const renderFilterChip = (
+    selected: boolean,
+    label: string,
+    onPress: () => void
+  ) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.filterChip,
+        {
+          borderColor: selected ? colors.primary : colors.outline,
+          backgroundColor: selected ? colors.primaryContainer : pressed ? colors.surfaceAlt : colors.surface,
+        },
+      ]}
+    >
+      <Text style={[styles.filterChipText, { color: selected ? colors.onPrimaryContainer : colors.textSecondary }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+
   const renderItem: ListRenderItem<ChallengeSessionRecord> = ({ item, index }) => (
     <AnimatedCard delay={Math.min(index * 24, 200)} style={styles.card}>
       <View style={styles.rowTop}>
@@ -96,8 +130,8 @@ export function HistoryScreen({ navigation }: Props) {
   );
 
   const statsText =
-    sessions.length > 0
-      ? t("history.statsLine").replace("{correct}", String(correctInList)).replace("{total}", String(sessions.length))
+    filteredSessions.length > 0
+      ? t("history.statsLine").replace("{correct}", String(correctInList)).replace("{total}", String(filteredSessions.length))
       : null;
 
   return (
@@ -118,8 +152,26 @@ export function HistoryScreen({ navigation }: Props) {
           {statsText ? (
             <Text style={[styles.statsBanner, { color: colors.textSecondary }]}>{statsText}</Text>
           ) : null}
+          <SectionEyebrow marginBottom={8}>{t("history.filterOutcome")}</SectionEyebrow>
+          <View style={styles.filterRow}>
+            {renderFilterChip(outcomeFilter === "all", t("history.filterAll"), () => setOutcomeFilter("all"))}
+            {renderFilterChip(outcomeFilter === "correct", t("history.outcomeCorrect"), () => setOutcomeFilter("correct"))}
+            {renderFilterChip(outcomeFilter === "incorrect", t("history.outcomeIncorrect"), () => setOutcomeFilter("incorrect"))}
+            {renderFilterChip(outcomeFilter === "timeout", t("history.outcomeTimeout"), () => setOutcomeFilter("timeout"))}
+          </View>
+          <SectionEyebrow marginBottom={8}>{t("history.filterMode")}</SectionEyebrow>
+          <View style={styles.filterRow}>
+            {renderFilterChip(modeFilter === "all", t("history.filterAll"), () => setModeFilter("all"))}
+            {renderFilterChip(modeFilter === "instant", t("history.modeInstant"), () => setModeFilter("instant"))}
+            {renderFilterChip(modeFilter === "scheduled", t("history.modeScheduled"), () => setModeFilter("scheduled"))}
+            {renderFilterChip(modeFilter === "random", t("history.modeRandom"), () => setModeFilter("random"))}
+          </View>
           <SectionEyebrow>{t("history.listEyebrow")}</SectionEyebrow>
-          <FlatList data={sessions} keyExtractor={(item) => item.id} renderItem={renderItem} scrollEnabled={false} />
+          {filteredSessions.length > 0 ? (
+            <FlatList data={filteredSessions} keyExtractor={(item) => item.id} renderItem={renderItem} scrollEnabled={false} />
+          ) : (
+            <Text style={[styles.emptyFilteredText, { color: colors.textSecondary }]}>{t("history.emptyTitle")}</Text>
+          )}
         </>
       )}
     </Screen>
@@ -131,6 +183,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 8,
+  },
+  filterRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 14,
+  },
+  filterChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: "800",
   },
   card: {
     marginBottom: 12,
@@ -184,4 +252,5 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 17, fontWeight: "700", marginBottom: 10, textAlign: "center" },
   emptyBody: { fontSize: 15, lineHeight: 22, textAlign: "center", maxWidth: 320 },
+  emptyFilteredText: { fontSize: 14, lineHeight: 20, fontWeight: "600", marginBottom: 12 },
 });

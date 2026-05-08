@@ -88,6 +88,9 @@ type TranslationKey =
   | "history.emptyTitle"
   | "history.emptyBody"
   | "history.listEyebrow"
+  | "history.filterAll"
+  | "history.filterOutcome"
+  | "history.filterMode"
   | "history.outcomeCorrect"
   | "history.outcomeIncorrect"
   | "history.outcomeTimeout"
@@ -225,6 +228,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.emptyTitle": "No sessions yet",
     "history.emptyBody": "Play a challenge to see each round here. We keep your last 100 sessions on this device only.",
     "history.listEyebrow": "Recent sessions",
+    "history.filterAll": "All",
+    "history.filterOutcome": "Outcome",
+    "history.filterMode": "Mode",
     "history.outcomeCorrect": "Correct",
     "history.outcomeIncorrect": "Incorrect",
     "history.outcomeTimeout": "Time up",
@@ -361,6 +367,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.emptyTitle": "لا جلسات بعد",
     "history.emptyBody": "العب تحديا ليظهر كل جولة هنا. نحتفظ بآخر 100 جلسة على هذا الجهاز فقط.",
     "history.listEyebrow": "آخر الجلسات",
+    "history.filterAll": "الكل",
+    "history.filterOutcome": "النتيجة",
+    "history.filterMode": "النمط",
     "history.outcomeCorrect": "صحيح",
     "history.outcomeIncorrect": "خطأ",
     "history.outcomeTimeout": "انتهى الوقت",
