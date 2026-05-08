@@ -1,5 +1,5 @@
 import { PropsWithChildren, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
@@ -23,6 +23,8 @@ type ScreenProps = PropsWithChildren<{
   fixedFooter?: ReactNode;
   /** Extra scroll padding so fixed footers do not cover the last content. */
   fixedFooterBottomPadding?: number;
+  /** When true, shifts scroll content so focused fields stay above the software keyboard. */
+  keyboardAvoiding?: boolean;
 }>;
 
 export function Screen({
@@ -37,6 +39,7 @@ export function Screen({
   fullBleedTop = false,
   fixedFooter,
   fixedFooterBottomPadding = 120,
+  keyboardAvoiding = false,
 }: ScreenProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
@@ -65,6 +68,19 @@ export function Screen({
     paddingEnd: padEnd,
   };
   const scrollBottomPadding = Math.max(bottomInset, 12) + (fixedFooter ? fixedFooterBottomPadding : 0);
+  const scrollBody = (
+    <ScrollView
+      style={styles.flexFill}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
+      contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustContentInsets={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets={keyboardAvoiding}
+    >
+      <View style={[styles.insetShell, insetShellStyle]}>{content}</View>
+    </ScrollView>
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, direction }]}>
@@ -75,15 +91,17 @@ export function Screen({
         style={StyleSheet.absoluteFill}
       />
       {scrollable ? (
-        <ScrollView
-          style={styles.flexFill}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
-          contentInsetAdjustmentBehavior="never"
-          automaticallyAdjustContentInsets={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={[styles.insetShell, insetShellStyle]}>{content}</View>
-        </ScrollView>
+        keyboardAvoiding ? (
+          <KeyboardAvoidingView
+            style={styles.flexFill}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={0}
+          >
+            {scrollBody}
+          </KeyboardAvoidingView>
+        ) : (
+          scrollBody
+        )
       ) : (
         <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
       )}

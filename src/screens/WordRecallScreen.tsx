@@ -103,7 +103,12 @@ export function WordRecallScreen({ navigation }: Props) {
       : undefined;
 
   return (
-    <Screen title={t("wordRecall.title")} subtitle={subtitle} onBack={() => navigation.goBack()}>
+    <Screen
+      title={t("wordRecall.title")}
+      subtitle={subtitle}
+      onBack={() => navigation.goBack()}
+      keyboardAvoiding
+    >
       {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
 
       {!loading && error ? (
