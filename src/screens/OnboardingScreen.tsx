@@ -30,7 +30,7 @@ export function OnboardingScreen({ navigation }: Props) {
   );
 
   return (
-    <Screen padded={false} scrollable={false} fullBleedTop>
+    <Screen padded={false} fullBleedTop>
       <LinearGradient
         colors={[...heroColors]}
         style={[
@@ -87,7 +87,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 24, fontWeight: "500" },
   content: {
     paddingTop: 20,
-    flex: 1,
   },
   cardTitle: { fontSize: 17, fontWeight: "700", marginBottom: 8, lineHeight: 24 },
   cardBody: { fontSize: 14, lineHeight: 21 },

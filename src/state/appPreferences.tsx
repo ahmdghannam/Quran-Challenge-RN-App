@@ -50,6 +50,16 @@ type TranslationKey =
   | "history.eyebrow"
   | "history.emptyTitle"
   | "history.emptyBody"
+  | "history.listEyebrow"
+  | "history.outcomeCorrect"
+  | "history.outcomeIncorrect"
+  | "history.outcomeTimeout"
+  | "history.modeInstant"
+  | "history.modeScheduled"
+  | "history.modeRandom"
+  | "history.metaLine"
+  | "history.statsLine"
+  | "history.secondsResolved"
   | "challenge.eyebrowRound"
   | "challenge.eyebrowAyah"
   | "challenge.eyebrowAnswer"
@@ -121,8 +131,18 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.title": "History & progress",
     "history.subtitle": "Track your growth daily",
     "history.eyebrow": "Activity",
-    "history.emptyTitle": "No completed challenges yet",
-    "history.emptyBody": "Start an instant challenge to build your first streak and unlock momentum.",
+    "history.emptyTitle": "No sessions yet",
+    "history.emptyBody": "Play a challenge to see each round here. We keep your last 100 sessions on this device only.",
+    "history.listEyebrow": "Recent sessions",
+    "history.outcomeCorrect": "Correct",
+    "history.outcomeIncorrect": "Incorrect",
+    "history.outcomeTimeout": "Time up",
+    "history.modeInstant": "Instant",
+    "history.modeScheduled": "Scheduled",
+    "history.modeRandom": "Random",
+    "history.metaLine": "Surah {surah} · Ayah {ayah}",
+    "history.statsLine": "{correct} correct · {total} rounds logged",
+    "history.secondsResolved": "{n}s left when resolved",
     "challenge.eyebrowRound": "Round",
     "challenge.eyebrowAyah": "Ayah",
     "challenge.eyebrowAnswer": "Your answer",
@@ -193,8 +213,18 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.title": "السجل والتقدم",
     "history.subtitle": "تتبع نموك يوميا",
     "history.eyebrow": "النشاط",
-    "history.emptyTitle": "لا تحديات مكتملة بعد",
-    "history.emptyBody": "ابدأ تحديا فوريا لبناء أول سلسلة وزخم.",
+    "history.emptyTitle": "لا جلسات بعد",
+    "history.emptyBody": "العب تحديا ليظهر كل جولة هنا. نحتفظ بآخر 100 جلسة على هذا الجهاز فقط.",
+    "history.listEyebrow": "آخر الجلسات",
+    "history.outcomeCorrect": "صحيح",
+    "history.outcomeIncorrect": "خطأ",
+    "history.outcomeTimeout": "انتهى الوقت",
+    "history.modeInstant": "فوري",
+    "history.modeScheduled": "مجدول",
+    "history.modeRandom": "عشوائي",
+    "history.metaLine": "سورة {surah} · آية {ayah}",
+    "history.statsLine": "{correct} صحيح · {total} جولة مسجّلة",
+    "history.secondsResolved": "{n} ث متبقية عند الانتهاء",
     "challenge.eyebrowRound": "الجولة",
     "challenge.eyebrowAyah": "الآية",
     "challenge.eyebrowAnswer": "إجابتك",

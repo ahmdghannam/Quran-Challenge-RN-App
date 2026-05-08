@@ -18,9 +18,9 @@ export function HomeScreen({ navigation }: Props) {
   const rtl = language === "ar";
 
   return (
-    <Screen scrollable={false} respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
+    <Screen respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
       <Fragment>
-        <View style={styles.mainColumn}>
+        <View>
           <View style={[styles.hero, rtl && styles.heroRtl]}>
             <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
             <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
@@ -57,9 +57,6 @@ export function HomeScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  mainColumn: {
-    flex: 1,
-  },
   hero: {
     marginBottom: 20,
   },
@@ -81,16 +78,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   todayCard: {
-    flex: 1,
     minHeight: 200,
     marginBottom: 16,
   },
   emptyState: {
-    flex: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingVertical: 28,
     paddingHorizontal: 8,
+    minHeight: 160,
   },
   emptyIcon: {
     marginBottom: 16,

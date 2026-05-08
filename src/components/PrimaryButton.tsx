@@ -1,90 +1,99 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { Icon, Text } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useAppPreferences } from "../state/appPreferences";
 
 type PrimaryButtonProps = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** `primary` = solid CTA; `secondary` = outlined / supporting action (e.g. Next ayah). */
+  variant?: "primary" | "secondary";
 };
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+export function PrimaryButton({ label, onPress, disabled = false, variant = "primary" }: PrimaryButtonProps) {
+  const { colors, language } = useAppPreferences();
+  const rtl = language === "ar";
+  const secondary = variant === "secondary";
 
-export function PrimaryButton({ label, onPress, disabled = false }: PrimaryButtonProps) {
-  const { colors, themeMode } = useAppPreferences();
-  const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  const isLight = themeMode === "light";
-  const fillDefault = isLight ? colors.primaryContainer : colors.primary;
-  const fillPressed = isLight ? colors.primaryContainerPressed : colors.primaryPressed;
-  const labelColor = isLight ? colors.onPrimaryContainer : colors.onPrimary;
-  const borderColor = isLight ? colors.primary : colors.outline;
+  const iconName = secondary ? "skip-next-outline" : rtl ? "chevron-left" : "chevron-right";
 
   return (
-    <AnimatedPressable
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: pressed ? fillPressed : fillDefault,
-          borderColor,
-        },
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-        animatedStyle,
-      ]}
+    <Pressable
+      accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      onPressIn={() => {
-        scale.value = withSpring(0.97);
-      }}
-      onPressOut={() => {
-        scale.value = withSpring(1);
-      }}
+      style={({ pressed }) => [
+        styles.button,
+        secondary ? styles.buttonSecondary : styles.buttonPrimary,
+        secondary
+          ? {
+              backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+              borderColor: disabled ? colors.outline : colors.primary,
+              opacity: disabled ? 0.5 : 1,
+            }
+          : {
+              backgroundColor: pressed ? colors.primaryPressed : colors.primary,
+              opacity: disabled ? 0.5 : 1,
+            },
+      ]}
     >
-      <View style={styles.contentRow}>
-        <Text style={[styles.text, { color: labelColor }]}>{label}</Text>
-        <Icon source="chevron-right" size={20} color={labelColor} />
+      <View style={[styles.row, rtl && styles.rowRtl]}>
+        <Text
+          style={[
+            styles.label,
+            {
+              color: secondary ? colors.primary : colors.onPrimary,
+              textAlign: rtl ? "right" : "left",
+            },
+          ]}
+          numberOfLines={2}
+        >
+          {label}
+        </Text>
+        <MaterialCommunityIcons
+          name={iconName}
+          size={22}
+          color={secondary ? colors.primary : colors.onPrimary}
+        />
       </View>
-    </AnimatedPressable>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: "transparent",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    marginBottom: 12,
     minHeight: 52,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 14,
     justifyContent: "center",
-    shadowColor: "#000000",
-    shadowOpacity: 0.24,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
+    marginBottom: 12,
+  },
+  buttonPrimary: {
+    borderWidth: 0,
     elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
   },
-  pressed: {
-    opacity: 0.9,
+  buttonSecondary: {
+    borderWidth: 2,
+    elevation: 0,
+    shadowOpacity: 0,
   },
-  disabled: {
-    opacity: 0.55,
-  },
-  contentRow: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 10,
+    gap: 12,
   },
-  text: {
+  rowRtl: {
+    flexDirection: "row-reverse",
+  },
+  label: {
+    flex: 1,
     fontSize: 16,
     fontWeight: "700",
-    textAlign: "left",
-    flex: 1,
   },
 });

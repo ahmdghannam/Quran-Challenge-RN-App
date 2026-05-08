@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { ProgressBar, TextInput, useTheme } from "react-native-paper";
@@ -9,6 +9,7 @@ import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
+import { appendChallengeSession } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { AyahPayload } from "../types/challenge";
 import { isCorrectSurahAnswer } from "../utils/surahMatching";
@@ -34,6 +35,45 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulse = useSharedValue(1);
 
+  const roundIdRef = useRef(0);
+  const lastPersistedRoundIdRef = useRef<number | null>(null);
+  const ayahRef = useRef<AyahPayload | null>(null);
+  const modeRef = useRef(route.params.mode);
+  const flagsRef = useRef({ correct: false, timeout: false, wrong: false });
+  const remainingSecRef = useRef(ROUND_DURATION);
+
+  useEffect(() => {
+    ayahRef.current = ayah;
+  }, [ayah]);
+
+  useEffect(() => {
+    modeRef.current = route.params.mode;
+  }, [route.params.mode]);
+
+  useEffect(() => {
+    remainingSecRef.current = remainingSec;
+  }, [remainingSec]);
+
+  const finalizeRound = useCallback(async (roundId: number) => {
+    const a = ayahRef.current;
+    if (!a || lastPersistedRoundIdRef.current === roundId) {
+      return;
+    }
+    const f = flagsRef.current;
+    const outcome = f.correct ? "correct" : f.timeout ? "timeout" : "incorrect";
+    await appendChallengeSession({
+      endedAt: new Date().toISOString(),
+      mode: modeRef.current,
+      outcome,
+      surahNumber: a.surahNumber,
+      surahNameEnglish: a.surahNameEnglish,
+      surahNameArabic: a.surahNameArabic,
+      ayahNumber: a.ayahNumber,
+      secondsRemaining: remainingSecRef.current,
+    });
+    lastPersistedRoundIdRef.current = roundId;
+  }, []);
+
   const clearTimer = () => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
@@ -44,29 +84,41 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const startTimer = () => {
     clearTimer();
     setRemainingSec(ROUND_DURATION);
+    remainingSecRef.current = ROUND_DURATION;
     timerRef.current = setInterval(() => {
       setRemainingSec((prev) => {
         if (prev <= 1) {
           clearTimer();
+          remainingSecRef.current = 0;
+          flagsRef.current.timeout = true;
+          void finalizeRound(roundIdRef.current);
           setFeedbackTone("error");
           setFeedback(t("challenge.timeout"));
           setRevealAnswer(true);
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        remainingSecRef.current = next;
+        return next;
       });
     }, 1000);
   };
 
   const loadAyah = async () => {
+    clearTimer();
+    await finalizeRound(roundIdRef.current);
+
     setLoading(true);
     setError(null);
     setAnswer("");
     setFeedback(null);
     setFeedbackTone(null);
     setRevealAnswer(false);
+    setAyah(null);
     try {
       const payload = await fetchRandomAyah();
+      roundIdRef.current += 1;
+      flagsRef.current = { correct: false, timeout: false, wrong: false };
       setAyah(payload);
       startTimer();
     } catch {
@@ -78,8 +130,11 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     void loadAyah();
-    return () => clearTimer();
-  }, [route.params.mode]);
+    return () => {
+      clearTimer();
+      void finalizeRound(roundIdRef.current);
+    };
+  }, [route.params.mode, finalizeRound]);
 
   const progress = useMemo(() => remainingSec / ROUND_DURATION, [remainingSec]);
   const animatedFeedbackStyle = useAnimatedStyle(() => ({
@@ -104,17 +159,20 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
     if (ok) {
       clearTimer();
+      flagsRef.current.correct = true;
+      void finalizeRound(roundIdRef.current);
       setFeedbackTone("success");
       setFeedback(`${t("challenge.correct")} ${ayah.surahNameEnglish}.`);
       setRevealAnswer(true);
       return;
     }
+    flagsRef.current.wrong = true;
     setFeedbackTone("error");
     setFeedback(t("challenge.incorrect"));
   };
 
   return (
-    <Screen title={t("challenge.title")} subtitle={`${t("challenge.mode")}: ${route.params.mode}`} onBack={() => navigation.goBack()} scrollable>
+    <Screen title={t("challenge.title")} subtitle={`${t("challenge.mode")}: ${route.params.mode}`} onBack={() => navigation.goBack()}>
       <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={40}>
         <View style={styles.progressHeader}>
@@ -157,8 +215,8 @@ export function ChallengeScreen({ route, navigation }: Props) {
               onSubmitEditing={validateAnswer}
               right={<TextInput.Icon icon={language === "ar" ? "translate" : "alphabetical"} color={colors.textSecondary} />}
             />
-            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0} />
-            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} />
+            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0} variant="primary" />
+            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} variant="secondary" />
             {feedback ? (
               <Animated.View
                 entering={FadeIn.duration(220)}

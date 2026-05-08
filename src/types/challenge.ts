@@ -1,5 +1,19 @@
 export type ChallengeMode = "instant" | "scheduled" | "random";
 
+export type ChallengeOutcome = "correct" | "incorrect" | "timeout";
+
+export type ChallengeSessionRecord = {
+  id: string;
+  endedAt: string;
+  mode: ChallengeMode;
+  outcome: ChallengeOutcome;
+  surahNumber: number;
+  surahNameEnglish: string;
+  surahNameArabic: string;
+  ayahNumber: number;
+  secondsRemaining: number;
+};
+
 export type AyahPayload = {
   ayahNumber: number;
   ayahTextArabic: string;
@@ -28,5 +42,5 @@ export type ChallengeConfig = {
 export type UserProgress = {
   completedCount: number;
   streakDays: number;
-  history: Array<{ dateIso: string; mode: ChallengeMode }>;
+  history: ChallengeSessionRecord[];
 };

@@ -1,7 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ChallengeConfig, UserProgress } from "../types/challenge";
+import {
+  ChallengeConfig,
+  ChallengeMode,
+  ChallengeOutcome,
+  ChallengeSessionRecord,
+  UserProgress,
+} from "../types/challenge";
 
 const STORAGE_VERSION = 1;
+const MAX_SESSION_HISTORY = 100;
+
 const KEYS = {
   challengeConfig: "qc:challengeConfig:v1",
   userProgress: "qc:userProgress:v1",
@@ -24,6 +32,57 @@ export const defaultUserProgress: UserProgress = {
   history: [],
 };
 
+function isChallengeMode(v: string): v is ChallengeMode {
+  return v === "instant" || v === "scheduled" || v === "random";
+}
+
+function isChallengeOutcome(v: string): v is ChallengeOutcome {
+  return v === "correct" || v === "incorrect" || v === "timeout";
+}
+
+function normalizeHistory(raw: unknown): ChallengeSessionRecord[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const out: ChallengeSessionRecord[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const o = item as Record<string, unknown>;
+    if (
+      typeof o.id === "string" &&
+      typeof o.endedAt === "string" &&
+      typeof o.mode === "string" &&
+      isChallengeMode(o.mode) &&
+      typeof o.outcome === "string" &&
+      isChallengeOutcome(o.outcome) &&
+      typeof o.surahNumber === "number" &&
+      typeof o.surahNameEnglish === "string" &&
+      typeof o.surahNameArabic === "string" &&
+      typeof o.ayahNumber === "number" &&
+      typeof o.secondsRemaining === "number"
+    ) {
+      out.push(o as ChallengeSessionRecord);
+      continue;
+    }
+    if (typeof o.dateIso === "string" && typeof o.mode === "string" && isChallengeMode(o.mode)) {
+      out.push({
+        id: `mig-${o.dateIso}-${o.mode}`,
+        endedAt: o.dateIso,
+        mode: o.mode,
+        outcome: "correct",
+        surahNumber: 0,
+        surahNameEnglish: "—",
+        surahNameArabic: "",
+        ayahNumber: 0,
+        secondsRemaining: 0,
+      });
+    }
+  }
+  return out.slice(0, MAX_SESSION_HISTORY);
+}
+
 export async function hydrateStorage(): Promise<void> {
   const meta = await AsyncStorage.getItem(KEYS.appMeta);
   if (!meta) {
@@ -33,6 +92,43 @@ export async function hydrateStorage(): Promise<void> {
       [KEYS.appMeta, JSON.stringify({ version: STORAGE_VERSION })],
     ]);
   }
+}
+
+export async function loadUserProgress(): Promise<UserProgress> {
+  const raw = await AsyncStorage.getItem(KEYS.userProgress);
+  if (!raw) {
+    return defaultUserProgress;
+  }
+  try {
+    const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    return {
+      completedCount: typeof parsed.completedCount === "number" ? parsed.completedCount : 0,
+      streakDays: typeof parsed.streakDays === "number" ? parsed.streakDays : 0,
+      history: normalizeHistory(parsed.history),
+    };
+  } catch {
+    return defaultUserProgress;
+  }
+}
+
+export async function saveUserProgress(progress: UserProgress): Promise<void> {
+  const history = progress.history.slice(0, MAX_SESSION_HISTORY);
+  await AsyncStorage.setItem(KEYS.userProgress, JSON.stringify({ ...progress, history }));
+}
+
+function newSessionId(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function appendChallengeSession(
+  entry: Omit<ChallengeSessionRecord, "id">
+): Promise<void> {
+  const progress = await loadUserProgress();
+  const record: ChallengeSessionRecord = { ...entry, id: newSessionId() };
+  const history = [record, ...progress.history].slice(0, MAX_SESSION_HISTORY);
+  const completedCount =
+    entry.outcome === "correct" ? progress.completedCount + 1 : progress.completedCount;
+  await saveUserProgress({ ...progress, history, completedCount });
 }
 
 export async function loadChallengeConfig(): Promise<ChallengeConfig> {
