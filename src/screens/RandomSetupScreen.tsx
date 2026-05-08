@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SegmentedButtons, Switch, TextInput, useTheme } from "react-native-paper";
+import { SegmentedButtons, Switch } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { AppDialog } from "../components/AppDialog";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
+import { TimePickerField } from "../components/TimePickerField";
 import { RootStackParamList } from "../navigation/types";
 import { validateChallengeConfig } from "../services/challengeScheduler";
 import { applyChallengeNotificationSchedule, registerForPushNotificationsAsync } from "../services/notificationService";
@@ -16,11 +18,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "RandomSetup">;
 
 export function RandomSetupScreen({ navigation }: Props) {
   const { colors, t } = useAppPreferences();
-  const paperTheme = useTheme();
   const [enabled, setEnabled] = useState(false);
   const [start, setStart] = useState("08:00");
   const [end, setEnd] = useState("22:00");
   const [count, setCount] = useState("2");
+  const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
 
   useEffect(() => {
     void loadChallengeConfig().then((c) => {
@@ -31,10 +33,7 @@ export function RandomSetupScreen({ navigation }: Props) {
     });
   }, []);
 
-  const inputTheme = {
-    ...paperTheme,
-    colors: { ...paperTheme.colors, surface: colors.surfaceAlt },
-  };
+  const dismissNotice = () => setNotice(null);
 
   return (
     <Screen title={t("random.title")} subtitle={t("random.subtitle")} onBack={() => navigation.goBack()}>
@@ -49,26 +48,8 @@ export function RandomSetupScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowWindow")}</SectionEyebrow>
       <AnimatedCard delay={110}>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.windowLabel")}</Text>
-        <TextInput
-          mode="outlined"
-          value={start}
-          onChangeText={setStart}
-          label="Start (HH:mm)"
-          placeholderTextColor={colors.textSecondary}
-          textColor={colors.textPrimary}
-          theme={inputTheme}
-          style={styles.input}
-        />
-        <TextInput
-          mode="outlined"
-          value={end}
-          onChangeText={setEnd}
-          label="End (HH:mm)"
-          placeholderTextColor={colors.textSecondary}
-          textColor={colors.textPrimary}
-          theme={inputTheme}
-          style={styles.input}
-        />
+        <TimePickerField label={t("random.windowStart")} value={start} onChange={setStart} />
+        <TimePickerField label={t("random.windowEnd")} value={end} onChange={setEnd} />
       </AnimatedCard>
 
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowCount")}</SectionEyebrow>
@@ -103,15 +84,23 @@ export function RandomSetupScreen({ navigation }: Props) {
             };
             const errors = validateChallengeConfig(next);
             if (errors.length > 0) {
-              Alert.alert(t("random.saveErrorTitle"), errors.join("\n"));
+              setNotice({ title: t("random.saveErrorTitle"), message: errors.join("\n") });
               return;
             }
             await saveChallengeConfig(next);
             await registerForPushNotificationsAsync();
             await applyChallengeNotificationSchedule(next);
-            Alert.alert(t("random.saveOkTitle"), t("random.saveOkBody"));
+            setNotice({ title: t("random.saveOkTitle"), message: t("random.saveOkBody") });
           })();
         }}
+      />
+
+      <AppDialog
+        visible={notice !== null}
+        onDismiss={dismissNotice}
+        title={notice?.title ?? ""}
+        message={notice?.message ?? ""}
+        actions={[{ label: t("common.ok"), variant: "primary", onPress: dismissNotice }]}
       />
     </Screen>
   );
@@ -124,8 +113,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  input: {
-    marginBottom: 10,
   },
 });

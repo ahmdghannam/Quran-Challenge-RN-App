@@ -6,6 +6,9 @@ type Language = "en" | "ar";
 type ThemeMode = "dark" | "light";
 
 type TranslationKey =
+  | "common.cancel"
+  | "common.done"
+  | "common.ok"
   | "home.title"
   | "home.subtitle"
   | "home.today"
@@ -49,6 +52,12 @@ type TranslationKey =
   | "settings.reducedMotion"
   | "settings.testNotif"
   | "settings.resetData"
+  | "settings.notifDeniedTitle"
+  | "settings.notifDeniedBody"
+  | "settings.notifTestOkTitle"
+  | "settings.notifTestOkBody"
+  | "settings.resetPlaceholderTitle"
+  | "settings.resetPlaceholderBody"
   | "history.title"
   | "history.subtitle"
   | "history.eyebrow"
@@ -73,6 +82,9 @@ type TranslationKey =
   | "scheduled.eyebrowTimes"
   | "scheduled.enableLabel"
   | "scheduled.timesLabel"
+  | "scheduled.timesHint"
+  | "scheduled.addTime"
+  | "scheduled.removeTimeA11y"
   | "scheduled.save"
   | "scheduled.saveErrorTitle"
   | "scheduled.saveOkTitle"
@@ -85,6 +97,8 @@ type TranslationKey =
   | "random.eyebrowCount"
   | "random.enableLabel"
   | "random.windowLabel"
+  | "random.windowStart"
+  | "random.windowEnd"
   | "random.countLabel"
   | "random.save"
   | "random.saveErrorTitle"
@@ -100,6 +114,9 @@ type TranslationKey =
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
+    "common.cancel": "Cancel",
+    "common.done": "Done",
+    "common.ok": "OK",
     "home.title": "Assalamu Alaikum",
     "home.subtitle": "Ready for your next challenge?",
     "home.today": "Today at a glance",
@@ -143,6 +160,12 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.reducedMotion": "Reduced motion",
     "settings.testNotif": "Test notification permission",
     "settings.resetData": "Reset local data",
+    "settings.notifDeniedTitle": "Notifications",
+    "settings.notifDeniedBody": "Permission was not granted. Enable notifications in system settings to use reminders.",
+    "settings.notifTestOkTitle": "Test scheduled",
+    "settings.notifTestOkBody": "A test notification is scheduled in about 4 seconds. Tap it to open a challenge.",
+    "settings.resetPlaceholderTitle": "Reset data",
+    "settings.resetPlaceholderBody": "Local reset will be available in a future update.",
     "history.title": "History & progress",
     "history.subtitle": "Track your growth daily",
     "history.eyebrow": "Activity",
@@ -166,12 +189,15 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "scheduled.eyebrowToggle": "Reminder",
     "scheduled.eyebrowTimes": "Schedule",
     "scheduled.enableLabel": "Enable scheduled reminders",
-    "scheduled.timesLabel": "Times (HH:mm, comma-separated)",
+    "scheduled.timesLabel": "Reminder times",
+    "scheduled.timesHint": "Tap a time to change it. Add more reminders if you like.",
+    "scheduled.addTime": "Add time",
+    "scheduled.removeTimeA11y": "Remove this reminder time",
     "scheduled.save": "Save schedule",
     "scheduled.saveErrorTitle": "Could not save",
     "scheduled.saveOkTitle": "Saved",
     "scheduled.saveOkBody": "Your scheduled reminders are updated.",
-    "scheduled.errorNoTimes": "Add at least one time (HH:mm) or turn scheduled reminders off.",
+    "scheduled.errorNoTimes": "Add at least one reminder time or turn scheduled reminders off.",
     "random.title": "Random challenge",
     "random.subtitle": "Surprise yourself during the day",
     "random.eyebrowToggle": "Reminder",
@@ -179,6 +205,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.eyebrowCount": "Frequency",
     "random.enableLabel": "Enable random reminders",
     "random.windowLabel": "Window start and end",
+    "random.windowStart": "Window opens",
+    "random.windowEnd": "Window closes",
     "random.countLabel": "Challenges per day",
     "random.save": "Save random setup",
     "random.saveErrorTitle": "Could not save",
@@ -193,6 +221,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "onboarding.cta": "Start journey",
   },
   ar: {
+    "common.cancel": "إلغاء",
+    "common.done": "تم",
+    "common.ok": "حسنا",
     "home.title": "السلام عليكم",
     "home.subtitle": "جاهز لتحديك التالي؟",
     "home.today": "ملخص اليوم",
@@ -236,6 +267,12 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.reducedMotion": "تقليل الحركة",
     "settings.testNotif": "اختبار إذن الإشعارات",
     "settings.resetData": "مسح البيانات المحلية",
+    "settings.notifDeniedTitle": "الإشعارات",
+    "settings.notifDeniedBody": "لم يُمنَح الإذن. فعّل الإشعارات من إعدادات النظام لاستخدام التذكيرات.",
+    "settings.notifTestOkTitle": "تم جدولة الاختبار",
+    "settings.notifTestOkBody": "سيتم إرسال إشعار تجريبي خلال نحو 4 ثوانٍ. اضغط عليه لفتح تحدٍ.",
+    "settings.resetPlaceholderTitle": "مسح البيانات",
+    "settings.resetPlaceholderBody": "ستتوفر إمكانية المسح المحلي في تحديث قادم.",
     "history.title": "السجل والتقدم",
     "history.subtitle": "تتبع نموك يوميا",
     "history.eyebrow": "النشاط",
@@ -259,12 +296,15 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "scheduled.eyebrowToggle": "التذكير",
     "scheduled.eyebrowTimes": "المواعيد",
     "scheduled.enableLabel": "تفعيل التذكيرات المجدولة",
-    "scheduled.timesLabel": "الأوقات (ساعة:دقيقة، مفصولة بفواصل)",
+    "scheduled.timesLabel": "أوقات التذكير",
+    "scheduled.timesHint": "اضغط على وقت لتغييره. يمكنك إضافة عدة تذكيرات.",
+    "scheduled.addTime": "إضافة وقت",
+    "scheduled.removeTimeA11y": "حذف وقت التذكير",
     "scheduled.save": "حفظ الجدول",
     "scheduled.saveErrorTitle": "تعذر الحفظ",
     "scheduled.saveOkTitle": "تم الحفظ",
     "scheduled.saveOkBody": "تم تحديث التذكيرات المجدولة.",
-    "scheduled.errorNoTimes": "أضف وقتًا واحدًا على الأقل (ساعة:دقيقة) أو عطّل التذكيرات المجدولة.",
+    "scheduled.errorNoTimes": "أضف وقت تذكير واحدًا على الأقل أو عطّل التذكيرات المجدولة.",
     "random.title": "التحدي العشوائي",
     "random.subtitle": "فاجئ نفسك خلال اليوم",
     "random.eyebrowToggle": "التذكير",
@@ -272,6 +312,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.eyebrowCount": "عدد التحديات",
     "random.enableLabel": "تفعيل التذكيرات العشوائية",
     "random.windowLabel": "بداية ونهاية النافذة",
+    "random.windowStart": "بداية النافذة",
+    "random.windowEnd": "نهاية النافذة",
     "random.countLabel": "تحديات يوميا",
     "random.save": "حفظ الإعداد العشوائي",
     "random.saveErrorTitle": "تعذر الحفظ",

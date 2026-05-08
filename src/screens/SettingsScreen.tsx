@@ -1,8 +1,9 @@
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SegmentedButtons, Switch, Text } from "react-native-paper";
 import { useState } from "react";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { AppDialog } from "../components/AppDialog";
 import { ChevronListRow } from "../components/ChevronListRow";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -15,14 +16,18 @@ type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
 export function SettingsScreen({ navigation }: Props) {
   const { colors, language, setLanguage, themeMode, setThemeMode, t } = useAppPreferences();
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
+
+  const dismissNotice = () => setNotice(null);
+
   const onTestPermission = async () => {
     const granted = await registerForPushNotificationsAsync();
     if (!granted) {
-      Alert.alert("Notifications", "Permissions not granted.");
+      setNotice({ title: t("settings.notifDeniedTitle"), message: t("settings.notifDeniedBody") });
       return;
     }
     await scheduleTestChallengeNotification(4000);
-    Alert.alert("Notifications", "A test notification is scheduled in about 4 seconds. Tap it to open a challenge.");
+    setNotice({ title: t("settings.notifTestOkTitle"), message: t("settings.notifTestOkBody") });
   };
 
   return (
@@ -64,8 +69,22 @@ export function SettingsScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("settings.eyebrowActions")}</SectionEyebrow>
       <View style={styles.actions}>
         <ChevronListRow icon="bell-ring-outline" label={t("settings.testNotif")} onPress={() => void onTestPermission()} />
-        <ChevronListRow icon="backup-restore" label={t("settings.resetData")} onPress={() => Alert.alert("Reset", "Data reset flow coming next.")} />
+        <ChevronListRow
+          icon="backup-restore"
+          label={t("settings.resetData")}
+          onPress={() =>
+            setNotice({ title: t("settings.resetPlaceholderTitle"), message: t("settings.resetPlaceholderBody") })
+          }
+        />
       </View>
+
+      <AppDialog
+        visible={notice !== null}
+        onDismiss={dismissNotice}
+        title={notice?.title ?? ""}
+        message={notice?.message ?? ""}
+        actions={[{ label: t("common.ok"), variant: "primary", onPress: dismissNotice }]}
+      />
     </Screen>
   );
 }
