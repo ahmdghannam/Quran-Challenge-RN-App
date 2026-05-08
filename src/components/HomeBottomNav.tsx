@@ -84,6 +84,9 @@ function CenterPlay({ label, onPress, colors }: { label: string; onPress: () => 
       >
         <MaterialCommunityIcons name="play" size={28} color={colors.onPrimary} />
       </Pressable>
+      <Text style={[styles.playCaption, { color: colors.textSecondary }]} numberOfLines={2}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -127,10 +130,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   playWrap: {
-    width: 76,
+    width: 88,
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 2,
     marginTop: -34,
+    gap: 4,
+  },
+  playCaption: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+    textAlign: "center",
+    maxWidth: 88,
+    lineHeight: 12,
   },
   playFab: {
     width: 60,

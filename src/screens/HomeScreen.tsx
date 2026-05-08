@@ -49,7 +49,7 @@ export function HomeScreen({ navigation }: Props) {
       contentTopPadding={layout.homeHeroAdditionalTop}
       fixedFooter={
         <HomeBottomNav
-          labels={{ schedule: t("home.schedule"), play: t("home.play"), history: t("home.history") }}
+          labels={{ schedule: t("home.schedule"), play: t("home.playFab"), history: t("home.history") }}
           onSchedule={() => navigation.navigate("Scheduling")}
           onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
           onHistory={() => navigation.navigate("History")}
@@ -103,18 +103,26 @@ export function HomeScreen({ navigation }: Props) {
             </View>
           </AnimatedCard>
 
-          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.sessionMode")}</SectionEyebrow>
-          <View style={styles.listBlock}>
-            <ChevronListRow icon="numeric-5-circle-outline" label={t("home.session5")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })} />
-            <ChevronListRow icon="numeric-10-circle-outline" label={t("home.session10")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })} />
-          </View>
-
-          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.practiceEyebrow")}</SectionEyebrow>
+          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.challengeModes")}</SectionEyebrow>
+          <Text style={[styles.challengeIntro, { color: colors.textSecondary }]}>{t("home.challengeIntro")}</Text>
           <View style={styles.listBlock}>
             <ChevronListRow
               icon="alphabetical-variant"
               label={t("home.wordRecall")}
+              hint={t("home.wordRecallHint")}
               onPress={() => navigation.navigate("WordRecall")}
+            />
+            <ChevronListRow
+              icon="numeric-5-circle-outline"
+              label={t("home.session5")}
+              hint={t("home.session5Hint")}
+              onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })}
+            />
+            <ChevronListRow
+              icon="numeric-10-circle-outline"
+              label={t("home.session10")}
+              hint={t("home.session10Hint")}
+              onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })}
             />
           </View>
       </View>
@@ -205,5 +213,12 @@ const styles = StyleSheet.create({
   },
   listBlock: {
     marginBottom: 8,
+  },
+  challengeIntro: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "500",
+    marginBottom: 12,
+    marginTop: -4,
   },
 });

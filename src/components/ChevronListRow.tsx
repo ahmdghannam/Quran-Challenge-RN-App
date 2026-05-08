@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAppPreferences } from "../state/appPreferences";
 
@@ -8,14 +8,17 @@ type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
 type ChevronListRowProps = {
   icon: IconName;
   label: string;
+  /** Optional subtitle clarifying how this mode differs from others. */
+  hint?: string;
   onPress: () => void;
 };
 
-export function ChevronListRow({ icon, label, onPress }: ChevronListRowProps) {
+export function ChevronListRow({ icon, label, hint, onPress }: ChevronListRowProps) {
   const { colors, isRtl } = useAppPreferences();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={hint ? `${label}. ${hint}` : label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -26,7 +29,14 @@ export function ChevronListRow({ icon, label, onPress }: ChevronListRowProps) {
       ]}
     >
       <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
-      <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
+      <View style={styles.textCol}>
+        <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
+        {hint ? (
+          <Text style={[styles.hint, { color: colors.textSecondary }]} numberOfLines={2}>
+            {hint}
+          </Text>
+        ) : null}
+      </View>
       <MaterialCommunityIcons name={isRtl ? "chevron-left" : "chevron-right"} size={22} color={colors.textSecondary} />
     </Pressable>
   );
@@ -43,9 +53,18 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  label: {
+  textCol: {
     flex: 1,
+    minWidth: 0,
+  },
+  label: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  hint: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500",
+    marginTop: 4,
   },
 });

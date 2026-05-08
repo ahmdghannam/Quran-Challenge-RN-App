@@ -50,7 +50,7 @@ export function SchedulingScreen({ navigation }: Props) {
       onBack={() => navigation.goBack()}
       fixedFooter={
         <HomeBottomNav
-          labels={{ schedule: t("home.schedule"), play: t("home.play"), history: t("home.history") }}
+          labels={{ schedule: t("home.schedule"), play: t("home.playFab"), history: t("home.history") }}
           onSchedule={() => undefined}
           onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
           onHistory={() => navigation.navigate("History")}

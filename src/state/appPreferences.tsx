@@ -17,7 +17,8 @@ type TranslationKey =
   | "home.configRandom"
   | "home.streakLine"
   | "home.completedLine"
-  | "home.sessionMode"
+  | "home.challengeModes"
+  | "home.challengeIntro"
   | "home.session5"
   | "home.session10"
   | "home.scheduling"
@@ -26,11 +27,13 @@ type TranslationKey =
   | "home.noUpcomingSchedules"
   | "home.scheduledRow"
   | "home.randomRow"
-  | "home.play"
+  | "home.playFab"
   | "home.history"
   | "home.settings"
-  | "home.practiceEyebrow"
   | "home.wordRecall"
+  | "home.session5Hint"
+  | "home.session10Hint"
+  | "home.wordRecallHint"
   | "challenge.titleInstant"
   | "challenge.titleScheduled"
   | "challenge.titleRandom"
@@ -172,19 +175,22 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.configRandom": "Random: {count}/day · {start}–{end}",
     "home.streakLine": "{count}-day streak",
     "home.completedLine": "{count} correct challenges completed",
-    "home.sessionMode": "Session mode",
+    "home.challengeModes": "Challenge modes",
+    "home.challengeIntro": "Center: one Surah round from the ayah. Below: word game or multi-round sessions.",
     "home.session5": "5-round session",
     "home.session10": "10-round session",
+    "home.session5Hint": "Same Surah challenge, five ayahs in a row.",
+    "home.session10Hint": "Same Surah challenge, ten ayahs in a row.",
+    "home.wordRecallHint": "Different game: type one Arabic word missing from the ayah.",
     "home.scheduling": "Challenge Scheduling",
     "home.schedule": "Schedule",
     "home.upcomingSchedules": "Upcoming reminders",
     "home.noUpcomingSchedules": "No reminders enabled yet. Add scheduled or random reminders below.",
     "home.scheduledRow": "Scheduled challenge",
     "home.randomRow": "Random reminder challenge",
-    "home.play": "Play",
+    "home.playFab": "Quick Surah",
     "home.history": "History",
     "home.settings": "Settings",
-    "home.practiceEyebrow": "Practice",
     "home.wordRecall": "Missing word from ayah",
     "challenge.titleInstant": "Instant Challenge",
     "challenge.titleScheduled": "Scheduled Challenge",
@@ -326,19 +332,22 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.configRandom": "عشوائي: {count}/يوم · {start}–{end}",
     "home.streakLine": "سلسلة {count} يوم",
     "home.completedLine": "{count} تحديات صحيحة مكتملة",
-    "home.sessionMode": "جلسة تدريب",
+    "home.challengeModes": "أنماط اللعب",
+    "home.challengeIntro": "الزر الأوسط: جولة واحدة (خمّن السورة من الآية). أدناه: لعبة الكلمة أو جلسات متعددة.",
     "home.session5": "جلسة من 5 جولات",
     "home.session10": "جلسة من 10 جولات",
+    "home.session5Hint": "نفس تحدي السورة، خمس آيات متتالية.",
+    "home.session10Hint": "نفس تحدي السورة، عشر آيات متتالية.",
+    "home.wordRecallHint": "لعبة مختلفة: اكتب الكلمة العربية المفقودة من الآية.",
     "home.scheduling": "جدولة التحديات",
     "home.schedule": "الجدولة",
     "home.upcomingSchedules": "التذكيرات القادمة",
     "home.noUpcomingSchedules": "لا توجد تذكيرات مفعلة بعد. أضف تذكيرات مجدولة أو عشوائية أدناه.",
     "home.scheduledRow": "تحدي مجدول",
     "home.randomRow": "تحدي التذكير العشوائي",
-    "home.play": "العب",
+    "home.playFab": "سورة سريعة",
     "home.history": "السجل",
     "home.settings": "الإعدادات",
-    "home.practiceEyebrow": "تدريب",
     "home.wordRecall": "الكلمة المفقودة من الآية",
     "challenge.titleInstant": "التحدي الفوري",
     "challenge.titleScheduled": "التحدي المجدول",
