@@ -24,6 +24,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Challenge: "challenge/:mode",
       History: "history",
       Settings: "settings",
+      WordRecall: "word-recall",
     },
   },
 };

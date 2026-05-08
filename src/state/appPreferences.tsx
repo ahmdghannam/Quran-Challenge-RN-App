@@ -29,6 +29,8 @@ type TranslationKey =
   | "home.play"
   | "home.history"
   | "home.settings"
+  | "home.practiceEyebrow"
+  | "home.wordRecall"
   | "challenge.titleInstant"
   | "challenge.titleScheduled"
   | "challenge.titleRandom"
@@ -142,7 +144,20 @@ type TranslationKey =
   | "onboarding.cardTitle"
   | "onboarding.cardBody"
   | "onboarding.cta"
-  | "app.loading";
+  | "app.loading"
+  | "wordRecall.title"
+  | "wordRecall.subtitle"
+  | "wordRecall.prompt"
+  | "wordRecall.eyebrowAyah"
+  | "wordRecall.eyebrowAnswer"
+  | "wordRecall.inputLabel"
+  | "wordRecall.inputPlaceholder"
+  | "wordRecall.submit"
+  | "wordRecall.nextAyah"
+  | "wordRecall.correct"
+  | "wordRecall.incorrectWithWord"
+  | "wordRecall.typeFirst"
+  | "wordRecall.loadError";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -169,6 +184,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.play": "Play",
     "home.history": "History",
     "home.settings": "Settings",
+    "home.practiceEyebrow": "Practice",
+    "home.wordRecall": "Missing word from ayah",
     "challenge.titleInstant": "Instant Challenge",
     "challenge.titleScheduled": "Scheduled Challenge",
     "challenge.titleRandom": "Random Reminder Challenge",
@@ -283,6 +300,19 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "onboarding.cardBody": "Instant play, scheduled reminders, and random surprise challenges with smooth interactions.",
     "onboarding.cta": "Start journey",
     "app.loading": "Preparing your Quran Challenge...",
+    "wordRecall.title": "Word recall",
+    "wordRecall.subtitle": "{surah} · Ayah {ayah}",
+    "wordRecall.prompt": "Fill in the blank (one word as written in the ayah).",
+    "wordRecall.eyebrowAyah": "Ayah",
+    "wordRecall.eyebrowAnswer": "Your answer",
+    "wordRecall.inputLabel": "Type the missing word",
+    "wordRecall.inputPlaceholder": "Arabic word",
+    "wordRecall.submit": "Check",
+    "wordRecall.nextAyah": "Next ayah",
+    "wordRecall.correct": "Correct — well done.",
+    "wordRecall.incorrectWithWord": "Not quite. The word was: {word}",
+    "wordRecall.typeFirst": "Type the word first.",
+    "wordRecall.loadError": "Could not load an ayah. Please try again.",
   },
   ar: {
     "common.cancel": "إلغاء",
@@ -308,6 +338,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.play": "العب",
     "home.history": "السجل",
     "home.settings": "الإعدادات",
+    "home.practiceEyebrow": "تدريب",
+    "home.wordRecall": "الكلمة المفقودة من الآية",
     "challenge.titleInstant": "التحدي الفوري",
     "challenge.titleScheduled": "التحدي المجدول",
     "challenge.titleRandom": "تحدي التذكير العشوائي",
@@ -422,6 +454,19 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "onboarding.cardBody": "لعب فوري، تذكيرات مجدولة، وتحديات مفاجئة بتجربة سلسة.",
     "onboarding.cta": "ابدأ الرحلة",
     "app.loading": "جاري تجهيز تحدي القرآن...",
+    "wordRecall.title": "استذكار الكلمة",
+    "wordRecall.subtitle": "{surah} · آية {ayah}",
+    "wordRecall.prompt": "أكمل الفراغ بكلمة واحدة كما في الآية.",
+    "wordRecall.eyebrowAyah": "الآية",
+    "wordRecall.eyebrowAnswer": "إجابتك",
+    "wordRecall.inputLabel": "اكتب الكلمة المفقودة",
+    "wordRecall.inputPlaceholder": "كلمة عربية",
+    "wordRecall.submit": "تحقق",
+    "wordRecall.nextAyah": "آية أخرى",
+    "wordRecall.correct": "صحيح — أحسنت.",
+    "wordRecall.incorrectWithWord": "ليس تماما. الكلمة هي: {word}",
+    "wordRecall.typeFirst": "اكتب الكلمة أولا.",
+    "wordRecall.loadError": "تعذر تحميل آية. حاول مرة أخرى.",
   },
 };
 

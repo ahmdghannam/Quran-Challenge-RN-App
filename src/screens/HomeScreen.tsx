@@ -108,6 +108,15 @@ export function HomeScreen({ navigation }: Props) {
             <ChevronListRow icon="numeric-5-circle-outline" label={t("home.session5")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })} />
             <ChevronListRow icon="numeric-10-circle-outline" label={t("home.session10")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })} />
           </View>
+
+          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.practiceEyebrow")}</SectionEyebrow>
+          <View style={styles.listBlock}>
+            <ChevronListRow
+              icon="alphabetical-variant"
+              label={t("home.wordRecall")}
+              onPress={() => navigation.navigate("WordRecall")}
+            />
+          </View>
       </View>
     </Screen>
   );

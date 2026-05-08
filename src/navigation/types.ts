@@ -9,4 +9,5 @@ export type RootStackParamList = {
   Challenge: { mode: ChallengeMode; sessionTotal?: 5 | 10 };
   History: undefined;
   Settings: undefined;
+  WordRecall: undefined;
 };
