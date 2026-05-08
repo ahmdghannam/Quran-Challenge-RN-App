@@ -10,13 +10,17 @@ type TranslationKey =
   | "home.subtitle"
   | "home.today"
   | "home.noChallenge"
+  | "home.configScheduled"
+  | "home.configRandom"
   | "home.scheduling"
   | "home.scheduledRow"
   | "home.randomRow"
   | "home.play"
   | "home.history"
   | "home.settings"
-  | "challenge.title"
+  | "challenge.titleInstant"
+  | "challenge.titleScheduled"
+  | "challenge.titleRandom"
   | "challenge.mode"
   | "challenge.roundTime"
   | "challenge.readAyah"
@@ -70,6 +74,10 @@ type TranslationKey =
   | "scheduled.enableLabel"
   | "scheduled.timesLabel"
   | "scheduled.save"
+  | "scheduled.saveErrorTitle"
+  | "scheduled.saveOkTitle"
+  | "scheduled.saveOkBody"
+  | "scheduled.errorNoTimes"
   | "random.title"
   | "random.subtitle"
   | "random.eyebrowToggle"
@@ -79,6 +87,9 @@ type TranslationKey =
   | "random.windowLabel"
   | "random.countLabel"
   | "random.save"
+  | "random.saveErrorTitle"
+  | "random.saveOkTitle"
+  | "random.saveOkBody"
   | "onboarding.eyebrow"
   | "onboarding.chip"
   | "onboarding.appName"
@@ -93,13 +104,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.subtitle": "Ready for your next challenge?",
     "home.today": "Today at a glance",
     "home.noChallenge": "No challenge configured yet. Start instantly or set your daily rhythm.",
+    "home.configScheduled": "Scheduled: {times}",
+    "home.configRandom": "Random: {count}/day · {start}–{end}",
     "home.scheduling": "Challenge Scheduling",
     "home.scheduledRow": "Scheduled challenge",
     "home.randomRow": "Random challenge",
     "home.play": "Play",
     "home.history": "History",
     "home.settings": "Settings",
-    "challenge.title": "Instant Challenge",
+    "challenge.titleInstant": "Instant Challenge",
+    "challenge.titleScheduled": "Scheduled Challenge",
+    "challenge.titleRandom": "Random Challenge",
     "challenge.mode": "Mode",
     "challenge.roundTime": "Round time",
     "challenge.readAyah": "Read and identify the Surah",
@@ -153,6 +168,10 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "scheduled.enableLabel": "Enable scheduled reminders",
     "scheduled.timesLabel": "Times (HH:mm, comma-separated)",
     "scheduled.save": "Save schedule",
+    "scheduled.saveErrorTitle": "Could not save",
+    "scheduled.saveOkTitle": "Saved",
+    "scheduled.saveOkBody": "Your scheduled reminders are updated.",
+    "scheduled.errorNoTimes": "Add at least one time (HH:mm) or turn scheduled reminders off.",
     "random.title": "Random challenge",
     "random.subtitle": "Surprise yourself during the day",
     "random.eyebrowToggle": "Reminder",
@@ -162,6 +181,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.windowLabel": "Window start and end",
     "random.countLabel": "Challenges per day",
     "random.save": "Save random setup",
+    "random.saveErrorTitle": "Could not save",
+    "random.saveOkTitle": "Saved",
+    "random.saveOkBody": "Random reminders are scheduled for today and tomorrow.",
     "onboarding.eyebrow": "Highlights",
     "onboarding.chip": "No login required",
     "onboarding.appName": "Quran Challenge",
@@ -175,13 +197,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.subtitle": "جاهز لتحديك التالي؟",
     "home.today": "ملخص اليوم",
     "home.noChallenge": "لا يوجد تحدي مضبوط حاليا. ابدأ الآن أو اضبط جدولك اليومي.",
+    "home.configScheduled": "مجدول: {times}",
+    "home.configRandom": "عشوائي: {count}/يوم · {start}–{end}",
     "home.scheduling": "جدولة التحديات",
     "home.scheduledRow": "تحدي مجدول",
     "home.randomRow": "تحدي عشوائي",
     "home.play": "العب",
     "home.history": "السجل",
     "home.settings": "الإعدادات",
-    "challenge.title": "التحدي الفوري",
+    "challenge.titleInstant": "التحدي الفوري",
+    "challenge.titleScheduled": "التحدي المجدول",
+    "challenge.titleRandom": "التحدي العشوائي",
     "challenge.mode": "النمط",
     "challenge.roundTime": "وقت الجولة",
     "challenge.readAyah": "اقرأ الآية وحدد السورة",
@@ -235,6 +261,10 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "scheduled.enableLabel": "تفعيل التذكيرات المجدولة",
     "scheduled.timesLabel": "الأوقات (ساعة:دقيقة، مفصولة بفواصل)",
     "scheduled.save": "حفظ الجدول",
+    "scheduled.saveErrorTitle": "تعذر الحفظ",
+    "scheduled.saveOkTitle": "تم الحفظ",
+    "scheduled.saveOkBody": "تم تحديث التذكيرات المجدولة.",
+    "scheduled.errorNoTimes": "أضف وقتًا واحدًا على الأقل (ساعة:دقيقة) أو عطّل التذكيرات المجدولة.",
     "random.title": "التحدي العشوائي",
     "random.subtitle": "فاجئ نفسك خلال اليوم",
     "random.eyebrowToggle": "التذكير",
@@ -244,6 +274,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "random.windowLabel": "بداية ونهاية النافذة",
     "random.countLabel": "تحديات يوميا",
     "random.save": "حفظ الإعداد العشوائي",
+    "random.saveErrorTitle": "تعذر الحفظ",
+    "random.saveOkTitle": "تم الحفظ",
+    "random.saveOkBody": "تم جدولة التذكيرات العشوائية لليوم والغد.",
     "onboarding.eyebrow": "أبرز المزايا",
     "onboarding.chip": "بدون تسجيل",
     "onboarding.appName": "تحدي القرآن",

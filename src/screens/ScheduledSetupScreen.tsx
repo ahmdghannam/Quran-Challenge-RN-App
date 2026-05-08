@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Switch, TextInput, useTheme } from "react-native-paper";
@@ -7,6 +7,9 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
+import { parseCommaSeparatedTimes, validateChallengeConfig } from "../services/challengeScheduler";
+import { applyChallengeNotificationSchedule, registerForPushNotificationsAsync } from "../services/notificationService";
+import { loadChallengeConfig, saveChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ScheduledSetup">;
@@ -17,8 +20,36 @@ export function ScheduledSetupScreen({ navigation }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [times, setTimes] = useState("08:00, 20:00");
 
+  useEffect(() => {
+    void loadChallengeConfig().then((c) => {
+      setEnabled(c.scheduled.enabled);
+      setTimes(c.scheduled.times.join(", "));
+    });
+  }, []);
+
   const save = () => {
-    Alert.alert("Saved", `Scheduled reminders ${enabled ? "enabled" : "disabled"} at ${times}`);
+    void (async () => {
+      const base = await loadChallengeConfig();
+      const parsedTimes = parseCommaSeparatedTimes(times);
+      if (enabled && parsedTimes.length === 0) {
+        Alert.alert(t("scheduled.saveErrorTitle"), t("scheduled.errorNoTimes"));
+        return;
+      }
+      const nextTimes = parsedTimes.length > 0 ? parsedTimes : base.scheduled.times;
+      const next = {
+        ...base,
+        scheduled: { enabled, times: nextTimes },
+      };
+      const errors = validateChallengeConfig(next);
+      if (errors.length > 0) {
+        Alert.alert(t("scheduled.saveErrorTitle"), errors.join("\n"));
+        return;
+      }
+      await saveChallengeConfig(next);
+      await registerForPushNotificationsAsync();
+      await applyChallengeNotificationSchedule(next);
+      Alert.alert(t("scheduled.saveOkTitle"), t("scheduled.saveOkBody"));
+    })();
   };
 
   const inputTheme = {
@@ -50,7 +81,7 @@ export function ScheduledSetupScreen({ navigation }: Props) {
           style={styles.input}
         />
       </AnimatedCard>
-      <PrimaryButton label={t("scheduled.save")} onPress={save} />
+      <PrimaryButton label={t("scheduled.save")} onPress={() => void save()} />
     </Screen>
   );
 }

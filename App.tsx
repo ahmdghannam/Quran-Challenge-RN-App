@@ -9,6 +9,8 @@ import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { linking } from "./src/navigation/linking";
+import { navigationRef } from "./src/navigation/navigationRef";
+import { NotificationResponseBridge } from "./src/navigation/NotificationResponseBridge";
 import { registerForPushNotificationsAsync } from "./src/services/notificationService";
 import { AppPreferencesProvider, useAppPreferences } from "./src/state/appPreferences";
 import { createAppTheme, createPaperTheme } from "./src/theme/theme";
@@ -53,7 +55,8 @@ function AppContent() {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
-        <NavigationContainer theme={appTheme} linking={linking}>
+        <NavigationContainer ref={navigationRef} theme={appTheme} linking={linking}>
+          <NotificationResponseBridge />
           <StatusBar
             translucent
             backgroundColor="transparent"

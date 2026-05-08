@@ -231,7 +231,17 @@ export function ChallengeScreen({ route, navigation }: Props) {
   };
 
   return (
-    <Screen title={t("challenge.title")} subtitle={`${t("challenge.mode")}: ${route.params.mode}`} onBack={() => navigation.goBack()}>
+    <Screen
+      title={
+        route.params.mode === "instant"
+          ? t("challenge.titleInstant")
+          : route.params.mode === "scheduled"
+            ? t("challenge.titleScheduled")
+            : t("challenge.titleRandom")
+      }
+      subtitle={`${t("challenge.mode")}: ${route.params.mode}`}
+      onBack={() => navigation.goBack()}
+    >
       <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={40}>
         <View style={styles.progressHeader}>

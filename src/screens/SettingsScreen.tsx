@@ -7,7 +7,7 @@ import { ChevronListRow } from "../components/ChevronListRow";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
-import { registerForPushNotificationsAsync } from "../services/notificationService";
+import { registerForPushNotificationsAsync, scheduleTestChallengeNotification } from "../services/notificationService";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
@@ -17,7 +17,12 @@ export function SettingsScreen({ navigation }: Props) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const onTestPermission = async () => {
     const granted = await registerForPushNotificationsAsync();
-    Alert.alert("Notifications", granted ? "Permissions granted." : "Permissions not granted.");
+    if (!granted) {
+      Alert.alert("Notifications", "Permissions not granted.");
+      return;
+    }
+    await scheduleTestChallengeNotification(4000);
+    Alert.alert("Notifications", "A test notification is scheduled in about 4 seconds. Tap it to open a challenge.");
   };
 
   return (

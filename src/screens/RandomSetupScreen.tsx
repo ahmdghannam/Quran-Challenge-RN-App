@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SegmentedButtons, Switch, TextInput, useTheme } from "react-native-paper";
@@ -7,6 +7,9 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
+import { validateChallengeConfig } from "../services/challengeScheduler";
+import { applyChallengeNotificationSchedule, registerForPushNotificationsAsync } from "../services/notificationService";
+import { loadChallengeConfig, saveChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RandomSetup">;
@@ -18,6 +21,15 @@ export function RandomSetupScreen({ navigation }: Props) {
   const [start, setStart] = useState("08:00");
   const [end, setEnd] = useState("22:00");
   const [count, setCount] = useState("2");
+
+  useEffect(() => {
+    void loadChallengeConfig().then((c) => {
+      setEnabled(c.random.enabled);
+      setStart(c.random.windowStart);
+      setEnd(c.random.windowEnd);
+      setCount(String(c.random.triggersPerDay));
+    });
+  }, []);
 
   const inputTheme = {
     ...paperTheme,
@@ -75,7 +87,31 @@ export function RandomSetupScreen({ navigation }: Props) {
       </AnimatedCard>
       <PrimaryButton
         label={t("random.save")}
-        onPress={() => Alert.alert("Saved", `${count} random challenges/day between ${start}-${end}`)}
+        onPress={() => {
+          void (async () => {
+            const base = await loadChallengeConfig();
+            const n = parseInt(count, 10);
+            const triggersPerDay = Number.isFinite(n) && n > 0 ? n : base.random.triggersPerDay;
+            const next = {
+              ...base,
+              random: {
+                enabled,
+                windowStart: start.trim(),
+                windowEnd: end.trim(),
+                triggersPerDay,
+              },
+            };
+            const errors = validateChallengeConfig(next);
+            if (errors.length > 0) {
+              Alert.alert(t("random.saveErrorTitle"), errors.join("\n"));
+              return;
+            }
+            await saveChallengeConfig(next);
+            await registerForPushNotificationsAsync();
+            await applyChallengeNotificationSchedule(next);
+            Alert.alert(t("random.saveOkTitle"), t("random.saveOkBody"));
+          })();
+        }}
       />
     </Screen>
   );

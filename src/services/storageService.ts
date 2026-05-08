@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { uniqueSortedTimes } from "./challengeScheduler";
 import {
   ChallengeConfig,
   ChallengeMode,
@@ -133,7 +134,29 @@ export async function appendChallengeSession(
 
 export async function loadChallengeConfig(): Promise<ChallengeConfig> {
   const raw = await AsyncStorage.getItem(KEYS.challengeConfig);
-  return raw ? (JSON.parse(raw) as ChallengeConfig) : defaultChallengeConfig;
+  if (!raw) {
+    return defaultChallengeConfig;
+  }
+  try {
+    const parsed = JSON.parse(raw) as Partial<ChallengeConfig>;
+    const scheduled = parsed.scheduled ?? defaultChallengeConfig.scheduled;
+    const random = parsed.random ?? defaultChallengeConfig.random;
+    return {
+      scheduled: {
+        enabled: Boolean(scheduled.enabled),
+        times: uniqueSortedTimes(Array.isArray(scheduled.times) ? scheduled.times : defaultChallengeConfig.scheduled.times),
+      },
+      random: {
+        enabled: Boolean(random.enabled),
+        windowStart: typeof random.windowStart === "string" ? random.windowStart : defaultChallengeConfig.random.windowStart,
+        windowEnd: typeof random.windowEnd === "string" ? random.windowEnd : defaultChallengeConfig.random.windowEnd,
+        triggersPerDay:
+          typeof random.triggersPerDay === "number" ? random.triggersPerDay : defaultChallengeConfig.random.triggersPerDay,
+      },
+    };
+  } catch {
+    return defaultChallengeConfig;
+  }
 }
 
 export async function saveChallengeConfig(config: ChallengeConfig): Promise<void> {

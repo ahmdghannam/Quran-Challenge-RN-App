@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
-import * as Notifications from "expo-notifications";
+import { AppState } from "react-native";
 import { RootStackParamList } from "./types";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { HomeScreen } from "../screens/HomeScreen";
@@ -9,7 +9,8 @@ import { RandomSetupScreen } from "../screens/RandomSetupScreen";
 import { ChallengeScreen } from "../screens/ChallengeScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
-import { hydrateStorage } from "../services/storageService";
+import { applyChallengeNotificationSchedule } from "../services/notificationService";
+import { hydrateStorage, loadChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -27,11 +28,23 @@ export function RootNavigator() {
   }, []);
 
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(() => {
-      // Notification deep-link handling can be expanded with explicit navigation ref if needed.
+    if (!ready) {
+      return;
+    }
+    const sync = () => {
+      void (async () => {
+        const cfg = await loadChallengeConfig();
+        await applyChallengeNotificationSchedule(cfg);
+      })();
+    };
+    sync();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        sync();
+      }
     });
     return () => sub.remove();
-  }, []);
+  }, [ready]);
 
   if (!ready) {
     return null;
