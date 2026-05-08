@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
@@ -44,8 +44,19 @@ export function HomeScreen({ navigation }: Props) {
   const completedLine = t("home.completedLine").replace("{count}", String(progress?.completedCount ?? 0));
 
   return (
-    <Screen respectBottomInset={false} contentTopPadding={layout.homeHeroAdditionalTop} padded>
-      <Fragment>
+    <Screen
+      respectBottomInset={false}
+      contentTopPadding={layout.homeHeroAdditionalTop}
+      fixedFooter={
+        <HomeBottomNav
+          labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
+          onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
+          onHistory={() => navigation.navigate("History")}
+          onSettings={() => navigation.navigate("Settings")}
+        />
+      }
+      padded
+    >
         <View>
           <View style={styles.hero}>
             <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
@@ -89,13 +100,6 @@ export function HomeScreen({ navigation }: Props) {
             <ChevronListRow icon="numeric-10-circle-outline" label={t("home.session10")} onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })} />
           </View>
         </View>
-        <HomeBottomNav
-          labels={{ play: t("home.play"), history: t("home.history"), settings: t("home.settings") }}
-          onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
-          onHistory={() => navigation.navigate("History")}
-          onSettings={() => navigation.navigate("Settings")}
-        />
-      </Fragment>
     </Screen>
   );
 }

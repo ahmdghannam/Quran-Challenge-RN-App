@@ -1,4 +1,4 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -19,6 +19,10 @@ type ScreenProps = PropsWithChildren<{
   contentTopPadding?: number;
   /** Children draw into the status-bar region (e.g. full-bleed hero); top inset is applied inside children as needed. */
   fullBleedTop?: boolean;
+  /** Content that stays pinned above the screen bottom instead of scrolling with children. */
+  fixedFooter?: ReactNode;
+  /** Extra scroll padding so fixed footers do not cover the last content. */
+  fixedFooterBottomPadding?: number;
 }>;
 
 export function Screen({
@@ -31,6 +35,8 @@ export function Screen({
   respectBottomInset = true,
   contentTopPadding,
   fullBleedTop = false,
+  fixedFooter,
+  fixedFooterBottomPadding = 120,
 }: ScreenProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
@@ -58,6 +64,7 @@ export function Screen({
     paddingStart: padStart,
     paddingEnd: padEnd,
   };
+  const scrollBottomPadding = Math.max(bottomInset, 12) + (fixedFooter ? fixedFooterBottomPadding : 0);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, direction }]}>
@@ -70,7 +77,7 @@ export function Screen({
       {scrollable ? (
         <ScrollView
           style={styles.flexFill}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottomInset, 12) }]}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           keyboardShouldPersistTaps="handled"
@@ -80,6 +87,7 @@ export function Screen({
       ) : (
         <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
       )}
+      {fixedFooter ? <View style={styles.fixedFooter}>{fixedFooter}</View> : null}
     </View>
   );
 }
@@ -102,5 +110,11 @@ const styles = StyleSheet.create({
   },
   paddedContent: {
     paddingBottom: 8,
+  },
+  fixedFooter: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
 });

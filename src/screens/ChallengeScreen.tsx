@@ -297,6 +297,24 @@ export function ChallengeScreen({ route, navigation }: Props) {
     setRevealAnswer(true);
   };
 
+  const advanceToNextAyah = () => {
+    if (sessionTotal && ayah && sessionRecordedRoundIdRef.current !== roundIdRef.current) {
+      clearTimer();
+      deadlineRef.current = null;
+      const correct = flagsRef.current.correct;
+      if (!correct && !flagsRef.current.timeout) {
+        flagsRef.current.wrong = true;
+      }
+      void finalizeRound(roundIdRef.current);
+      recordSessionRound(correct);
+      if (sessionResolvedCount + 1 >= sessionTotal) {
+        setAyah(null);
+        return;
+      }
+    }
+    void loadAyah();
+  };
+
   return (
     <Screen
       title={
@@ -365,7 +383,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
             {!revealAnswer ? (
               <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
             ) : null}
-            <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} variant={revealAnswer ? "primary" : "secondary"} />
+            <PrimaryButton label={t("challenge.next")} onPress={advanceToNextAyah} variant={revealAnswer ? "primary" : "secondary"} />
             {feedback ? (
               <Animated.View
                 entering={reducedMotion ? undefined : FadeIn.duration(220)}
