@@ -3,45 +3,34 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { AnimatedCard } from "../components/AnimatedCard";
 import { ChevronListRow } from "../components/ChevronListRow";
 import { HomeBottomNav } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
-import { loadChallengeConfig, loadUserProgress } from "../services/storageService";
+import { loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
-import { ChallengeConfig, UserProgress } from "../types/challenge";
+import type { UserProgress } from "../types/challenge";
 import { layout } from "../theme/layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const { colors, t } = useAppPreferences();
-  const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig | null>(null);
+  const { colors, direction, t } = useAppPreferences();
   const [progress, setProgress] = useState<UserProgress | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      void loadChallengeConfig().then(setChallengeConfig);
       void loadUserProgress().then(setProgress);
     }, [])
   );
 
-  const scheduledLine =
-    challengeConfig?.scheduled.enabled === true
-      ? t("home.configScheduled").replace("{times}", challengeConfig.scheduled.times.join(", "))
-      : null;
-  const randomLine =
-    challengeConfig?.random.enabled === true
-      ? t("home.configRandom")
-          .replace("{count}", String(challengeConfig.random.triggersPerDay))
-          .replace("{start}", challengeConfig.random.windowStart)
-          .replace("{end}", challengeConfig.random.windowEnd)
-      : null;
-  const hasReminderCopy = Boolean(scheduledLine ?? randomLine);
-  const streakLine = t("home.streakLine").replace("{count}", String(progress?.streakDays ?? 0));
-  const completedLine = t("home.completedLine").replace("{count}", String(progress?.completedCount ?? 0));
+  const streakDays = progress?.streakDays ?? 0;
+  const correctCount = progress?.completedCount ?? 0;
+  const streakShort = t("home.streakStatShort");
+  const correctShort = t("home.correctStatShort");
+  const streakA11y = t("home.streakLine").replace("{count}", String(streakDays));
+  const correctA11y = t("home.completedLine").replace("{count}", String(correctCount));
 
   return (
     <Screen
@@ -57,9 +46,9 @@ export function HomeScreen({ navigation }: Props) {
       }
       padded
     >
-      <View>
+      <View style={styles.page}>
         <View style={styles.hero}>
-          <View style={styles.heroTopRow}>
+          <View style={styles.heroRow}>
             <View style={styles.heroCopy}>
               <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
               <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
@@ -81,60 +70,86 @@ export function HomeScreen({ navigation }: Props) {
           </View>
         </View>
 
-          <SectionEyebrow>{t("home.today")}</SectionEyebrow>
+        <SectionEyebrow marginBottom={8}>{t("home.today")}</SectionEyebrow>
 
-          <AnimatedCard variant="featured" delay={40} style={styles.todayCard}>
-            <View style={styles.emptyState}>
-              <MaterialCommunityIcons name="book-open-page-variant-outline" size={48} color={colors.primary} style={styles.emptyIcon} />
-              <Text style={[styles.streakLine, { color: colors.textPrimary }]}>{streakLine}</Text>
-              <Text style={[styles.completedLine, { color: colors.textSecondary }]}>{completedLine}</Text>
-              {hasReminderCopy ? (
-                <View style={styles.statusLines}>
-                  {scheduledLine ? (
-                    <Text style={[styles.statusLine, { color: colors.textPrimary }]}>{scheduledLine}</Text>
-                  ) : null}
-                  {randomLine ? (
-                    <Text style={[styles.statusLine, { color: colors.textPrimary }]}>{randomLine}</Text>
-                  ) : null}
-                </View>
-              ) : (
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{t("home.noChallenge")}</Text>
-              )}
+        <View style={[styles.statsRow, { direction }]}>
+          <View
+            style={[
+              styles.statPill,
+              {
+                backgroundColor: colors.primaryContainer,
+                borderColor: colors.outline,
+              },
+            ]}
+            accessible
+            accessibilityLabel={streakA11y}
+          >
+            <View style={[styles.statIconRing, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+              <MaterialCommunityIcons name="fire" size={20} color={colors.warning} />
             </View>
-          </AnimatedCard>
-
-          <SectionEyebrow style={styles.schedulingEyebrowExtra}>{t("home.challengeModes")}</SectionEyebrow>
-          <Text style={[styles.challengeIntro, { color: colors.textSecondary }]}>{t("home.challengeIntro")}</Text>
-          <View style={styles.listBlock}>
-            <ChevronListRow
-              icon="alphabetical-variant"
-              label={t("home.wordRecall")}
-              hint={t("home.wordRecallHint")}
-              onPress={() => navigation.navigate("WordRecall")}
-            />
-            <ChevronListRow
-              icon="numeric-5-circle-outline"
-              label={t("home.session5")}
-              hint={t("home.session5Hint")}
-              onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })}
-            />
-            <ChevronListRow
-              icon="numeric-10-circle-outline"
-              label={t("home.session10")}
-              hint={t("home.session10Hint")}
-              onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })}
-            />
+            <Text style={[styles.statNumber, { color: colors.onPrimaryContainer }]}>{String(streakDays)}</Text>
+            <Text style={[styles.statCaption, { color: colors.onPrimaryContainer }]} numberOfLines={1}>
+              {streakShort}
+            </Text>
           </View>
+          <View
+            style={[
+              styles.statPill,
+              {
+                backgroundColor: colors.primaryContainer,
+                borderColor: colors.outline,
+              },
+            ]}
+            accessible
+            accessibilityLabel={correctA11y}
+          >
+            <View style={[styles.statIconRing, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+              <MaterialCommunityIcons name="check-decagram" size={20} color={colors.success} />
+            </View>
+            <Text style={[styles.statNumber, { color: colors.onPrimaryContainer }]}>{String(correctCount)}</Text>
+            <Text style={[styles.statCaption, { color: colors.onPrimaryContainer }]} numberOfLines={1}>
+              {correctShort}
+            </Text>
+          </View>
+        </View>
+
+        <SectionEyebrow style={styles.challengeEyebrow}>{t("home.challengeModes")}</SectionEyebrow>
+        <Text style={[styles.challengeIntro, { color: colors.textSecondary }]}>{t("home.challengeIntro")}</Text>
+
+        <View style={styles.listBlock}>
+          <ChevronListRow
+            icon="alphabetical-variant"
+            label={t("home.wordRecall")}
+            hint={t("home.wordRecallHint")}
+            onPress={() => navigation.navigate("WordRecall")}
+          />
+          <ChevronListRow
+            icon="numeric-5-circle-outline"
+            label={t("home.session5")}
+            hint={t("home.session5Hint")}
+            onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })}
+          />
+          <ChevronListRow
+            icon="numeric-10-circle-outline"
+            label={t("home.session10")}
+            hint={t("home.session10Hint")}
+            onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })}
+          />
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  page: {
+    width: "100%",
+    flexGrow: 1,
+  },
   hero: {
     marginBottom: 20,
   },
-  heroTopRow: {
+  heroRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 12,
@@ -150,6 +165,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
+    marginTop: 2,
   },
   greeting: {
     fontSize: 30,
@@ -162,63 +178,59 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: "500",
   },
-  schedulingEyebrowExtra: {
-    marginTop: 4,
-  },
-  todayCard: {
-    minHeight: 200,
-    marginBottom: 16,
-  },
-  emptyState: {
+  statsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 28,
-    paddingHorizontal: 8,
-    minHeight: 160,
+    gap: 12,
+    marginBottom: 22,
+    width: "100%",
   },
-  emptyIcon: {
-    marginBottom: 12,
-    opacity: 0.9,
-  },
-  streakLine: {
-    fontSize: 20,
-    fontWeight: "800",
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  completedLine: {
-    fontSize: 13,
-    fontWeight: "600",
-    textAlign: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: "600",
-    textAlign: "center",
-    maxWidth: 300,
-  },
-  statusLines: {
-    gap: 8,
+  statPill: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 8,
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: "100%",
   },
-  statusLine: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: "600",
-    textAlign: "center",
-    maxWidth: 320,
+  statCaption: {
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+    opacity: 0.88,
+    flexShrink: 1,
   },
-  listBlock: {
+  statIconRing: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+  },
+  statNumber: {
+    fontSize: 28,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
+    letterSpacing: -0.8,
+    minWidth: 28,
+    flexShrink: 0,
+  },
+  challengeEyebrow: {
+    marginTop: 4,
     marginBottom: 8,
   },
   challengeIntro: {
     fontSize: 13,
-    lineHeight: 18,
+    lineHeight: 19,
     fontWeight: "500",
     marginBottom: 12,
-    marginTop: -4,
+  },
+  listBlock: {
+    marginBottom: 8,
   },
 });

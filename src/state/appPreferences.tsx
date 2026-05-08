@@ -5,7 +5,7 @@ import { AppColors, darkColors, lightColors } from "../theme/palettes";
 export type Language = "en" | "ar";
 type ThemeMode = "dark" | "light";
 
-type TranslationKey =
+export type TranslationKey =
   | "common.cancel"
   | "common.done"
   | "common.ok"
@@ -16,6 +16,8 @@ type TranslationKey =
   | "home.configScheduled"
   | "home.configRandom"
   | "home.streakLine"
+  | "home.streakStatShort"
+  | "home.correctStatShort"
   | "home.completedLine"
   | "home.challengeModes"
   | "home.challengeIntro"
@@ -169,11 +171,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.ok": "OK",
     "home.title": "Assalamu Alaikum",
     "home.subtitle": "Ready for your next challenge?",
-    "home.today": "Today at a glance",
+    "home.today": "Your achievements",
     "home.noChallenge": "No challenge configured yet. Start instantly or set your daily rhythm.",
     "home.configScheduled": "Scheduled: {times}",
     "home.configRandom": "Random: {count}/day · {start}–{end}",
     "home.streakLine": "{count}-day streak",
+    "home.streakStatShort": "days",
+    "home.correctStatShort": "correct",
     "home.completedLine": "{count} correct challenges completed",
     "home.challengeModes": "Challenge modes",
     "home.challengeIntro": "Center: one Surah round from the ayah. Below: word game or multi-round sessions.",
@@ -326,11 +330,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.ok": "حسنا",
     "home.title": "السلام عليكم",
     "home.subtitle": "جاهز لتحديك التالي؟",
-    "home.today": "ملخص اليوم",
+    "home.today": "إنجازاتك",
     "home.noChallenge": "لا يوجد تحدي مضبوط حاليا. ابدأ الآن أو اضبط جدولك اليومي.",
     "home.configScheduled": "مجدول: {times}",
     "home.configRandom": "عشوائي: {count}/يوم · {start}–{end}",
     "home.streakLine": "سلسلة {count} يوم",
+    "home.streakStatShort": "أيام",
+    "home.correctStatShort": "صحيح",
     "home.completedLine": "{count} تحديات صحيحة مكتملة",
     "home.challengeModes": "أنماط اللعب",
     "home.challengeIntro": "الزر الأوسط: جولة واحدة (خمّن السورة من الآية). أدناه: لعبة الكلمة أو جلسات متعددة.",
