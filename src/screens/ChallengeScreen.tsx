@@ -360,7 +360,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={90}>
             <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
-            <Text style={[styles.arabic, { color: colors.textPrimary }]}>{ayah.ayahTextArabic}</Text>
+            <View style={styles.arabicWrap}>
+              <Text style={[styles.arabic, { color: colors.textPrimary }]}>{`\u202B${ayah.ayahTextArabic}\u202C`}</Text>
+            </View>
           </AnimatedCard>
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
           <AnimatedCard delay={130}>
@@ -450,7 +452,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   ayahHint: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
+  arabicWrap: {
+    direction: "ltr",
+    width: "100%",
+  },
   arabic: {
+    width: "100%",
     fontSize: 34,
     lineHeight: 62,
     textAlign: "right",
