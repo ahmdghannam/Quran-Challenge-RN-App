@@ -75,7 +75,16 @@ export function ScheduledSetupScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title={t("scheduled.title")} subtitle={t("scheduled.subtitle")} onBack={() => navigation.goBack()}>
+    <Screen
+      title={t("scheduled.title")}
+      subtitle={t("scheduled.subtitle")}
+      onBack={() => navigation.goBack()}
+      fixedFooter={
+        <View style={[styles.saveFooter, { backgroundColor: colors.background }]}>
+          <PrimaryButton label={t("scheduled.save")} onPress={() => void save()} />
+        </View>
+      }
+    >
       <SectionEyebrow>{t("scheduled.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
         <View style={styles.toggleRow}>
@@ -122,8 +131,6 @@ export function ScheduledSetupScreen({ navigation }: Props) {
           <Text style={[styles.addLabel, { color: colors.onPrimaryContainer }]}>{t("scheduled.addTime")}</Text>
         </Pressable>
       </AnimatedCard>
-      <PrimaryButton label={t("scheduled.save")} onPress={() => void save()} />
-
       <AppDialog
         visible={notice !== null}
         onDismiss={dismissNotice}
@@ -167,5 +174,10 @@ const styles = StyleSheet.create({
   addLabel: {
     fontSize: 15,
     fontWeight: "700",
+  },
+  saveFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 24,
   },
 });

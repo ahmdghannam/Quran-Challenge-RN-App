@@ -34,9 +34,43 @@ export function RandomSetupScreen({ navigation }: Props) {
   }, []);
 
   const dismissNotice = () => setNotice(null);
+  const save = () => {
+    void (async () => {
+      const base = await loadChallengeConfig();
+      const n = parseInt(count, 10);
+      const triggersPerDay = Number.isFinite(n) && n > 0 ? n : base.random.triggersPerDay;
+      const next = {
+        ...base,
+        random: {
+          enabled,
+          windowStart: start.trim(),
+          windowEnd: end.trim(),
+          triggersPerDay,
+        },
+      };
+      const errors = validateChallengeConfig(next);
+      if (errors.length > 0) {
+        setNotice({ title: t("random.saveErrorTitle"), message: errors.join("\n") });
+        return;
+      }
+      await saveChallengeConfig(next);
+      await registerForPushNotificationsAsync();
+      await applyChallengeNotificationSchedule(next);
+      setNotice({ title: t("random.saveOkTitle"), message: t("random.saveOkBody") });
+    })();
+  };
 
   return (
-    <Screen title={t("random.title")} subtitle={t("random.subtitle")} onBack={() => navigation.goBack()}>
+    <Screen
+      title={t("random.title")}
+      subtitle={t("random.subtitle")}
+      onBack={() => navigation.goBack()}
+      fixedFooter={
+        <View style={[styles.saveFooter, { backgroundColor: colors.background }]}>
+          <PrimaryButton label={t("random.save")} onPress={save} />
+        </View>
+      }
+    >
       <SectionEyebrow>{t("random.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
         <View style={styles.toggleRow}>
@@ -87,35 +121,6 @@ export function RandomSetupScreen({ navigation }: Props) {
           })}
         </View>
       </AnimatedCard>
-      <PrimaryButton
-        label={t("random.save")}
-        onPress={() => {
-          void (async () => {
-            const base = await loadChallengeConfig();
-            const n = parseInt(count, 10);
-            const triggersPerDay = Number.isFinite(n) && n > 0 ? n : base.random.triggersPerDay;
-            const next = {
-              ...base,
-              random: {
-                enabled,
-                windowStart: start.trim(),
-                windowEnd: end.trim(),
-                triggersPerDay,
-              },
-            };
-            const errors = validateChallengeConfig(next);
-            if (errors.length > 0) {
-              setNotice({ title: t("random.saveErrorTitle"), message: errors.join("\n") });
-              return;
-            }
-            await saveChallengeConfig(next);
-            await registerForPushNotificationsAsync();
-            await applyChallengeNotificationSchedule(next);
-            setNotice({ title: t("random.saveOkTitle"), message: t("random.saveOkBody") });
-          })();
-        }}
-      />
-
       <AppDialog
         visible={notice !== null}
         onDismiss={dismissNotice}
@@ -154,5 +159,10 @@ const styles = StyleSheet.create({
   countCellLabel: {
     fontSize: 17,
     fontWeight: "700",
+  },
+  saveFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 24,
   },
 });
