@@ -17,6 +17,9 @@ import { isCorrectSurahAnswer } from "../utils/surahMatching";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Challenge">;
 
+const ROUND_DURATION = 45;
+const MIN_HISTORY_CONSUMED_RATIO = 0.1;
+
 export function ChallengeScreen({ route, navigation }: Props) {
   const { colors, isRtl, t, language } = useAppPreferences();
   const paperTheme = useTheme();
@@ -24,7 +27,6 @@ export function ChallengeScreen({ route, navigation }: Props) {
     ...paperTheme,
     colors: { ...paperTheme.colors, surface: colors.surfaceAlt },
   };
-  const ROUND_DURATION = 45;
   const [loading, setLoading] = useState(true);
   const [ayah, setAyah] = useState<AyahPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +64,12 @@ export function ChallengeScreen({ route, navigation }: Props) {
       return;
     }
     const f = flagsRef.current;
+    const isResolved = f.correct || f.timeout || f.wrong;
+    const consumedRatio = (ROUND_DURATION - remainingSecRef.current) / ROUND_DURATION;
+    if (!isResolved && consumedRatio < MIN_HISTORY_CONSUMED_RATIO) {
+      lastPersistedRoundIdRef.current = roundId;
+      return;
+    }
     const outcome = f.correct ? "correct" : f.timeout ? "timeout" : "incorrect";
     await appendChallengeSession({
       endedAt: new Date().toISOString(),
