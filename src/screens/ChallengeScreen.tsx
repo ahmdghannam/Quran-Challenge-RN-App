@@ -200,7 +200,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
   }));
 
   const validateAnswer = () => {
-    if (!ayah) {
+    if (!ayah || revealAnswer) {
       return;
     }
     if (!answer.trim()) {
@@ -228,6 +228,17 @@ export function ChallengeScreen({ route, navigation }: Props) {
     flagsRef.current.wrong = true;
     setFeedbackTone("error");
     setFeedback(t("challenge.incorrect"));
+  };
+
+  const revealCurrentAnswer = () => {
+    if (!ayah || revealAnswer) {
+      return;
+    }
+    clearTimer();
+    deadlineRef.current = null;
+    flagsRef.current.wrong = true;
+    void finalizeRound(roundIdRef.current);
+    setRevealAnswer(true);
   };
 
   return (
@@ -282,9 +293,13 @@ export function ChallengeScreen({ route, navigation }: Props) {
               style={[styles.input, isRtl && styles.inputRtl]}
               returnKeyType="done"
               onSubmitEditing={validateAnswer}
+              editable={!revealAnswer}
               right={<TextInput.Icon icon={language === "ar" ? "translate" : "alphabetical"} color={colors.textSecondary} />}
             />
-            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0} variant="primary" />
+            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0 || revealAnswer} variant="primary" />
+            {!revealAnswer ? (
+              <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
+            ) : null}
             <PrimaryButton label={t("challenge.next")} onPress={() => void loadAyah()} variant="secondary" />
             {feedback ? (
               <Animated.View

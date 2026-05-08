@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useAppPreferences } from "../state/appPreferences";
 
@@ -8,13 +9,14 @@ type PrimaryButtonProps = {
   disabled?: boolean;
   /** `primary` = solid CTA; `secondary` = outlined / supporting action (e.g. Next ayah). */
   variant?: "primary" | "secondary";
+  icon?: ComponentProps<typeof MaterialCommunityIcons>["name"];
 };
 
-export function PrimaryButton({ label, onPress, disabled = false, variant = "primary" }: PrimaryButtonProps) {
+export function PrimaryButton({ label, onPress, disabled = false, variant = "primary", icon }: PrimaryButtonProps) {
   const { colors, isRtl } = useAppPreferences();
   const secondary = variant === "secondary";
 
-  const iconName = secondary ? "skip-next-outline" : isRtl ? "chevron-left" : "chevron-right";
+  const iconName = icon ?? (secondary ? "skip-next-outline" : isRtl ? "chevron-left" : "chevron-right");
 
   return (
     <Pressable

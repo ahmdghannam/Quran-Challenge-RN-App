@@ -30,6 +30,7 @@ type TranslationKey =
   | "challenge.inputLabel"
   | "challenge.inputPlaceholder"
   | "challenge.submit"
+  | "challenge.reveal"
   | "challenge.next"
   | "challenge.hint"
   | "challenge.typeFirst"
@@ -138,6 +139,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.inputLabel": "Type Surah name or number",
     "challenge.inputPlaceholder": "Example: Al-Baqarah or 2",
     "challenge.submit": "Submit Answer",
+    "challenge.reveal": "Reveal Answer",
     "challenge.next": "Next Ayah",
     "challenge.hint": "Hint: You can answer in Arabic, English, or Surah number.",
     "challenge.typeFirst": "Type a Surah name first.",
@@ -245,6 +247,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.inputLabel": "اكتب اسم السورة أو رقمها",
     "challenge.inputPlaceholder": "مثال: البقرة أو 2",
     "challenge.submit": "تحقق من الإجابة",
+    "challenge.reveal": "إظهار الإجابة",
     "challenge.next": "الآية التالية",
     "challenge.hint": "تلميح: يمكنك الإجابة بالعربية أو الإنجليزية أو رقم السورة.",
     "challenge.typeFirst": "اكتب اسم السورة أولا.",
