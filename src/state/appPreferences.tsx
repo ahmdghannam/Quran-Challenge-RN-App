@@ -65,6 +65,12 @@ export type TranslationKey =
   | "challenge.sessionCompleteBody"
   | "challenge.finish"
   | "challenge.retry"
+  | "challenge.shareAyahImage"
+  | "challenge.shareUnavailable"
+  | "challenge.shareFailed"
+  | "challenge.shareTitle"
+  | "challenge.shareFooter"
+  | "challenge.shareAnswerLabel"
   | "settings.title"
   | "settings.subtitle"
   | "settings.language"
@@ -230,6 +236,12 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.sessionCompleteBody": "Final score: {score}. Start another session or review your history.",
     "challenge.finish": "Finish session",
     "challenge.retry": "Retry",
+    "challenge.shareAyahImage": "Share ayah image",
+    "challenge.shareUnavailable": "Sharing is not available on this device.",
+    "challenge.shareFailed": "Could not share image. Please try again.",
+    "challenge.shareTitle": "Quran Challenge",
+    "challenge.shareFooter": "Keep practicing daily.",
+    "challenge.shareAnswerLabel": "Answer",
     "settings.title": "Settings",
     "settings.subtitle": "Private by default",
     "settings.language": "Language",
@@ -394,6 +406,12 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "challenge.sessionCompleteBody": "النتيجة النهائية: {score}. ابدأ جلسة أخرى أو راجع السجل.",
     "challenge.finish": "إنهاء الجلسة",
     "challenge.retry": "إعادة المحاولة",
+    "challenge.shareAyahImage": "مشاركة صورة الآية",
+    "challenge.shareUnavailable": "المشاركة غير متاحة على هذا الجهاز.",
+    "challenge.shareFailed": "تعذر مشاركة الصورة. حاول مرة أخرى.",
+    "challenge.shareTitle": "تحدي القرآن",
+    "challenge.shareFooter": "استمر في التدريب يوميا.",
+    "challenge.shareAnswerLabel": "الإجابة",
     "settings.title": "الإعدادات",
     "settings.subtitle": "خصوصيتك أولا",
     "settings.language": "اللغة",

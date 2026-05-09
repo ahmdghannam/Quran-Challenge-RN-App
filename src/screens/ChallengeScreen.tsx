@@ -2,7 +2,9 @@ import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
+import * as Sharing from "expo-sharing";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { captureRef } from "react-native-view-shot";
 import { ProgressBar, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
@@ -37,7 +39,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const [remainingSec, setRemainingSec] = useState(ROUND_DURATION);
   const [sessionResolvedCount, setSessionResolvedCount] = useState(0);
   const [sessionCorrectCount, setSessionCorrectCount] = useState(0);
+  const [shareBusy, setShareBusy] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const shareCardRef = useRef<View | null>(null);
   const pulse = useSharedValue(1);
   const sessionTotal = route.params.sessionTotal;
 
@@ -247,9 +251,48 @@ export function ChallengeScreen({ route, navigation }: Props) {
   }, [tick]);
 
   const progress = useMemo(() => remainingSec / ROUND_DURATION, [remainingSec]);
+  const ayahLength = ayah?.ayahTextArabic.length ?? 0;
+  const ayahTextStyle = useMemo(() => {
+    if (ayahLength > 220) {
+      return styles.arabicCompact;
+    }
+    if (ayahLength > 140) {
+      return styles.arabicMedium;
+    }
+    return styles.arabic;
+  }, [ayahLength]);
   const animatedFeedbackStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulse.value }],
   }));
+
+  const shareAyahImage = useCallback(async () => {
+    if (!shareCardRef.current || !ayah || shareBusy) {
+      return;
+    }
+    setShareBusy(true);
+    try {
+      const isAvailable = await Sharing.isAvailableAsync();
+      if (!isAvailable) {
+        setFeedbackTone("error");
+        setFeedback(t("challenge.shareUnavailable"));
+        return;
+      }
+      const uri = await captureRef(shareCardRef.current, {
+        format: "png",
+        quality: 1,
+      });
+      await Sharing.shareAsync(uri, {
+        mimeType: "image/png",
+        dialogTitle: t("challenge.shareAyahImage"),
+        UTI: "public.png",
+      });
+    } catch {
+      setFeedbackTone("error");
+      setFeedback(t("challenge.shareFailed"));
+    } finally {
+      setShareBusy(false);
+    }
+  }, [ayah, shareBusy, t]);
 
   const validateAnswer = () => {
     if (!ayah || revealAnswer) {
@@ -360,9 +403,29 @@ export function ChallengeScreen({ route, navigation }: Props) {
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={90}>
             <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
-            <View style={styles.arabicWrap}>
-              <Text style={[styles.arabic, { color: colors.textPrimary }]}>{`\u202B${ayah.ayahTextArabic}\u202C`}</Text>
+            <View
+              ref={shareCardRef}
+              collapsable={false}
+              style={[styles.shareCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
+            >
+              <Text style={[styles.shareCardTitle, { color: colors.textSecondary }]}>{t("challenge.shareTitle")}</Text>
+              <View style={styles.arabicWrap}>
+                <Text style={[ayahTextStyle, { color: colors.textPrimary }]}>{`\u202B${ayah.ayahTextArabic}\u202C`}</Text>
+              </View>
+              {revealAnswer ? (
+                <Text style={[styles.shareAnswerText, { color: colors.textSecondary }]}>
+                  {t("challenge.shareAnswerLabel")}: {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                </Text>
+              ) : null}
+              <Text style={[styles.shareCardFooter, { color: colors.textSecondary }]}>{t("challenge.shareFooter")}</Text>
             </View>
+            <PrimaryButton
+              label={t("challenge.shareAyahImage")}
+              onPress={() => void shareAyahImage()}
+              variant="secondary"
+              icon="share-variant-outline"
+              disabled={shareBusy}
+            />
           </AnimatedCard>
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
           <AnimatedCard delay={130}>
@@ -469,6 +532,47 @@ const styles = StyleSheet.create({
     writingDirection: "rtl",
     marginBottom: 4,
   },
+  arabicMedium: {
+    width: "100%",
+    fontSize: 29,
+    lineHeight: 52,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 4,
+  },
+  arabicCompact: {
+    width: "100%",
+    fontSize: 24,
+    lineHeight: 44,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 4,
+  },
+  shareCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    marginBottom: 12,
+  },
+  shareCardTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  shareAnswerText: {
+    marginTop: 10,
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: "center",
+    fontWeight: "600",
+  },
+  shareCardFooter: {
+    marginTop: 8,
+    fontSize: 11,
+    textAlign: "center",
+  },
   input: {
     marginBottom: 12,
   },
@@ -507,6 +611,7 @@ const styles = StyleSheet.create({
   },
   answerRevealText: {
     fontWeight: "700",
+    lineHeight: 22,
   },
   answerRevealHint: {
     fontSize: 12,
