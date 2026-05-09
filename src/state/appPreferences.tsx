@@ -162,7 +162,12 @@ export type TranslationKey =
   | "wordRecall.correct"
   | "wordRecall.incorrectWithWord"
   | "wordRecall.typeFirst"
-  | "wordRecall.loadError";
+  | "wordRecall.loadError"
+  | "notifications.channelName"
+  | "notifications.title"
+  | "notifications.scheduledBody"
+  | "notifications.randomBody"
+  | "notifications.testBody";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -323,6 +328,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "wordRecall.incorrectWithWord": "Not quite. The word was: {word}",
     "wordRecall.typeFirst": "Type the word first.",
     "wordRecall.loadError": "Could not load an ayah. Please try again.",
+    "notifications.channelName": "Challenge Reminders",
+    "notifications.title": "Quran Challenge",
+    "notifications.scheduledBody": "Time for your scheduled challenge.",
+    "notifications.randomBody": "Surprise challenge - tap to play.",
+    "notifications.testBody": "Test reminder - tap to open a challenge.",
   },
   ar: {
     "common.cancel": "إلغاء",
@@ -482,6 +492,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "wordRecall.incorrectWithWord": "ليس تماما. الكلمة هي: {word}",
     "wordRecall.typeFirst": "اكتب الكلمة أولا.",
     "wordRecall.loadError": "تعذر تحميل آية. حاول مرة أخرى.",
+    "notifications.channelName": "تذكيرات التحدي",
+    "notifications.title": "تحدي القرآن",
+    "notifications.scheduledBody": "حان وقت التحدي المجدول.",
+    "notifications.randomBody": "تحدي مفاجئ - اضغط للبدء.",
+    "notifications.testBody": "تذكير تجريبي - اضغط لفتح تحد.",
   },
 };
 
@@ -500,6 +515,23 @@ type AppPreferencesContextValue = {
 
 const AppPreferencesContext = createContext<AppPreferencesContextValue | null>(null);
 const STORAGE_KEY = "qc:appPreferences:v1";
+
+export async function getStoredLanguagePreference(): Promise<Language> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return "en";
+    }
+    const parsed = JSON.parse(raw) as { language?: Language };
+    return parsed.language === "ar" ? "ar" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function getTranslation(language: Language, key: TranslationKey): string {
+  return translations[language][key];
+}
 
 export function AppPreferencesProvider({ children }: PropsWithChildren) {
   const [language, setLanguage] = useState<Language>("en");

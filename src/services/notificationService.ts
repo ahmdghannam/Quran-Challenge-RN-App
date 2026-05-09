@@ -1,5 +1,6 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
+import { getStoredLanguagePreference, getTranslation } from "../state/appPreferences";
 import { ChallengeConfig } from "../types/challenge";
 import {
   buildDatesForRandomSchedule,
@@ -12,8 +13,9 @@ export const CHALLENGE_NOTIFICATION_CHANNEL = "challenge-reminders";
 
 export async function ensureNotificationChannel(): Promise<void> {
   if (Platform.OS === "android") {
+    const language = await getStoredLanguagePreference();
     await Notifications.setNotificationChannelAsync(CHALLENGE_NOTIFICATION_CHANNEL, {
-      name: "Challenge Reminders",
+      name: getTranslation(language, "notifications.channelName"),
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
@@ -35,6 +37,8 @@ export async function registerForPushNotificationsAsync(): Promise<boolean> {
 export async function applyChallengeNotificationSchedule(config: ChallengeConfig): Promise<void> {
   try {
     await ensureNotificationChannel();
+    const language = await getStoredLanguagePreference();
+    const title = getTranslation(language, "notifications.title");
     const errors = validateChallengeConfig(config);
     if (errors.length > 0) {
       return;
@@ -51,8 +55,8 @@ export async function applyChallengeNotificationSchedule(config: ChallengeConfig
         }
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: "Quran Challenge",
-            body: "Time for your scheduled challenge.",
+            title,
+            body: getTranslation(language, "notifications.scheduledBody"),
             data: { challengeType: "scheduled" },
           },
           trigger: {
@@ -75,8 +79,8 @@ export async function applyChallengeNotificationSchedule(config: ChallengeConfig
       for (const date of dates) {
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: "Quran Challenge",
-            body: "Surprise challenge — tap to play.",
+            title,
+            body: getTranslation(language, "notifications.randomBody"),
             data: { challengeType: "random" },
           },
           trigger: {
@@ -96,11 +100,12 @@ export async function applyChallengeNotificationSchedule(config: ChallengeConfig
 export async function scheduleTestChallengeNotification(delayMs = 4000): Promise<void> {
   try {
     await ensureNotificationChannel();
+    const language = await getStoredLanguagePreference();
     const date = new Date(Date.now() + delayMs);
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: "Quran Challenge",
-        body: "Test reminder — tap to open a challenge.",
+        title: getTranslation(language, "notifications.title"),
+        body: getTranslation(language, "notifications.testBody"),
         data: { challengeType: "scheduled" },
       },
       trigger: {
