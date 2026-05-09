@@ -10,7 +10,8 @@ export type RootStackParamList = {
   Challenge: {
     mode: ChallengeMode;
     sessionTotal?: number;
-    sessionQuestionType?: SessionQuestionType;
+    /** One or both types; if both, each round picks randomly. */
+    sessionQuestionKinds?: SessionQuestionType[];
   };
   SessionSetup: undefined;
   History: undefined;

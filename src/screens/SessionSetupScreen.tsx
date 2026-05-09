@@ -27,7 +27,20 @@ export function SessionSetupScreen({ navigation }: Props) {
   };
 
   const [roundsRaw, setRoundsRaw] = useState(String(DEFAULT_ROUNDS));
-  const [questionType, setQuestionType] = useState<SessionQuestionType>("guessSurah");
+  const [questionKinds, setQuestionKinds] = useState<SessionQuestionType[]>(["guessSurah"]);
+
+  const toggleQuestionKind = (kind: SessionQuestionType) => {
+    setQuestionKinds((prev) => {
+      const has = prev.includes(kind);
+      if (has && prev.length === 1) {
+        return prev;
+      }
+      if (has) {
+        return prev.filter((k) => k !== kind);
+      }
+      return [...prev, kind];
+    });
+  };
 
   const sessionTotal = useMemo(() => {
     const n = parseInt(roundsRaw.replace(/\D/g, ""), 10);
@@ -41,7 +54,7 @@ export function SessionSetupScreen({ navigation }: Props) {
     navigation.navigate("Challenge", {
       mode: "instant",
       sessionTotal,
-      sessionQuestionType: questionType,
+      sessionQuestionKinds: questionKinds,
     });
   };
 
@@ -64,19 +77,20 @@ export function SessionSetupScreen({ navigation }: Props) {
 
       <SectionEyebrow marginBottom={10}>{t("sessionSetup.questionTypeLabel")}</SectionEyebrow>
       <AnimatedCard delay={50}>
+        <Text style={[styles.typesHint, { color: colors.textSecondary }]}>{t("sessionSetup.questionTypesHint")}</Text>
         <View style={[styles.modeRow, { direction: isRtl ? "rtl" : "ltr" }]}>
           <ModeChip
-            active={questionType === "guessSurah"}
+            active={questionKinds.includes("guessSurah")}
             label={t("sessionSetup.typeGuessSurah")}
             icon="book-search-outline"
-            onPress={() => setQuestionType("guessSurah")}
+            onPress={() => toggleQuestionKind("guessSurah")}
             colors={colors}
           />
           <ModeChip
-            active={questionType === "missingWord"}
+            active={questionKinds.includes("missingWord")}
             label={t("sessionSetup.typeMissingWord")}
             icon="alphabetical-variant"
-            onPress={() => setQuestionType("missingWord")}
+            onPress={() => toggleQuestionKind("missingWord")}
             colors={colors}
           />
         </View>
@@ -125,6 +139,12 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 13,
     lineHeight: 19,
+    fontWeight: "500",
+    marginBottom: 12,
+  },
+  typesHint: {
+    fontSize: 12,
+    lineHeight: 17,
     fontWeight: "500",
     marginBottom: 12,
   },

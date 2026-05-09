@@ -13,7 +13,8 @@ export type CompetitionConfig = {
   participants: CompetitionParticipant[];
   questionCount: number;
   questionDurationSec: number;
-  questionType: CompetitionQuestionType;
+  /** One or both; if both, each round picks randomly. */
+  questionKinds: CompetitionQuestionType[];
 };
 
 export const COMPETITION_DEFAULT_QUESTION_COUNT = 5;

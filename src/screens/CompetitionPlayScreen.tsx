@@ -12,8 +12,9 @@ import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
 import { useAppPreferences } from "../state/appPreferences";
 import type { AyahPayload } from "../types/challenge";
-import type { CompetitionParticipant } from "../types/competition";
+import type { CompetitionParticipant, CompetitionQuestionType } from "../types/competition";
 import { maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
+import { pickRandomKind } from "../utils/questionKinds";
 import { isCorrectSurahAnswer, normalize } from "../utils/surahMatching";
 
 type Props = NativeStackScreenProps<RootStackParamList, "CompetitionPlay">;
@@ -34,6 +35,14 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
   };
 
   const durationSec = config.questionDurationSec;
+  const questionKinds = useMemo((): CompetitionQuestionType[] => {
+    const raw = config.questionKinds?.filter((x): x is CompetitionQuestionType => x === "guessSurah" || x === "missingWord") ?? [];
+    const uniq = [...new Set(raw)];
+    return uniq.length > 0 ? uniq : ["guessSurah"];
+  }, [config.questionKinds]);
+
+  const [roundQuestionKind, setRoundQuestionKind] = useState<CompetitionQuestionType>("guessSurah");
+
   const [scores, setScores] = useState<Record<string, number>>(() =>
     Object.fromEntries(config.participants.map((p) => [p.id, 0]))
   );
@@ -125,8 +134,11 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
       setMaskedLine(null);
       flagsRef.current = { correct: false, timeout: false, wrong: false };
 
+      const nextKind = questionKinds.length === 1 ? questionKinds[0]! : pickRandomKind(questionKinds);
+      setRoundQuestionKind(nextKind);
+
       try {
-        if (config.questionType === "missingWord") {
+        if (nextKind === "missingWord") {
           for (let attempt = 0; attempt < 5; attempt += 1) {
             const payload = await fetchRandomAyah();
             const pick = pickRandomAyahWord(payload.ayahTextArabic);
@@ -153,7 +165,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
         setPhase("play");
       }
     },
-    [clearTimer, config.questionCount, config.questionType, startTimer, t]
+    [clearTimer, config.questionCount, questionKinds, startTimer, t]
   );
 
   useEffect(() => {
@@ -307,9 +319,19 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
     setRoundIndex(next);
   };
 
-  const subtitle = t("competition.playSubtitle")
-    .replace("{current}", String(Math.min(roundIndex + 1, config.questionCount)))
-    .replace("{total}", String(config.questionCount));
+  const subtitle = useMemo(() => {
+    const base = t("competition.playSubtitle")
+      .replace("{current}", String(Math.min(roundIndex + 1, config.questionCount)))
+      .replace("{total}", String(config.questionCount));
+    if (questionKinds.length <= 1) {
+      return base;
+    }
+    const kindLabel =
+      roundQuestionKind === "missingWord"
+        ? t("challenge.sessionKindMissingWord")
+        : t("challenge.sessionKindGuessSurah");
+    return `${base} · ${t("challenge.sessionKindMixed")} (${kindLabel})`;
+  }, [roundIndex, config.questionCount, questionKinds.length, roundQuestionKind, t]);
 
   const sortedBoard = useMemo(
     () =>
@@ -403,7 +425,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
         </AnimatedCard>
       ) : null}
 
-      {!error && ayah && config.questionType === "guessSurah" ? (
+      {!error && ayah && roundQuestionKind === "guessSurah" ? (
         <>
           <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={60}>
@@ -448,7 +470,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
         </>
       ) : null}
 
-      {!error && ayah && maskedLine != null && config.questionType === "missingWord" ? (
+      {!error && ayah && maskedLine != null && roundQuestionKind === "missingWord" ? (
         <>
           <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAyah")}</SectionEyebrow>
           <AnimatedCard delay={60}>

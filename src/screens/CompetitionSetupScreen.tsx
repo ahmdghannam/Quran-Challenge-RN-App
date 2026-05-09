@@ -53,7 +53,20 @@ export function CompetitionSetupScreen({ navigation }: Props) {
   );
   const [questionCountRaw, setQuestionCountRaw] = useState(String(COMPETITION_DEFAULT_QUESTION_COUNT));
   const [durationRaw, setDurationRaw] = useState(String(COMPETITION_DEFAULT_DURATION_SEC));
-  const [questionType, setQuestionType] = useState<CompetitionQuestionType>("guessSurah");
+  const [questionKinds, setQuestionKinds] = useState<CompetitionQuestionType[]>(["guessSurah"]);
+
+  const toggleQuestionKind = (kind: CompetitionQuestionType) => {
+    setQuestionKinds((prev) => {
+      const has = prev.includes(kind);
+      if (has && prev.length === 1) {
+        return prev;
+      }
+      if (has) {
+        return prev.filter((k) => k !== kind);
+      }
+      return [...prev, kind];
+    });
+  };
 
   const participantCount = mode === "teams" ? teamNames.length : memberCount;
 
@@ -182,7 +195,7 @@ export function CompetitionSetupScreen({ navigation }: Props) {
       participants,
       questionCount,
       questionDurationSec: durationSec,
-      questionType,
+      questionKinds,
     };
     navigation.navigate("CompetitionPlay", { config });
   };
@@ -368,19 +381,20 @@ export function CompetitionSetupScreen({ navigation }: Props) {
           placeholder={String(COMPETITION_DEFAULT_DURATION_SEC)}
         />
         <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{t("competition.questionTypeLabel")}</Text>
+        <Text style={[styles.minHint, { color: colors.textSecondary }]}>{t("competition.questionTypesHint")}</Text>
         <View style={[styles.modeRow, { direction: isRtl ? "rtl" : "ltr" }]}>
           <ModeChip
-            active={questionType === "guessSurah"}
+            active={questionKinds.includes("guessSurah")}
             label={t("competition.typeGuessSurah")}
             icon="book-search-outline"
-            onPress={() => setQuestionType("guessSurah")}
+            onPress={() => toggleQuestionKind("guessSurah")}
             colors={colors}
           />
           <ModeChip
-            active={questionType === "missingWord"}
+            active={questionKinds.includes("missingWord")}
             label={t("competition.typeMissingWord")}
             icon="alphabetical-variant"
-            onPress={() => setQuestionType("missingWord")}
+            onPress={() => toggleQuestionKind("missingWord")}
             colors={colors}
           />
         </View>

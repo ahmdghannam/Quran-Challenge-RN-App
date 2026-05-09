@@ -14,8 +14,9 @@ import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
 import { appendChallengeSession } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
-import { AyahPayload } from "../types/challenge";
+import { AyahPayload, SessionQuestionType } from "../types/challenge";
 import { maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
+import { pickRandomKind } from "../utils/questionKinds";
 import { isCorrectSurahAnswer, normalize } from "../utils/surahMatching";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Challenge">;
@@ -52,9 +53,17 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const shareCardRef = useRef<View | null>(null);
   const pulse = useSharedValue(1);
   const sessionTotal = route.params.sessionTotal;
-  const sessionQuestionType = route.params.sessionQuestionType ?? "guessSurah";
   const isSession = typeof sessionTotal === "number" && sessionTotal > 0;
-  const isMissingWordSession = isSession && sessionQuestionType === "missingWord";
+
+  const sessionQuestionKinds = useMemo((): SessionQuestionType[] => {
+    const raw = route.params.sessionQuestionKinds;
+    const filtered = (raw ?? []).filter((x): x is SessionQuestionType => x === "guessSurah" || x === "missingWord");
+    const uniq = [...new Set(filtered)];
+    return uniq.length > 0 ? uniq : ["guessSurah"];
+  }, [route.params.sessionQuestionKinds]);
+
+  const [roundQuestionKind, setRoundQuestionKind] = useState<SessionQuestionType>("guessSurah");
+  const showMissingWordRound = isSession && roundQuestionKind === "missingWord";
 
   const roundIdRef = useRef(0);
   const lastPersistedRoundIdRef = useRef<number | null>(null);
@@ -72,9 +81,21 @@ export function ChallengeScreen({ route, navigation }: Props) {
         ? t("challenge.modeScheduledLabel")
         : t("challenge.modeRandomLabel");
   const sessionComplete = Boolean(sessionTotal && sessionResolvedCount >= sessionTotal);
-  const sessionKindLabel = isMissingWordSession
-    ? t("challenge.sessionKindMissingWord")
-    : t("challenge.sessionKindGuessSurah");
+  const sessionKindLabel = useMemo(() => {
+    if (!isSession) {
+      return "";
+    }
+    if (sessionQuestionKinds.length > 1) {
+      const thisRound =
+        roundQuestionKind === "missingWord"
+          ? t("challenge.sessionKindMissingWord")
+          : t("challenge.sessionKindGuessSurah");
+      return `${t("challenge.sessionKindMixed")} (${thisRound})`;
+    }
+    return roundQuestionKind === "missingWord"
+      ? t("challenge.sessionKindMissingWord")
+      : t("challenge.sessionKindGuessSurah");
+  }, [isSession, sessionQuestionKinds.length, roundQuestionKind, t]);
   const challengeSubtitle = sessionTotal
     ? `${t("challenge.sessionSubtitle")
         .replace("{current}", String(Math.min(sessionResolvedCount + 1, sessionTotal)))
@@ -198,8 +219,20 @@ export function ChallengeScreen({ route, navigation }: Props) {
     setAyah(null);
     setTargetWord(null);
     setMaskedLine(null);
+
+    let nextKind: SessionQuestionType = "guessSurah";
+    if (isSession) {
+      nextKind =
+        sessionQuestionKinds.length === 1
+          ? sessionQuestionKinds[0]!
+          : pickRandomKind(sessionQuestionKinds);
+      setRoundQuestionKind(nextKind);
+    } else {
+      setRoundQuestionKind("guessSurah");
+    }
+
     try {
-      if (isMissingWordSession) {
+      if (isSession && nextKind === "missingWord") {
         for (let attempt = 0; attempt < 5; attempt += 1) {
           const payload = await fetchRandomAyah();
           const pick = pickRandomAyahWord(payload.ayahTextArabic);
@@ -238,7 +271,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
       deadlineRef.current = null;
       void finalizeRound(roundIdRef.current);
     };
-  }, [route.params.mode, route.params.sessionTotal, route.params.sessionQuestionType, isMissingWordSession, finalizeRound, clearTimer]);
+  }, [route.params.mode, route.params.sessionTotal, route.params.sessionQuestionKinds, isSession, finalizeRound, clearTimer]);
 
   useFocusEffect(
     useCallback(() => {
@@ -284,9 +317,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
   }, [tick]);
 
   const progress = useMemo(() => remainingSec / ROUND_DURATION, [remainingSec]);
-  const arabicDisplayLength = isMissingWordSession ? (maskedLine?.length ?? 0) : (ayah?.ayahTextArabic.length ?? 0);
+  const arabicDisplayLength = showMissingWordRound ? (maskedLine?.length ?? 0) : (ayah?.ayahTextArabic.length ?? 0);
   const ayahTextStyle = useMemo(() => {
-    if (isMissingWordSession) {
+    if (showMissingWordRound) {
       if (arabicDisplayLength > 200) {
         return styles.arabicMissingCompact;
       }
@@ -302,7 +335,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
       return styles.arabicMedium;
     }
     return styles.arabic;
-  }, [arabicDisplayLength, isMissingWordSession]);
+  }, [arabicDisplayLength, showMissingWordRound]);
   const animatedFeedbackStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulse.value }],
   }));
@@ -485,7 +518,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
       )}
       {!loading && ayah && !sessionComplete && (
         <>
-          {isMissingWordSession && maskedLine != null ? (
+          {showMissingWordRound && maskedLine != null ? (
             <>
               <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAyah")}</SectionEyebrow>
               <AnimatedCard delay={90}>

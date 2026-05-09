@@ -39,6 +39,7 @@ export type TranslationKey =
   | "sessionSetup.roundsLabel"
   | "sessionSetup.roundsHint"
   | "sessionSetup.questionTypeLabel"
+  | "sessionSetup.questionTypesHint"
   | "sessionSetup.typeGuessSurah"
   | "sessionSetup.typeMissingWord"
   | "sessionSetup.start"
@@ -61,6 +62,7 @@ export type TranslationKey =
   | "competition.questionCountLabel"
   | "competition.durationLabel"
   | "competition.questionTypeLabel"
+  | "competition.questionTypesHint"
   | "competition.typeGuessSurah"
   | "competition.typeMissingWord"
   | "competition.start"
@@ -87,6 +89,7 @@ export type TranslationKey =
   | "competition.timeout"
   | "competition.missingReveal"
   | "challenge.titleSession"
+  | "challenge.sessionKindMixed"
   | "challenge.sessionKindGuessSurah"
   | "challenge.sessionKindMissingWord"
   | "challenge.titleInstant"
@@ -246,12 +249,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.challengeModes": "Challenge modes",
     "home.challengeIntro": "Center: one Surah round from the ayah. Below: word game, custom multi-round session, or group play.",
     "home.sessionPlayCardTitle": "Multi-round session",
-    "home.sessionPlayCardHint": "Choose how many rounds and Surah guess or missing word.",
+    "home.sessionPlayCardHint": "Choose rounds and one or both question types (random mix if both).",
     "sessionSetup.title": "Session setup",
     "sessionSetup.subtitle": "Pick rounds and question type, then play straight through.",
     "sessionSetup.roundsLabel": "Rounds",
     "sessionSetup.roundsHint": "Any number from 1 to 50.",
     "sessionSetup.questionTypeLabel": "Question type",
+    "sessionSetup.questionTypesHint": "Turn on one or both. Both = a random mix each round.",
     "sessionSetup.typeGuessSurah": "Guess the Surah",
     "sessionSetup.typeMissingWord": "Missing word",
     "sessionSetup.start": "Start session",
@@ -275,6 +279,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "competition.questionCountLabel": "Questions in the match",
     "competition.durationLabel": "Seconds per question",
     "competition.questionTypeLabel": "Question style",
+    "competition.questionTypesHint": "Turn on one or both. Both = a random mix each round.",
     "competition.typeGuessSurah": "Guess the Surah",
     "competition.typeMissingWord": "Missing word",
     "competition.start": "Start competition",
@@ -311,6 +316,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.settings": "Settings",
     "home.wordRecall": "Missing word from ayah",
     "challenge.titleSession": "Session challenge",
+    "challenge.sessionKindMixed": "Mixed",
     "challenge.sessionKindGuessSurah": "Guess Surah",
     "challenge.sessionKindMissingWord": "Missing word",
     "challenge.titleInstant": "Instant Challenge",
@@ -469,12 +475,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.challengeModes": "أنماط اللعب",
     "home.challengeIntro": "الزر الأوسط: جولة واحدة (خمّن السورة). أدناه: كلمة مفقودة، جلسة بعدد جولات تختاره، أو لعب جماعي.",
     "home.sessionPlayCardTitle": "جلسة بعدة جولات",
-    "home.sessionPlayCardHint": "اختر عدد الجولات وتخمين السورة أو الكلمة المفقودة.",
+    "home.sessionPlayCardHint": "عدد الجولات ونوع أو أنواع الأسئلة (خلط عشوائي إن اخترت الاثنين).",
     "sessionSetup.title": "إعداد الجلسة",
     "sessionSetup.subtitle": "حدد الجولات ونوع السؤال ثم العب متتابعًا.",
     "sessionSetup.roundsLabel": "عدد الجولات",
     "sessionSetup.roundsHint": "أي عدد من 1 إلى 50.",
     "sessionSetup.questionTypeLabel": "نوع السؤال",
+    "sessionSetup.questionTypesHint": "فعّل واحدا أو الاثنين. الاثنان معًا = خلط عشوائي كل جولة.",
     "sessionSetup.typeGuessSurah": "خمّن السورة",
     "sessionSetup.typeMissingWord": "كلمة مفقودة",
     "sessionSetup.start": "ابدأ الجلسة",
@@ -498,6 +505,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "competition.questionCountLabel": "عدد الأسئلة في المباراة",
     "competition.durationLabel": "ثوانٍ لكل سؤال",
     "competition.questionTypeLabel": "نوع السؤال",
+    "competition.questionTypesHint": "فعّل واحدا أو الاثنين. الاثنان معًا = خلط عشوائي كل جولة.",
     "competition.typeGuessSurah": "خمّن السورة",
     "competition.typeMissingWord": "كلمة مفقودة",
     "competition.start": "ابدأ التحدي",
@@ -534,6 +542,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.settings": "الإعدادات",
     "home.wordRecall": "الكلمة المفقودة من الآية",
     "challenge.titleSession": "تحدي الجلسة",
+    "challenge.sessionKindMixed": "مختلط",
     "challenge.sessionKindGuessSurah": "تخمين السورة",
     "challenge.sessionKindMissingWord": "كلمة مفقودة",
     "challenge.titleInstant": "التحدي الفوري",
