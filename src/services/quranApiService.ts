@@ -1,52 +1,42 @@
+import { SURAH_BY_NUMBER } from "../data/quranSurahs";
+import quranVersesSheet from "../data/quranVersesSheet.json";
 import { AyahPayload } from "../types/challenge";
 
-const BASE_URL = "https://api.alquran.cloud/v1/ayah";
-const REQUEST_TIMEOUT_MS = 9000;
-const MAX_RETRIES = 2;
+type SheetVerse = {
+  verseId: number;
+  suraId: number;
+  verse: string;
+};
 
-function timeoutSignal(ms: number): AbortSignal {
-  const controller = new AbortController();
-  setTimeout(() => controller.abort(), ms);
-  return controller.signal;
-}
+const SHEET_VERSES = quranVersesSheet as SheetVerse[];
 
-async function fetchWithRetry(url: string): Promise<Response> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
-    try {
-      const response = await fetch(url, { signal: timeoutSignal(REQUEST_TIMEOUT_MS) });
-      if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
-      }
-      return response;
-    } catch (error) {
-      lastError = error;
-      if (attempt < MAX_RETRIES) {
-        const backoffMs = 400 * (attempt + 1);
-        await new Promise((resolve) => setTimeout(resolve, backoffMs));
-      }
-    }
+const BY_VERSE_ID = new Map<number, SheetVerse>(
+  SHEET_VERSES.map((row) => [row.verseId, row]),
+);
+
+function toAyahPayload(row: SheetVerse): AyahPayload {
+  const surah = SURAH_BY_NUMBER.get(row.suraId);
+  if (!surah) {
+    throw new Error(`Unknown surah number: ${row.suraId}`);
   }
-  throw lastError instanceof Error ? lastError : new Error("Unknown request error");
-}
-
-function mapAyahPayload(raw: any): AyahPayload {
   return {
-    ayahNumber: raw.number,
-    ayahTextArabic: raw.text,
-    surahNumber: raw.surah.number,
-    surahNameArabic: raw.surah.name,
-    surahNameEnglish: raw.surah.englishName,
+    ayahNumber: row.verseId,
+    ayahTextArabic: row.verse,
+    surahNumber: row.suraId,
+    surahNameArabic: surah.name_in_arabic,
+    surahNameEnglish: surah.name_in_english,
   };
 }
 
 export async function fetchAyahByNumber(ayahNum: number): Promise<AyahPayload> {
-  const response = await fetchWithRetry(`${BASE_URL}/${ayahNum}/ar`);
-  const json = await response.json();
-  return mapAyahPayload(json.data);
+  const row = BY_VERSE_ID.get(ayahNum);
+  if (!row) {
+    throw new Error(`No verse for VerseID ${ayahNum}`);
+  }
+  return toAyahPayload(row);
 }
 
 export async function fetchRandomAyah(): Promise<AyahPayload> {
-  const num = Math.floor(Math.random() * 6236) + 1;
-  return fetchAyahByNumber(num);
+  const idx = Math.floor(Math.random() * SHEET_VERSES.length);
+  return toAyahPayload(SHEET_VERSES[idx]!);
 }
