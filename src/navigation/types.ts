@@ -1,4 +1,4 @@
-import { ChallengeMode } from "../types/challenge";
+import { ChallengeMode, SessionQuestionType } from "../types/challenge";
 import type { CompetitionConfig } from "../types/competition";
 
 export type RootStackParamList = {
@@ -7,7 +7,12 @@ export type RootStackParamList = {
   Scheduling: undefined;
   ScheduledSetup: undefined;
   RandomSetup: undefined;
-  Challenge: { mode: ChallengeMode; sessionTotal?: 5 | 10 };
+  Challenge: {
+    mode: ChallengeMode;
+    sessionTotal?: number;
+    sessionQuestionType?: SessionQuestionType;
+  };
+  SessionSetup: undefined;
   History: undefined;
   Settings: undefined;
   WordRecall: undefined;

@@ -25,6 +25,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       History: "history",
       Settings: "settings",
       WordRecall: "word-recall",
+      SessionSetup: "session-setup",
       CompetitionSetup: "competition",
     },
   },

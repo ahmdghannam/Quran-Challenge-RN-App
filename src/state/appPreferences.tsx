@@ -21,8 +21,8 @@ export type TranslationKey =
   | "home.completedLine"
   | "home.challengeModes"
   | "home.challengeIntro"
-  | "home.session5"
-  | "home.session10"
+  | "home.sessionPlayCardTitle"
+  | "home.sessionPlayCardHint"
   | "home.scheduling"
   | "home.schedule"
   | "home.upcomingSchedules"
@@ -33,9 +33,15 @@ export type TranslationKey =
   | "home.history"
   | "home.settings"
   | "home.wordRecall"
-  | "home.session5Hint"
-  | "home.session10Hint"
   | "home.wordRecallHint"
+  | "sessionSetup.title"
+  | "sessionSetup.subtitle"
+  | "sessionSetup.roundsLabel"
+  | "sessionSetup.roundsHint"
+  | "sessionSetup.questionTypeLabel"
+  | "sessionSetup.typeGuessSurah"
+  | "sessionSetup.typeMissingWord"
+  | "sessionSetup.start"
   | "home.competitionCardTitle"
   | "home.competitionCardHint"
   | "competition.setupTitle"
@@ -80,6 +86,9 @@ export type TranslationKey =
   | "competition.loadError"
   | "competition.timeout"
   | "competition.missingReveal"
+  | "challenge.titleSession"
+  | "challenge.sessionKindGuessSurah"
+  | "challenge.sessionKindMissingWord"
   | "challenge.titleInstant"
   | "challenge.titleScheduled"
   | "challenge.titleRandom"
@@ -235,11 +244,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.correctStatShort": "correct",
     "home.completedLine": "{count} correct challenges completed",
     "home.challengeModes": "Challenge modes",
-    "home.challengeIntro": "Center: one Surah round from the ayah. Below: word game or multi-round sessions.",
-    "home.session5": "5-round session",
-    "home.session10": "10-round session",
-    "home.session5Hint": "Same Surah challenge, five ayahs in a row.",
-    "home.session10Hint": "Same Surah challenge, ten ayahs in a row.",
+    "home.challengeIntro": "Center: one Surah round from the ayah. Below: word game, custom multi-round session, or group play.",
+    "home.sessionPlayCardTitle": "Multi-round session",
+    "home.sessionPlayCardHint": "Choose how many rounds and Surah guess or missing word.",
+    "sessionSetup.title": "Session setup",
+    "sessionSetup.subtitle": "Pick rounds and question type, then play straight through.",
+    "sessionSetup.roundsLabel": "Rounds",
+    "sessionSetup.roundsHint": "Any number from 1 to 50.",
+    "sessionSetup.questionTypeLabel": "Question type",
+    "sessionSetup.typeGuessSurah": "Guess the Surah",
+    "sessionSetup.typeMissingWord": "Missing word",
+    "sessionSetup.start": "Start session",
     "home.wordRecallHint": "Different game: type one Arabic word missing from the ayah.",
     "home.competitionCardTitle": "Group competition",
     "home.competitionCardHint": "Teams or players, local scoring, guess Surah or missing word.",
@@ -295,6 +310,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.history": "History",
     "home.settings": "Settings",
     "home.wordRecall": "Missing word from ayah",
+    "challenge.titleSession": "Session challenge",
+    "challenge.sessionKindGuessSurah": "Guess Surah",
+    "challenge.sessionKindMissingWord": "Missing word",
     "challenge.titleInstant": "Instant Challenge",
     "challenge.titleScheduled": "Scheduled Challenge",
     "challenge.titleRandom": "Random Reminder Challenge",
@@ -449,11 +467,17 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.correctStatShort": "صحيح",
     "home.completedLine": "{count} تحديات صحيحة مكتملة",
     "home.challengeModes": "أنماط اللعب",
-    "home.challengeIntro": "الزر الأوسط: جولة واحدة (خمّن السورة من الآية). أدناه: لعبة الكلمة أو جلسات متعددة.",
-    "home.session5": "جلسة من 5 جولات",
-    "home.session10": "جلسة من 10 جولات",
-    "home.session5Hint": "نفس تحدي السورة، خمس آيات متتالية.",
-    "home.session10Hint": "نفس تحدي السورة، عشر آيات متتالية.",
+    "home.challengeIntro": "الزر الأوسط: جولة واحدة (خمّن السورة). أدناه: كلمة مفقودة، جلسة بعدد جولات تختاره، أو لعب جماعي.",
+    "home.sessionPlayCardTitle": "جلسة بعدة جولات",
+    "home.sessionPlayCardHint": "اختر عدد الجولات وتخمين السورة أو الكلمة المفقودة.",
+    "sessionSetup.title": "إعداد الجلسة",
+    "sessionSetup.subtitle": "حدد الجولات ونوع السؤال ثم العب متتابعًا.",
+    "sessionSetup.roundsLabel": "عدد الجولات",
+    "sessionSetup.roundsHint": "أي عدد من 1 إلى 50.",
+    "sessionSetup.questionTypeLabel": "نوع السؤال",
+    "sessionSetup.typeGuessSurah": "خمّن السورة",
+    "sessionSetup.typeMissingWord": "كلمة مفقودة",
+    "sessionSetup.start": "ابدأ الجلسة",
     "home.wordRecallHint": "لعبة مختلفة: اكتب الكلمة العربية المفقودة من الآية.",
     "home.competitionCardTitle": "تحدي جماعي",
     "home.competitionCardHint": "فرق أو لاعبون، نقاط محلية، تخمين السورة أو كلمة مفقودة.",
@@ -509,6 +533,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.history": "السجل",
     "home.settings": "الإعدادات",
     "home.wordRecall": "الكلمة المفقودة من الآية",
+    "challenge.titleSession": "تحدي الجلسة",
+    "challenge.sessionKindGuessSurah": "تخمين السورة",
+    "challenge.sessionKindMissingWord": "كلمة مفقودة",
     "challenge.titleInstant": "التحدي الفوري",
     "challenge.titleScheduled": "التحدي المجدول",
     "challenge.titleRandom": "تحدي التذكير العشوائي",

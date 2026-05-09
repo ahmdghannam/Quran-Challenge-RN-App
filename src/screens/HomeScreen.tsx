@@ -4,7 +4,6 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
-import { ChevronListRow } from "../components/ChevronListRow";
 import { HomeBottomNav } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -141,26 +140,53 @@ export function HomeScreen({ navigation }: Props) {
           </AnimatedCard>
         </Pressable>
 
-        <View style={styles.listBlock}>
-          <ChevronListRow
-            icon="alphabetical-variant"
-            label={t("home.wordRecall")}
-            hint={t("home.wordRecallHint")}
-            onPress={() => navigation.navigate("WordRecall")}
-          />
-          <ChevronListRow
-            icon="numeric-5-circle-outline"
-            label={t("home.session5")}
-            hint={t("home.session5Hint")}
-            onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 5 })}
-          />
-          <ChevronListRow
-            icon="numeric-10-circle-outline"
-            label={t("home.session10")}
-            hint={t("home.session10Hint")}
-            onPress={() => navigation.navigate("Challenge", { mode: "instant", sessionTotal: 10 })}
-          />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("home.wordRecall")}
+          onPress={() => navigation.navigate("WordRecall")}
+          style={({ pressed }) => [styles.competitionCardPressable, { opacity: pressed ? 0.92 : 1 }]}
+        >
+          <AnimatedCard delay={18}>
+            <View style={[styles.competitionCardRow, { direction }]}>
+              <View style={[styles.competitionIconWrap, { backgroundColor: colors.primaryContainer, borderColor: colors.outline }]}>
+                <MaterialCommunityIcons name="alphabetical-variant" size={24} color={colors.primary} />
+              </View>
+              <View style={styles.competitionCardCopy}>
+                <Text style={[styles.competitionCardTitle, { color: colors.textPrimary }]}>{t("home.wordRecall")}</Text>
+                <Text style={[styles.competitionCardHint, { color: colors.textSecondary }]}>{t("home.wordRecallHint")}</Text>
+              </View>
+              <MaterialCommunityIcons
+                name={direction === "rtl" ? "chevron-left" : "chevron-right"}
+                size={22}
+                color={colors.textSecondary}
+              />
+            </View>
+          </AnimatedCard>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("home.sessionPlayCardTitle")}
+          onPress={() => navigation.navigate("SessionSetup")}
+          style={({ pressed }) => [styles.competitionCardPressable, { opacity: pressed ? 0.92 : 1 }]}
+        >
+          <AnimatedCard delay={20}>
+            <View style={[styles.competitionCardRow, { direction }]}>
+              <View style={[styles.competitionIconWrap, { backgroundColor: colors.primaryContainer, borderColor: colors.outline }]}>
+                <MaterialCommunityIcons name="format-list-numbered" size={24} color={colors.primary} />
+              </View>
+              <View style={styles.competitionCardCopy}>
+                <Text style={[styles.competitionCardTitle, { color: colors.textPrimary }]}>{t("home.sessionPlayCardTitle")}</Text>
+                <Text style={[styles.competitionCardHint, { color: colors.textSecondary }]}>{t("home.sessionPlayCardHint")}</Text>
+              </View>
+              <MaterialCommunityIcons
+                name={direction === "rtl" ? "chevron-left" : "chevron-right"}
+                size={22}
+                color={colors.textSecondary}
+              />
+            </View>
+          </AnimatedCard>
+        </Pressable>
       </View>
     </Screen>
   );
@@ -254,9 +280,6 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontWeight: "500",
     marginBottom: 12,
-  },
-  listBlock: {
-    marginBottom: 8,
   },
   competitionCardPressable: {
     width: "100%",

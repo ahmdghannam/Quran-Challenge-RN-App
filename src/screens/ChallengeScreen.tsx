@@ -15,11 +15,17 @@ import { fetchRandomAyah } from "../services/quranApiService";
 import { appendChallengeSession } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { AyahPayload } from "../types/challenge";
-import { isCorrectSurahAnswer } from "../utils/surahMatching";
+import { maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
+import { isCorrectSurahAnswer, normalize } from "../utils/surahMatching";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Challenge">;
 
 const ROUND_DURATION = 45;
+const BLANK = "____";
+
+function wordsMatch(user: string, expected: string): boolean {
+  return normalize(user) === normalize(expected);
+}
 const MIN_HISTORY_CONSUMED_RATIO = 0.1;
 
 export function ChallengeScreen({ route, navigation }: Props) {
@@ -40,10 +46,15 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const [sessionResolvedCount, setSessionResolvedCount] = useState(0);
   const [sessionCorrectCount, setSessionCorrectCount] = useState(0);
   const [shareBusy, setShareBusy] = useState(false);
+  const [targetWord, setTargetWord] = useState<string | null>(null);
+  const [maskedLine, setMaskedLine] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const shareCardRef = useRef<View | null>(null);
   const pulse = useSharedValue(1);
   const sessionTotal = route.params.sessionTotal;
+  const sessionQuestionType = route.params.sessionQuestionType ?? "guessSurah";
+  const isSession = typeof sessionTotal === "number" && sessionTotal > 0;
+  const isMissingWordSession = isSession && sessionQuestionType === "missingWord";
 
   const roundIdRef = useRef(0);
   const lastPersistedRoundIdRef = useRef<number | null>(null);
@@ -61,11 +72,14 @@ export function ChallengeScreen({ route, navigation }: Props) {
         ? t("challenge.modeScheduledLabel")
         : t("challenge.modeRandomLabel");
   const sessionComplete = Boolean(sessionTotal && sessionResolvedCount >= sessionTotal);
+  const sessionKindLabel = isMissingWordSession
+    ? t("challenge.sessionKindMissingWord")
+    : t("challenge.sessionKindGuessSurah");
   const challengeSubtitle = sessionTotal
-    ? t("challenge.sessionSubtitle")
+    ? `${t("challenge.sessionSubtitle")
         .replace("{current}", String(Math.min(sessionResolvedCount + 1, sessionTotal)))
         .replace("{total}", String(sessionTotal))
-        .replace("{correct}", String(sessionCorrectCount))
+        .replace("{correct}", String(sessionCorrectCount))} · ${sessionKindLabel}`
     : `${t("challenge.mode")}: ${modeLabel}`;
   const sessionScore = sessionTotal
     ? t("challenge.sessionScore")
@@ -182,12 +196,31 @@ export function ChallengeScreen({ route, navigation }: Props) {
     setFeedbackTone(null);
     setRevealAnswer(false);
     setAyah(null);
+    setTargetWord(null);
+    setMaskedLine(null);
     try {
-      const payload = await fetchRandomAyah();
-      roundIdRef.current += 1;
-      flagsRef.current = { correct: false, timeout: false, wrong: false };
-      setAyah(payload);
-      startTimer();
+      if (isMissingWordSession) {
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const payload = await fetchRandomAyah();
+          const pick = pickRandomAyahWord(payload.ayahTextArabic);
+          if (pick) {
+            roundIdRef.current += 1;
+            flagsRef.current = { correct: false, timeout: false, wrong: false };
+            setAyah(payload);
+            setTargetWord(pick.word);
+            setMaskedLine(maskTokenAt(pick.tokens, pick.index, BLANK));
+            startTimer();
+            return;
+          }
+        }
+        setError(t("challenge.loadError"));
+      } else {
+        const payload = await fetchRandomAyah();
+        roundIdRef.current += 1;
+        flagsRef.current = { correct: false, timeout: false, wrong: false };
+        setAyah(payload);
+        startTimer();
+      }
     } catch {
       setError(t("challenge.loadError"));
     } finally {
@@ -205,7 +238,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
       deadlineRef.current = null;
       void finalizeRound(roundIdRef.current);
     };
-  }, [route.params.mode, route.params.sessionTotal, finalizeRound, clearTimer]);
+  }, [route.params.mode, route.params.sessionTotal, route.params.sessionQuestionType, isMissingWordSession, finalizeRound, clearTimer]);
 
   useFocusEffect(
     useCallback(() => {
@@ -251,16 +284,25 @@ export function ChallengeScreen({ route, navigation }: Props) {
   }, [tick]);
 
   const progress = useMemo(() => remainingSec / ROUND_DURATION, [remainingSec]);
-  const ayahLength = ayah?.ayahTextArabic.length ?? 0;
+  const arabicDisplayLength = isMissingWordSession ? (maskedLine?.length ?? 0) : (ayah?.ayahTextArabic.length ?? 0);
   const ayahTextStyle = useMemo(() => {
-    if (ayahLength > 220) {
+    if (isMissingWordSession) {
+      if (arabicDisplayLength > 200) {
+        return styles.arabicMissingCompact;
+      }
+      if (arabicDisplayLength > 120) {
+        return styles.arabicMissingMedium;
+      }
+      return styles.arabicMissing;
+    }
+    if (arabicDisplayLength > 220) {
       return styles.arabicCompact;
     }
-    if (ayahLength > 140) {
+    if (arabicDisplayLength > 140) {
       return styles.arabicMedium;
     }
     return styles.arabic;
-  }, [ayahLength]);
+  }, [arabicDisplayLength, isMissingWordSession]);
   const animatedFeedbackStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulse.value }],
   }));
@@ -326,6 +368,37 @@ export function ChallengeScreen({ route, navigation }: Props) {
     setFeedback(t("challenge.incorrect"));
   };
 
+  const validateMissingWordAnswer = () => {
+    if (!targetWord || !ayah || revealAnswer) {
+      return;
+    }
+    if (!answer.trim()) {
+      setFeedbackTone("error");
+      setFeedback(t("wordRecall.typeFirst"));
+      return;
+    }
+
+    pulse.value = withTiming(1.06, { duration: 140 }, () => {
+      pulse.value = withTiming(1, { duration: 140 });
+    });
+
+    if (wordsMatch(answer, targetWord)) {
+      clearTimer();
+      deadlineRef.current = null;
+      flagsRef.current.correct = true;
+      void finalizeRound(roundIdRef.current);
+      recordSessionRound(true);
+      setFeedbackTone("success");
+      setFeedback(t("wordRecall.correct"));
+      setRevealAnswer(true);
+      return;
+    }
+    flagsRef.current.wrong = true;
+    setFeedbackTone("error");
+    setFeedback(t("wordRecall.incorrectWithWord").replace("{word}", targetWord));
+    setRevealAnswer(true);
+  };
+
   const revealCurrentAnswer = () => {
     if (!ayah || revealAnswer) {
       return;
@@ -337,6 +410,20 @@ export function ChallengeScreen({ route, navigation }: Props) {
     recordSessionRound(false);
     setFeedbackTone("error");
     setFeedback(t("challenge.revealRecorded"));
+    setRevealAnswer(true);
+  };
+
+  const revealMissingWordAnswer = () => {
+    if (!targetWord || !ayah || revealAnswer) {
+      return;
+    }
+    clearTimer();
+    deadlineRef.current = null;
+    flagsRef.current.wrong = true;
+    void finalizeRound(roundIdRef.current);
+    recordSessionRound(false);
+    setFeedbackTone("error");
+    setFeedback(t("wordRecall.incorrectWithWord").replace("{word}", targetWord));
     setRevealAnswer(true);
   };
 
@@ -358,18 +445,16 @@ export function ChallengeScreen({ route, navigation }: Props) {
     void loadAyah();
   };
 
+  const screenTitle = isSession
+    ? t("challenge.titleSession")
+    : route.params.mode === "instant"
+      ? t("challenge.titleInstant")
+      : route.params.mode === "scheduled"
+        ? t("challenge.titleScheduled")
+        : t("challenge.titleRandom");
+
   return (
-    <Screen
-      title={
-        route.params.mode === "instant"
-          ? t("challenge.titleInstant")
-          : route.params.mode === "scheduled"
-            ? t("challenge.titleScheduled")
-            : t("challenge.titleRandom")
-      }
-      subtitle={challengeSubtitle}
-      onBack={() => navigation.goBack()}
-    >
+    <Screen title={screenTitle} subtitle={challengeSubtitle} onBack={() => navigation.goBack()}>
       <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={40}>
         <View style={styles.progressHeader}>
@@ -400,96 +485,201 @@ export function ChallengeScreen({ route, navigation }: Props) {
       )}
       {!loading && ayah && !sessionComplete && (
         <>
-          <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
-          <AnimatedCard delay={90}>
-            <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
-            <View
-              ref={shareCardRef}
-              collapsable={false}
-              style={[styles.shareCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
-            >
-              <Text style={[styles.shareCardTitle, { color: colors.textSecondary }]}>{t("challenge.shareTitle")}</Text>
-              <View style={styles.arabicWrap}>
-                <Text style={[ayahTextStyle, { color: colors.textPrimary }]}>{`\u202B${ayah.ayahTextArabic}\u202C`}</Text>
-              </View>
-              {revealAnswer ? (
-                <Text style={[styles.shareAnswerText, { color: colors.textSecondary }]}>
-                  {t("challenge.shareAnswerLabel")}: {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
-                </Text>
-              ) : null}
-              <Text style={[styles.shareCardFooter, { color: colors.textSecondary }]}>{t("challenge.shareFooter")}</Text>
-            </View>
-            <PrimaryButton
-              label={t("challenge.shareAyahImage")}
-              onPress={() => void shareAyahImage()}
-              variant="secondary"
-              icon="share-variant-outline"
-              disabled={shareBusy}
-            />
-          </AnimatedCard>
-          <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
-          <AnimatedCard delay={130}>
-            <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
-              {t("challenge.inputLabel")}
-            </Text>
-            <TextInput
-              mode="outlined"
-              label=""
-              placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
-              placeholderTextColor={colors.textSecondary}
-              value={answer}
-              onChangeText={setAnswer}
-              textColor={colors.textPrimary}
-              textAlign={isRtl ? "right" : "left"}
-              theme={challengeInputTheme}
-              style={styles.input}
-              contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
-              outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
-              returnKeyType="done"
-              onSubmitEditing={validateAnswer}
-              editable={!revealAnswer}
-            />
-            <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0 || revealAnswer} variant="primary" />
-            {!revealAnswer ? (
-              <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
-            ) : null}
-            <PrimaryButton label={t("challenge.next")} onPress={advanceToNextAyah} variant={revealAnswer ? "primary" : "secondary"} />
-            {feedback ? (
-              <Animated.View
-                entering={reducedMotion ? undefined : FadeIn.duration(220)}
-                style={[
-                  styles.feedbackWrap,
-                  { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
-                  animatedFeedbackStyle,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.feedbackText,
-                    { color: feedbackTone === "success" ? colors.success : colors.danger },
-                  ]}
+          {isMissingWordSession && maskedLine != null ? (
+            <>
+              <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAyah")}</SectionEyebrow>
+              <AnimatedCard delay={90}>
+                <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("wordRecall.prompt")}</Text>
+                <View
+                  ref={shareCardRef}
+                  collapsable={false}
+                  style={[styles.shareCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
                 >
-                  {feedback}
+                  <Text style={[styles.shareCardTitle, { color: colors.textSecondary }]}>{t("challenge.shareTitle")}</Text>
+                  <View style={styles.arabicWrap}>
+                    <Text style={[ayahTextStyle, { color: colors.textPrimary }]}>{`\u202B${maskedLine}\u202C`}</Text>
+                  </View>
+                  {revealAnswer && targetWord ? (
+                    <Text style={[styles.shareAnswerText, { color: colors.textSecondary }]}>
+                      {t("competition.missingReveal").replace("{word}", targetWord)} · {ayah.surahNameEnglish} ({ayah.surahNameArabic}) · #
+                      {ayah.surahNumber}:{ayah.ayahNumber}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.shareCardFooter, { color: colors.textSecondary }]}>{t("challenge.shareFooter")}</Text>
+                </View>
+                <PrimaryButton
+                  label={t("challenge.shareAyahImage")}
+                  onPress={() => void shareAyahImage()}
+                  variant="secondary"
+                  icon="share-variant-outline"
+                  disabled={shareBusy}
+                />
+              </AnimatedCard>
+              <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAnswer")}</SectionEyebrow>
+              <AnimatedCard delay={130}>
+                <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
+                  {t("wordRecall.inputLabel")}
                 </Text>
-              </Animated.View>
-            ) : null}
-            {revealAnswer ? (
-              <View
-                style={[
-                  styles.answerRevealWrap,
-                  { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
-                ]}
-              >
-                <Text style={[styles.answerRevealText, { color: colors.textPrimary }]}>
-                  {t("challenge.answerReveal")} {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                <TextInput
+                  mode="outlined"
+                  label=""
+                  placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
+                  placeholderTextColor={colors.textSecondary}
+                  value={answer}
+                  onChangeText={setAnswer}
+                  textColor={colors.textPrimary}
+                  textAlign={isRtl ? "right" : "left"}
+                  theme={challengeInputTheme}
+                  style={styles.input}
+                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                  outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
+                  returnKeyType="done"
+                  onSubmitEditing={validateMissingWordAnswer}
+                  editable={!revealAnswer}
+                />
+                <PrimaryButton
+                  label={t("wordRecall.submit")}
+                  onPress={validateMissingWordAnswer}
+                  disabled={remainingSec === 0 || revealAnswer}
+                  variant="primary"
+                />
+                {!revealAnswer ? (
+                  <PrimaryButton label={t("challenge.reveal")} onPress={revealMissingWordAnswer} variant="secondary" icon="eye-outline" />
+                ) : null}
+                <PrimaryButton label={t("challenge.next")} onPress={advanceToNextAyah} variant={revealAnswer ? "primary" : "secondary"} />
+                {feedback ? (
+                  <Animated.View
+                    entering={reducedMotion ? undefined : FadeIn.duration(220)}
+                    style={[
+                      styles.feedbackWrap,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                      animatedFeedbackStyle,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.feedbackText,
+                        { color: feedbackTone === "success" ? colors.success : colors.danger },
+                      ]}
+                    >
+                      {feedback}
+                    </Text>
+                  </Animated.View>
+                ) : null}
+                {revealAnswer && targetWord ? (
+                  <View
+                    style={[
+                      styles.answerRevealWrap,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                    ]}
+                  >
+                    <Text style={[styles.answerRevealText, { color: colors.textPrimary }]}>
+                      {t("competition.missingReveal").replace("{word}", targetWord)}
+                    </Text>
+                    <Text style={[styles.answerRevealHint, { color: colors.textSecondary }]}>
+                      {ayah.surahNameEnglish} ({ayah.surahNameArabic}) · #{ayah.surahNumber}:{ayah.ayahNumber}
+                    </Text>
+                    <Text style={[styles.answerRevealHint, { color: colors.textSecondary }]}>
+                      {t("challenge.revealCountsIncorrect")}
+                    </Text>
+                  </View>
+                ) : null}
+              </AnimatedCard>
+            </>
+          ) : (
+            <>
+              <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAyah")}</SectionEyebrow>
+              <AnimatedCard delay={90}>
+                <Text style={[styles.ayahHint, { color: colors.textSecondary }]}>{t("challenge.readAyah")}</Text>
+                <View
+                  ref={shareCardRef}
+                  collapsable={false}
+                  style={[styles.shareCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
+                >
+                  <Text style={[styles.shareCardTitle, { color: colors.textSecondary }]}>{t("challenge.shareTitle")}</Text>
+                  <View style={styles.arabicWrap}>
+                    <Text style={[ayahTextStyle, { color: colors.textPrimary }]}>{`\u202B${ayah.ayahTextArabic}\u202C`}</Text>
+                  </View>
+                  {revealAnswer ? (
+                    <Text style={[styles.shareAnswerText, { color: colors.textSecondary }]}>
+                      {t("challenge.shareAnswerLabel")}: {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.shareCardFooter, { color: colors.textSecondary }]}>{t("challenge.shareFooter")}</Text>
+                </View>
+                <PrimaryButton
+                  label={t("challenge.shareAyahImage")}
+                  onPress={() => void shareAyahImage()}
+                  variant="secondary"
+                  icon="share-variant-outline"
+                  disabled={shareBusy}
+                />
+              </AnimatedCard>
+              <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
+              <AnimatedCard delay={130}>
+                <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
+                  {t("challenge.inputLabel")}
                 </Text>
-                <Text style={[styles.answerRevealHint, { color: colors.textSecondary }]}>
-                  {t("challenge.revealCountsIncorrect")}
-                </Text>
-              </View>
-            ) : null}
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
-          </AnimatedCard>
+                <TextInput
+                  mode="outlined"
+                  label=""
+                  placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
+                  placeholderTextColor={colors.textSecondary}
+                  value={answer}
+                  onChangeText={setAnswer}
+                  textColor={colors.textPrimary}
+                  textAlign={isRtl ? "right" : "left"}
+                  theme={challengeInputTheme}
+                  style={styles.input}
+                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                  outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
+                  returnKeyType="done"
+                  onSubmitEditing={validateAnswer}
+                  editable={!revealAnswer}
+                />
+                <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0 || revealAnswer} variant="primary" />
+                {!revealAnswer ? (
+                  <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
+                ) : null}
+                <PrimaryButton label={t("challenge.next")} onPress={advanceToNextAyah} variant={revealAnswer ? "primary" : "secondary"} />
+                {feedback ? (
+                  <Animated.View
+                    entering={reducedMotion ? undefined : FadeIn.duration(220)}
+                    style={[
+                      styles.feedbackWrap,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                      animatedFeedbackStyle,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.feedbackText,
+                        { color: feedbackTone === "success" ? colors.success : colors.danger },
+                      ]}
+                    >
+                      {feedback}
+                    </Text>
+                  </Animated.View>
+                ) : null}
+                {revealAnswer ? (
+                  <View
+                    style={[
+                      styles.answerRevealWrap,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.outline },
+                    ]}
+                  >
+                    <Text style={[styles.answerRevealText, { color: colors.textPrimary }]}>
+                      {t("challenge.answerReveal")} {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                    </Text>
+                    <Text style={[styles.answerRevealHint, { color: colors.textSecondary }]}>
+                      {t("challenge.revealCountsIncorrect")}
+                    </Text>
+                  </View>
+                ) : null}
+                <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
+              </AnimatedCard>
+            </>
+          )}
         </>
       )}
     </Screen>
@@ -544,6 +734,30 @@ const styles = StyleSheet.create({
     width: "100%",
     fontSize: 24,
     lineHeight: 44,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 4,
+  },
+  arabicMissing: {
+    width: "100%",
+    fontSize: 28,
+    lineHeight: 52,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 4,
+  },
+  arabicMissingMedium: {
+    width: "100%",
+    fontSize: 24,
+    lineHeight: 44,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 4,
+  },
+  arabicMissingCompact: {
+    width: "100%",
+    fontSize: 21,
+    lineHeight: 38,
     textAlign: "right",
     writingDirection: "rtl",
     marginBottom: 4,

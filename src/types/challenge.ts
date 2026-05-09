@@ -1,5 +1,8 @@
 export type ChallengeMode = "instant" | "scheduled" | "random";
 
+/** Multi-round session question style (single-player sessions from home). */
+export type SessionQuestionType = "guessSurah" | "missingWord";
+
 export type ChallengeOutcome = "correct" | "incorrect" | "timeout";
 
 export type ChallengeSessionRecord = {
