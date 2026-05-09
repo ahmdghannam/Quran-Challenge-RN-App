@@ -135,7 +135,7 @@ export function HistoryScreen({ navigation }: Props) {
       : null;
 
   return (
-    <Screen title={t("history.title")} subtitle={t("history.subtitle")} onBack={() => navigation.goBack()}>
+    <Screen title={t("history.title")} onBack={() => navigation.goBack()}>
       {sessions.length === 0 ? (
         <>
           <SectionEyebrow>{t("history.eyebrow")}</SectionEyebrow>

@@ -319,20 +319,6 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
     setRoundIndex(next);
   };
 
-  const subtitle = useMemo(() => {
-    const base = t("competition.playSubtitle")
-      .replace("{current}", String(Math.min(roundIndex + 1, config.questionCount)))
-      .replace("{total}", String(config.questionCount));
-    if (questionKinds.length <= 1) {
-      return base;
-    }
-    const kindLabel =
-      roundQuestionKind === "missingWord"
-        ? t("challenge.sessionKindMissingWord")
-        : t("challenge.sessionKindGuessSurah");
-    return `${base} · ${t("challenge.sessionKindMixed")} (${kindLabel})`;
-  }, [roundIndex, config.questionCount, questionKinds.length, roundQuestionKind, t]);
-
   const sortedBoard = useMemo(
     () =>
       [...config.participants].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0) || a.name.localeCompare(b.name)),
@@ -341,7 +327,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
 
   if (phase === "done") {
     return (
-      <Screen title={t("competition.doneTitle")} subtitle={t("competition.doneSubtitle")} onBack={() => navigation.navigate("Home")}>
+      <Screen title={t("competition.doneTitle")} onBack={() => navigation.navigate("Home")}>
         <AnimatedCard variant="featured" delay={40}>
           <Text style={[styles.doneHint, { color: colors.textSecondary }]}>{t("competition.doneBody")}</Text>
           {sortedBoard.map((p, i) => (
@@ -365,7 +351,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
   }
 
   return (
-    <Screen title={t("competition.playTitle")} subtitle={subtitle} onBack={() => navigation.goBack()} keyboardAvoiding>
+    <Screen title={t("competition.playTitle")} onBack={() => navigation.goBack()} keyboardAvoiding>
       <AnimatedCard variant="featured" delay={20}>
         <Text style={[styles.scoreboardEyebrow, { color: colors.textSecondary }]}>{t("competition.scoreboard")}</Text>
         <View style={[styles.scoreChips, { direction: isRtl ? "rtl" : "ltr" }]}>

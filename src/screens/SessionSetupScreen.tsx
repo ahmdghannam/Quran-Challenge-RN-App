@@ -59,7 +59,7 @@ export function SessionSetupScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title={t("sessionSetup.title")} subtitle={t("sessionSetup.subtitle")} onBack={() => navigation.goBack()} keyboardAvoiding>
+    <Screen title={t("sessionSetup.title")} onBack={() => navigation.goBack()} keyboardAvoiding>
       <SectionEyebrow marginBottom={10}>{t("sessionSetup.roundsLabel")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={30}>
         <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("sessionSetup.roundsHint")}</Text>

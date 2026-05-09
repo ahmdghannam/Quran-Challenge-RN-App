@@ -74,34 +74,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const deadlineRef = useRef<number | null>(null);
   const sessionRecordedRoundIdRef = useRef<number | null>(null);
 
-  const modeLabel =
-    route.params.mode === "instant"
-      ? t("challenge.modeInstantLabel")
-      : route.params.mode === "scheduled"
-        ? t("challenge.modeScheduledLabel")
-        : t("challenge.modeRandomLabel");
   const sessionComplete = Boolean(sessionTotal && sessionResolvedCount >= sessionTotal);
-  const sessionKindLabel = useMemo(() => {
-    if (!isSession) {
-      return "";
-    }
-    if (sessionQuestionKinds.length > 1) {
-      const thisRound =
-        roundQuestionKind === "missingWord"
-          ? t("challenge.sessionKindMissingWord")
-          : t("challenge.sessionKindGuessSurah");
-      return `${t("challenge.sessionKindMixed")} (${thisRound})`;
-    }
-    return roundQuestionKind === "missingWord"
-      ? t("challenge.sessionKindMissingWord")
-      : t("challenge.sessionKindGuessSurah");
-  }, [isSession, sessionQuestionKinds.length, roundQuestionKind, t]);
-  const challengeSubtitle = sessionTotal
-    ? `${t("challenge.sessionSubtitle")
-        .replace("{current}", String(Math.min(sessionResolvedCount + 1, sessionTotal)))
-        .replace("{total}", String(sessionTotal))
-        .replace("{correct}", String(sessionCorrectCount))} · ${sessionKindLabel}`
-    : `${t("challenge.mode")}: ${modeLabel}`;
   const sessionScore = sessionTotal
     ? t("challenge.sessionScore")
         .replace("{correct}", String(sessionCorrectCount))
@@ -487,7 +460,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
         : t("challenge.titleRandom");
 
   return (
-    <Screen title={screenTitle} subtitle={challengeSubtitle} onBack={() => navigation.goBack()}>
+    <Screen title={screenTitle} onBack={() => navigation.goBack()}>
       <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={40}>
         <View style={styles.progressHeader}>

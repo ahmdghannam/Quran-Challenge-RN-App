@@ -46,7 +46,6 @@ export function SchedulingScreen({ navigation }: Props) {
   return (
     <Screen
       title={t("home.scheduling")}
-      subtitle={t("random.subtitle")}
       onBack={() => navigation.goBack()}
       fixedFooter={
         <HomeBottomNav

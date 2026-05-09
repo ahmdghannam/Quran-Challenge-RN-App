@@ -1,16 +1,24 @@
-import { PropsWithChildren, ReactNode, useEffect, useRef } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { PropsWithChildren, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  KeyboardAvoidingView,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
 import { useAppPreferences } from "../state/appPreferences";
 import { layout } from "../theme/layout";
+import { spacing } from "../theme/theme";
 import { AppHeader } from "./AppHeader";
 
 type ScreenProps = PropsWithChildren<{
   padded?: boolean;
   title?: string;
-  subtitle?: string;
   onBack?: () => void;
   scrollable?: boolean;
   /** Extra bottom inset for tab bars (handled automatically via safe area when false). */
@@ -33,7 +41,6 @@ export function Screen({
   children,
   padded = true,
   title,
-  subtitle,
   onBack,
   scrollable = true,
   respectBottomInset = true,
@@ -50,6 +57,12 @@ export function Screen({
   const bottomInset = respectBottomInset ? insets.bottom : 0;
   const scrollRef = useRef<ScrollView>(null);
   const scrollResetPrevRef = useRef<typeof scrollResetKey>(undefined);
+  const [appBarElevated, setAppBarElevated] = useState(false);
+
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y;
+    setAppBarElevated(y > 1);
+  }, []);
 
   useEffect(() => {
     if (scrollResetKey === undefined) {
@@ -59,6 +72,7 @@ export function Screen({
       return;
     }
     scrollResetPrevRef.current = scrollResetKey;
+    setAppBarElevated(false);
     requestAnimationFrame(() => {
       scrollRef.current?.scrollTo({ y: 0, animated: false });
     });
@@ -73,32 +87,82 @@ export function Screen({
   const padStart = fullBleedTop ? 0 : padded ? Math.max(startInset, layout.screenHorizontalGutter) : startInset;
   const padEnd = fullBleedTop ? 0 : padded ? Math.max(endInset, layout.screenHorizontalGutter) : endInset;
 
-  const content = (
-    <View style={[styles.container, padded && styles.paddedContent]}>
-      {title ? <AppHeader title={title} subtitle={subtitle} onBack={onBack} /> : null}
-      {children}
-    </View>
-  );
-
   const insetShellStyle = {
     paddingTop: topPadding,
     paddingStart: padStart,
     paddingEnd: padEnd,
   };
+
+  const content = (
+    <View style={[styles.container, padded && styles.paddedContent]}>
+      {!scrollable && title ? (
+        <View style={styles.headerBelowSpacing}>
+          <AppHeader title={title} onBack={onBack} />
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+
   const scrollBottomPadding = Math.max(bottomInset, 12) + (fixedFooter ? fixedFooterBottomPadding : 0);
+  const stickyHeader =
+    scrollable && title ? (
+      <View
+        style={[
+          styles.stickyHeader,
+          {
+            paddingTop: topPadding,
+            paddingStart: padStart,
+            paddingEnd: padEnd,
+            backgroundColor: appBarElevated ? colors.surfaceAlt : "transparent",
+          },
+          appBarElevated ? styles.stickyHeaderElevated : null,
+        ]}
+      >
+        <AppHeader title={title} onBack={onBack} />
+      </View>
+    ) : null;
+
   const scrollBody = (
     <ScrollView
       ref={scrollRef}
       style={styles.flexFill}
-      contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
+      contentContainerStyle={[
+        styles.scrollContent,
+        {
+          paddingBottom: scrollBottomPadding,
+          paddingStart: padStart,
+          paddingEnd: padEnd,
+          paddingTop: scrollable && title ? spacing.md : topPadding,
+        },
+      ]}
       contentInsetAdjustmentBehavior="never"
       automaticallyAdjustContentInsets={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets={keyboardAvoiding}
+      onScroll={scrollable && title ? onScroll : undefined}
+      scrollEventThrottle={16}
     >
-      <View style={[styles.insetShell, insetShellStyle]}>{content}</View>
+      <View style={[styles.container, padded && styles.paddedContent]}>{children}</View>
     </ScrollView>
+  );
+
+  const scrollColumn = (
+    <View style={styles.flexFill}>
+      {stickyHeader}
+      {keyboardAvoiding ? (
+        <KeyboardAvoidingView
+          style={styles.flexFill}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={0}
+        >
+          {scrollBody}
+        </KeyboardAvoidingView>
+      ) : (
+        scrollBody
+      )}
+    </View>
   );
 
   return (
@@ -110,17 +174,7 @@ export function Screen({
         style={StyleSheet.absoluteFill}
       />
       {scrollable ? (
-        keyboardAvoiding ? (
-          <KeyboardAvoidingView
-            style={styles.flexFill}
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            keyboardVerticalOffset={0}
-          >
-            {scrollBody}
-          </KeyboardAvoidingView>
-        ) : (
-          scrollBody
-        )
+        scrollColumn
       ) : (
         <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
       )}
@@ -136,8 +190,25 @@ const styles = StyleSheet.create({
   flexFill: {
     flex: 1,
   },
-  insetShell: {
-    flexGrow: 1,
+  stickyHeader: {
+    flexShrink: 0,
+    zIndex: 1,
+  },
+  stickyHeaderElevated: Platform.select({
+    ios: {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.14,
+      shadowRadius: 5,
+    },
+    android: {
+      elevation: 6,
+    },
+    default: {},
+  }),
+  /** Space below the app bar before main content (matches scroll `paddingTop` when header is sticky). */
+  headerBelowSpacing: {
+    marginBottom: spacing.md,
   },
   scrollContent: {
     flexGrow: 1,

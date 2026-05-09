@@ -4,13 +4,12 @@ import { useAppPreferences } from "../state/appPreferences";
 
 type AppHeaderProps = {
   title: string;
-  subtitle?: string;
   onBack?: () => void;
   rightIcon?: string;
   onRightPress?: () => void;
 };
 
-export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: AppHeaderProps) {
+export function AppHeader({ title, onBack, rightIcon, onRightPress }: AppHeaderProps) {
   const { colors, isRtl } = useAppPreferences();
   return (
     <View style={styles.row}>
@@ -21,11 +20,6 @@ export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: 
         <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }, isRtl && styles.rtlText]}>
           {title}
         </Text>
-        {subtitle ? (
-          <Text variant="bodyMedium" style={[styles.subtitle, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
-            {subtitle}
-          </Text>
-        ) : null}
       </View>
       <View style={[styles.side, styles.sideEnd]}>{rightIcon ? <IconButton icon={rightIcon} size={20} onPress={onRightPress} iconColor={colors.textPrimary} /> : null}</View>
     </View>
@@ -35,8 +29,8 @@ export function AppHeader({ title, subtitle, onBack, rightIcon, onRightPress }: 
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 18,
+    alignItems: "center",
+    marginBottom: 0,
     paddingTop: 2,
   },
   side: {
@@ -54,18 +48,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 4,
     justifyContent: "center",
-    minHeight: 48,
+    minHeight: 44,
   },
   title: {
     fontSize: 26,
     fontWeight: "800",
     letterSpacing: -0.4,
     lineHeight: 32,
-  },
-  subtitle: {
-    marginTop: 4,
-    lineHeight: 20,
-    fontWeight: "500",
   },
   rtlText: {
     writingDirection: "rtl",

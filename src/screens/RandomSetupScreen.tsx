@@ -63,7 +63,6 @@ export function RandomSetupScreen({ navigation }: Props) {
   return (
     <Screen
       title={t("random.title")}
-      subtitle={t("random.subtitle")}
       onBack={() => navigation.goBack()}
       fixedFooter={
         <View style={[styles.saveFooter, { backgroundColor: colors.background }]}>

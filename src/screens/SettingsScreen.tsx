@@ -60,7 +60,7 @@ export function SettingsScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title={t("settings.title")} subtitle={t("settings.subtitle")} onBack={() => navigation.goBack()}>
+    <Screen title={t("settings.title")} onBack={() => navigation.goBack()}>
       <SectionEyebrow>{t("settings.eyebrowPrivacy")}</SectionEyebrow>
       <AnimatedCard delay={70}>
         <Text style={[styles.cardHeading, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.dataPolicyHeading")}</Text>

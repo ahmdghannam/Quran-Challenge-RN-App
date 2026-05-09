@@ -205,7 +205,6 @@ export function CompetitionSetupScreen({ navigation }: Props) {
   return (
     <Screen
       title={t("competition.setupTitle")}
-      subtitle={t("competition.setupSubtitle")}
       onBack={() => navigation.goBack()}
       keyboardAvoiding
       scrollResetKey={mode}

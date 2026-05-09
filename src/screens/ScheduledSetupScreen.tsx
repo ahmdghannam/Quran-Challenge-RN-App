@@ -77,7 +77,6 @@ export function ScheduledSetupScreen({ navigation }: Props) {
   return (
     <Screen
       title={t("scheduled.title")}
-      subtitle={t("scheduled.subtitle")}
       onBack={() => navigation.goBack()}
       fixedFooter={
         <View style={[styles.saveFooter, { backgroundColor: colors.background }]}>

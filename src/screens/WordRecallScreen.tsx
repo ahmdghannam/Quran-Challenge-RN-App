@@ -95,17 +95,9 @@ export function WordRecallScreen({ navigation }: Props) {
     setResolved(true);
   };
 
-  const subtitle =
-    ayah && !error
-      ? t("wordRecall.subtitle")
-          .replace("{surah}", ayah.surahNameEnglish)
-          .replace("{ayah}", String(ayah.ayahNumber))
-      : undefined;
-
   return (
     <Screen
       title={t("wordRecall.title")}
-      subtitle={subtitle}
       onBack={() => navigation.goBack()}
       keyboardAvoiding
     >
