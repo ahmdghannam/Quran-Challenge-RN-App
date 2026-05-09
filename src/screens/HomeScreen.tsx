@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { AnimatedCard } from "../components/AnimatedCard";
 import { ChevronListRow } from "../components/ChevronListRow";
 import { HomeBottomNav } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
@@ -115,6 +116,30 @@ export function HomeScreen({ navigation }: Props) {
 
         <SectionEyebrow style={styles.challengeEyebrow}>{t("home.challengeModes")}</SectionEyebrow>
         <Text style={[styles.challengeIntro, { color: colors.textSecondary }]}>{t("home.challengeIntro")}</Text>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("home.competitionCardTitle")}
+          onPress={() => navigation.navigate("CompetitionSetup")}
+          style={({ pressed }) => [styles.competitionCardPressable, { opacity: pressed ? 0.92 : 1 }]}
+        >
+          <AnimatedCard delay={16}>
+            <View style={[styles.competitionCardRow, { direction }]}>
+              <View style={[styles.competitionIconWrap, { backgroundColor: colors.primaryContainer, borderColor: colors.outline }]}>
+                <MaterialCommunityIcons name="trophy-outline" size={24} color={colors.primary} />
+              </View>
+              <View style={styles.competitionCardCopy}>
+                <Text style={[styles.competitionCardTitle, { color: colors.textPrimary }]}>{t("home.competitionCardTitle")}</Text>
+                <Text style={[styles.competitionCardHint, { color: colors.textSecondary }]}>{t("home.competitionCardHint")}</Text>
+              </View>
+              <MaterialCommunityIcons
+                name={direction === "rtl" ? "chevron-left" : "chevron-right"}
+                size={22}
+                color={colors.textSecondary}
+              />
+            </View>
+          </AnimatedCard>
+        </Pressable>
 
         <View style={styles.listBlock}>
           <ChevronListRow
@@ -232,5 +257,35 @@ const styles = StyleSheet.create({
   },
   listBlock: {
     marginBottom: 8,
+  },
+  competitionCardPressable: {
+    width: "100%",
+  },
+  competitionCardRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  competitionIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  competitionCardCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  competitionCardTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
+  competitionCardHint: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "500",
   },
 });

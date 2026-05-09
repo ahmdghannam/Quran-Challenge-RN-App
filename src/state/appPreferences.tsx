@@ -36,6 +36,50 @@ export type TranslationKey =
   | "home.session5Hint"
   | "home.session10Hint"
   | "home.wordRecallHint"
+  | "home.competitionCardTitle"
+  | "home.competitionCardHint"
+  | "competition.setupTitle"
+  | "competition.setupSubtitle"
+  | "competition.eyebrowMode"
+  | "competition.modeTeams"
+  | "competition.modeMembers"
+  | "competition.modeHint"
+  | "competition.eyebrowNames"
+  | "competition.teamNameLabel"
+  | "competition.membersCountLabel"
+  | "competition.addMemberA11y"
+  | "competition.removeMemberA11y"
+  | "competition.playerNameLabel"
+  | "competition.colorsNote"
+  | "competition.eyebrowRules"
+  | "competition.questionCountLabel"
+  | "competition.durationLabel"
+  | "competition.questionTypeLabel"
+  | "competition.typeGuessSurah"
+  | "competition.typeMissingWord"
+  | "competition.start"
+  | "competition.defaultTeamName"
+  | "competition.defaultPlayer"
+  | "competition.teamsCountLabel"
+  | "competition.addTeamA11y"
+  | "competition.removeTeamA11y"
+  | "competition.questionMinHint"
+  | "competition.turnFor"
+  | "competition.awardHintTurn"
+  | "competition.playTitle"
+  | "competition.playSubtitle"
+  | "competition.scoreboard"
+  | "competition.awardTitle"
+  | "competition.tapToAward"
+  | "competition.noPoint"
+  | "competition.nextRound"
+  | "competition.doneTitle"
+  | "competition.doneSubtitle"
+  | "competition.doneBody"
+  | "competition.backHome"
+  | "competition.loadError"
+  | "competition.timeout"
+  | "competition.missingReveal"
   | "challenge.titleInstant"
   | "challenge.titleScheduled"
   | "challenge.titleRandom"
@@ -197,6 +241,50 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.session5Hint": "Same Surah challenge, five ayahs in a row.",
     "home.session10Hint": "Same Surah challenge, ten ayahs in a row.",
     "home.wordRecallHint": "Different game: type one Arabic word missing from the ayah.",
+    "home.competitionCardTitle": "Group competition",
+    "home.competitionCardHint": "Teams or players, local scoring, guess Surah or missing word.",
+    "competition.setupTitle": "Group competition",
+    "competition.setupSubtitle": "Everything runs on this device. Players decide who earns each point.",
+    "competition.eyebrowMode": "Format",
+    "competition.modeTeams": "Teams",
+    "competition.modeMembers": "Individual players",
+    "competition.modeHint": "Teams or players take turns in order for each question. Add more teams if you like.",
+    "competition.eyebrowNames": "Names",
+    "competition.teamNameLabel": "Team",
+    "competition.membersCountLabel": "Players: {n}",
+    "competition.addMemberA11y": "Add player",
+    "competition.removeMemberA11y": "Remove player",
+    "competition.playerNameLabel": "Player {n}",
+    "competition.colorsNote": "Each side gets its own color when you start.",
+    "competition.eyebrowRules": "Round rules",
+    "competition.questionCountLabel": "Questions in the match",
+    "competition.durationLabel": "Seconds per question",
+    "competition.questionTypeLabel": "Question style",
+    "competition.typeGuessSurah": "Guess the Surah",
+    "competition.typeMissingWord": "Missing word",
+    "competition.start": "Start competition",
+    "competition.defaultTeamName": "Team {n}",
+    "competition.defaultPlayer": "Player {n}",
+    "competition.teamsCountLabel": "Teams: {n}",
+    "competition.addTeamA11y": "Add team",
+    "competition.removeTeamA11y": "Remove team",
+    "competition.questionMinHint": "Minimum is {n} (one question per side in rotation).",
+    "competition.turnFor": "This question is for: {name}",
+    "competition.awardHintTurn": "Give the point to {name} if they earned it, or choose no point.",
+    "competition.playTitle": "Competition",
+    "competition.playSubtitle": "Question {current} of {total}",
+    "competition.scoreboard": "Scoreboard",
+    "competition.awardTitle": "Who gets this point?",
+    "competition.tapToAward": "Award",
+    "competition.noPoint": "No point this round",
+    "competition.nextRound": "Next question",
+    "competition.doneTitle": "Match over",
+    "competition.doneSubtitle": "Final standings",
+    "competition.doneBody": "Scores were tracked on this phone only. Celebrate the winners you agree on.",
+    "competition.backHome": "Back to home",
+    "competition.loadError": "Could not load a question. Try again.",
+    "competition.timeout": "Time is up. Award the point or move on when you are ready.",
+    "competition.missingReveal": "The word was: {word}",
     "home.scheduling": "Challenge Scheduling",
     "home.schedule": "Schedule",
     "home.upcomingSchedules": "Upcoming reminders",
@@ -367,6 +455,50 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.session5Hint": "نفس تحدي السورة، خمس آيات متتالية.",
     "home.session10Hint": "نفس تحدي السورة، عشر آيات متتالية.",
     "home.wordRecallHint": "لعبة مختلفة: اكتب الكلمة العربية المفقودة من الآية.",
+    "home.competitionCardTitle": "تحدي جماعي",
+    "home.competitionCardHint": "فرق أو لاعبون، نقاط محلية، تخمين السورة أو كلمة مفقودة.",
+    "competition.setupTitle": "تحدي جماعي",
+    "competition.setupSubtitle": "كل شيء على هذا الجهاز. اللاعبون يقررون من يأخذ النقطة.",
+    "competition.eyebrowMode": "الشكل",
+    "competition.modeTeams": "فرق",
+    "competition.modeMembers": "لاعبون أفراد",
+    "competition.modeHint": "الفرق أو اللاعبون يتناوبون على كل سؤال. يمكنك إضافة فرق أكثر.",
+    "competition.eyebrowNames": "الأسماء",
+    "competition.teamNameLabel": "فريق",
+    "competition.membersCountLabel": "اللاعبون: {n}",
+    "competition.addMemberA11y": "إضافة لاعب",
+    "competition.removeMemberA11y": "إزالة لاعب",
+    "competition.playerNameLabel": "اللاعب {n}",
+    "competition.colorsNote": "يُعطى كل طرف لونًا خاصًا عند البدء.",
+    "competition.eyebrowRules": "قواعد الجولة",
+    "competition.questionCountLabel": "عدد الأسئلة في المباراة",
+    "competition.durationLabel": "ثوانٍ لكل سؤال",
+    "competition.questionTypeLabel": "نوع السؤال",
+    "competition.typeGuessSurah": "خمّن السورة",
+    "competition.typeMissingWord": "كلمة مفقودة",
+    "competition.start": "ابدأ التحدي",
+    "competition.defaultTeamName": "فريق {n}",
+    "competition.defaultPlayer": "اللاعب {n}",
+    "competition.teamsCountLabel": "الفرق: {n}",
+    "competition.addTeamA11y": "إضافة فريق",
+    "competition.removeTeamA11y": "إزالة فريق",
+    "competition.questionMinHint": "الحد الأدنى {n} (سؤال لكل طرف بالتناوب).",
+    "competition.turnFor": "هذا السؤال لـ: {name}",
+    "competition.awardHintTurn": "امنح النقطة لـ {name} إن استحقها، أو اختر بلا نقطة.",
+    "competition.playTitle": "التحدي الجماعي",
+    "competition.playSubtitle": "السؤال {current} من {total}",
+    "competition.scoreboard": "لوحة النقاط",
+    "competition.awardTitle": "من يأخذ هذه النقطة؟",
+    "competition.tapToAward": "منح",
+    "competition.noPoint": "لا نقطة هذه الجولة",
+    "competition.nextRound": "السؤال التالي",
+    "competition.doneTitle": "انتهت المباراة",
+    "competition.doneSubtitle": "الترتيب النهائي",
+    "competition.doneBody": "النقاط على هذا الهاتف فقط. احتفلوا بالفائزين كما يتفق الجميع.",
+    "competition.backHome": "العودة للرئيسية",
+    "competition.loadError": "تعذر تحميل سؤال. حاول مرة أخرى.",
+    "competition.timeout": "انتهى الوقت. منح النقطة أو التقدم عند الجاهزية.",
+    "competition.missingReveal": "الكلمة هي: {word}",
     "home.scheduling": "جدولة التحديات",
     "home.schedule": "الجدولة",
     "home.upcomingSchedules": "التذكيرات القادمة",

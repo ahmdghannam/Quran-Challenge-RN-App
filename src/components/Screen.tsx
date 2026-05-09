@@ -1,4 +1,4 @@
-import { PropsWithChildren, ReactNode } from "react";
+import { PropsWithChildren, ReactNode, useEffect, useRef } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -25,6 +25,8 @@ type ScreenProps = PropsWithChildren<{
   fixedFooterBottomPadding?: number;
   /** When true, shifts scroll content so focused fields stay above the software keyboard. */
   keyboardAvoiding?: boolean;
+  /** When this value changes, the scroll view scrolls to the top (e.g. toggle tabs that change content height). */
+  scrollResetKey?: string | number;
 }>;
 
 export function Screen({
@@ -40,11 +42,27 @@ export function Screen({
   fixedFooter,
   fixedFooterBottomPadding = 120,
   keyboardAvoiding = false,
+  scrollResetKey,
 }: ScreenProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
   const bottomInset = respectBottomInset ? insets.bottom : 0;
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollResetPrevRef = useRef<typeof scrollResetKey>(undefined);
+
+  useEffect(() => {
+    if (scrollResetKey === undefined) {
+      return;
+    }
+    if (scrollResetPrevRef.current === scrollResetKey) {
+      return;
+    }
+    scrollResetPrevRef.current = scrollResetKey;
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    });
+  }, [scrollResetKey]);
 
   const titleExtra = title ? layout.screenTitleAdditionalPadding : 0;
   const optionalExtra = contentTopPadding ?? 0;
@@ -70,6 +88,7 @@ export function Screen({
   const scrollBottomPadding = Math.max(bottomInset, 12) + (fixedFooter ? fixedFooterBottomPadding : 0);
   const scrollBody = (
     <ScrollView
+      ref={scrollRef}
       style={styles.flexFill}
       contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
       contentInsetAdjustmentBehavior="never"

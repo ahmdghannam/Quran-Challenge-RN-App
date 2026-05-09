@@ -11,6 +11,8 @@ import { ChallengeScreen } from "../screens/ChallengeScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { WordRecallScreen } from "../screens/WordRecallScreen";
+import { CompetitionSetupScreen } from "../screens/CompetitionSetupScreen";
+import { CompetitionPlayScreen } from "../screens/CompetitionPlayScreen";
 import { applyChallengeNotificationSchedule } from "../services/notificationService";
 import { loadChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
@@ -57,6 +59,8 @@ export function RootNavigator() {
       <Stack.Screen name="History" component={HistoryScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="WordRecall" component={WordRecallScreen} />
+      <Stack.Screen name="CompetitionSetup" component={CompetitionSetupScreen} />
+      <Stack.Screen name="CompetitionPlay" component={CompetitionPlayScreen} />
     </Stack.Navigator>
   );
 }

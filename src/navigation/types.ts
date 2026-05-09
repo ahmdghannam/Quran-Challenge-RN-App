@@ -1,4 +1,5 @@
 import { ChallengeMode } from "../types/challenge";
+import type { CompetitionConfig } from "../types/competition";
 
 export type RootStackParamList = {
   Onboarding: undefined;
@@ -10,4 +11,6 @@ export type RootStackParamList = {
   History: undefined;
   Settings: undefined;
   WordRecall: undefined;
+  CompetitionSetup: undefined;
+  CompetitionPlay: { config: CompetitionConfig };
 };
