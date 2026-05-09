@@ -15,7 +15,21 @@ import { useAppPreferences } from "../state/appPreferences";
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
 
 export function SettingsScreen({ navigation }: Props) {
-  const { colors, isRtl, language, reducedMotion, setLanguage, setReducedMotion, themeMode, setThemeMode, t } = useAppPreferences();
+  const {
+    colors,
+    isRtl,
+    language,
+    languageFollowSystem,
+    setLanguageFollowSystem,
+    reducedMotion,
+    setLanguage,
+    setReducedMotion,
+    themeMode,
+    themeFollowSystem,
+    setThemeFollowSystem,
+    setThemeMode,
+    t,
+  } = useAppPreferences();
   const [notice, setNotice] = useState<{ title: string; message: string; actions?: AppDialogAction[] } | null>(null);
 
   const dismissNotice = () => setNotice(null);
@@ -74,25 +88,33 @@ export function SettingsScreen({ navigation }: Props) {
           <Switch value={reducedMotion} onValueChange={setReducedMotion} />
         </View>
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
+        <View style={styles.toggleRow}>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncLanguageWithDevice")}</Text>
+          <Switch value={languageFollowSystem} onValueChange={setLanguageFollowSystem} />
+        </View>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.language")}</Text>
         <SegmentedButtons
-          style={styles.segmentedButtons}
+          style={[styles.segmentedButtons, languageFollowSystem && styles.segmentedMuted]}
           value={language}
           onValueChange={(value) => setLanguage(value as "en" | "ar")}
           buttons={[
-            { value: "en", label: "English" },
-            { value: "ar", label: "العربية" },
+            { value: "en", label: "English", disabled: languageFollowSystem },
+            { value: "ar", label: "العربية", disabled: languageFollowSystem },
           ]}
         />
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
+        <View style={styles.toggleRow}>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncThemeWithDevice")}</Text>
+          <Switch value={themeFollowSystem} onValueChange={setThemeFollowSystem} />
+        </View>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.theme")}</Text>
         <SegmentedButtons
-          style={styles.segmentedButtons}
+          style={[styles.segmentedButtons, themeFollowSystem && styles.segmentedMuted]}
           value={themeMode}
           onValueChange={(value) => setThemeMode(value as "dark" | "light")}
           buttons={[
-            { value: "dark", label: t("settings.themeDark") },
-            { value: "light", label: t("settings.themeLight") },
+            { value: "dark", label: t("settings.themeDark"), disabled: themeFollowSystem },
+            { value: "light", label: t("settings.themeLight"), disabled: themeFollowSystem },
           ]}
         />
       </AnimatedCard>
@@ -130,6 +152,9 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600" },
   segmentedButtons: {
     direction: "ltr",
+  },
+  segmentedMuted: {
+    opacity: 0.5,
   },
   rtlText: {
     writingDirection: "rtl",

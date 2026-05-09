@@ -1,9 +1,59 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Appearance, AppState, useColorScheme } from "react-native";
+import { applyChallengeNotificationSchedule } from "../services/notificationService";
+import { loadChallengeConfig } from "../services/storageService";
 import { AppColors, darkColors, lightColors } from "../theme/palettes";
 
 export type Language = "en" | "ar";
 type ThemeMode = "dark" | "light";
+
+/** BCP 47 locale from the JS runtime (Hermes); avoids a native `expo-localization` dependency. */
+export function readDeviceLocaleTag(): string {
+  try {
+    const locale = Intl.DateTimeFormat().resolvedOptions().locale;
+    if (locale && typeof locale === "string" && locale.length > 0) {
+      return locale;
+    }
+  } catch {
+    // ignore
+  }
+  return "en";
+}
+
+/** App ships `en` and `ar` only; any other or missing system language → English. */
+export function languageFromLocaleTag(tag: string): Language {
+  const raw = tag.split("-")[0]?.trim().toLowerCase() ?? "";
+  if (!raw) {
+    return "en";
+  }
+  if (raw.startsWith("ar")) {
+    return "ar";
+  }
+  return "en";
+}
+
+export function resolveLanguageFromDevice(): Language {
+  return languageFromLocaleTag(readDeviceLocaleTag());
+}
+
+function useDeviceLocaleTag(): string {
+  const [tag, setTag] = useState(() => readDeviceLocaleTag());
+  useEffect(() => {
+    const refresh = () => setTag(readDeviceLocaleTag());
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        refresh();
+      }
+    });
+    return () => sub.remove();
+  }, []);
+  return tag;
+}
+
+function systemThemeFromScheme(scheme: ReturnType<typeof useColorScheme>): ThemeMode {
+  return scheme === "light" ? "light" : "dark";
+}
 
 export type TranslationKey =
   | "common.cancel"
@@ -133,6 +183,8 @@ export type TranslationKey =
   | "settings.theme"
   | "settings.themeDark"
   | "settings.themeLight"
+  | "settings.syncLanguageWithDevice"
+  | "settings.syncThemeWithDevice"
   | "settings.eyebrowPrivacy"
   | "settings.eyebrowExperience"
   | "settings.eyebrowActions"
@@ -360,6 +412,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.theme": "Theme",
     "settings.themeDark": "Dark",
     "settings.themeLight": "Light",
+    "settings.syncLanguageWithDevice": "Match device language",
+    "settings.syncThemeWithDevice": "Match system theme",
     "settings.eyebrowPrivacy": "Privacy",
     "settings.eyebrowExperience": "Experience",
     "settings.eyebrowActions": "Actions",
@@ -586,6 +640,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "settings.theme": "المظهر",
     "settings.themeDark": "داكن",
     "settings.themeLight": "فاتح",
+    "settings.syncLanguageWithDevice": "مطابقة لغة الجهاز",
+    "settings.syncThemeWithDevice": "مطابقة مظهر النظام",
     "settings.eyebrowPrivacy": "الخصوصية",
     "settings.eyebrowExperience": "التجربة",
     "settings.eyebrowActions": "إجراءات",
@@ -691,10 +747,14 @@ type AppPreferencesContextValue = {
   isRtl: boolean;
   direction: "ltr" | "rtl";
   themeMode: ThemeMode;
+  languageFollowSystem: boolean;
+  themeFollowSystem: boolean;
   reducedMotion: boolean;
   colors: AppColors;
   setLanguage: (language: Language) => void;
+  setLanguageFollowSystem: (follow: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
+  setThemeFollowSystem: (follow: boolean) => void;
   setReducedMotion: (enabled: boolean) => void;
   t: (key: TranslationKey) => string;
 };
@@ -706,12 +766,18 @@ export async function getStoredLanguagePreference(): Promise<Language> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return "en";
+      return resolveLanguageFromDevice();
     }
-    const parsed = JSON.parse(raw) as { language?: Language };
+    const parsed = JSON.parse(raw) as {
+      language?: Language;
+      languageFollowSystem?: boolean;
+    };
+    if (parsed.languageFollowSystem === true) {
+      return resolveLanguageFromDevice();
+    }
     return parsed.language === "ar" ? "ar" : "en";
   } catch {
-    return "en";
+    return resolveLanguageFromDevice();
   }
 }
 
@@ -720,55 +786,147 @@ export function getTranslation(language: Language, key: TranslationKey): string 
 }
 
 export function AppPreferencesProvider({ children }: PropsWithChildren) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [themeMode, setThemeMode] = useState<ThemeMode>("dark");
+  const deviceLocaleTag = useDeviceLocaleTag();
+  const colorScheme = useColorScheme();
+  const [languageManual, setLanguageManual] = useState<Language>(() => languageFromLocaleTag(readDeviceLocaleTag()));
+  const [languageFollowSystem, _setLanguageFollowSystem] = useState(true);
+  const [themeManual, setThemeManual] = useState<ThemeMode>(() => systemThemeFromScheme(Appearance.getColorScheme()));
+  const [themeFollowSystem, _setThemeFollowSystem] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [preferencesHydrated, setPreferencesHydrated] = useState(false);
+
+  const effectiveLanguage = useMemo(
+    () => (languageFollowSystem ? languageFromLocaleTag(deviceLocaleTag) : languageManual),
+    [deviceLocaleTag, languageFollowSystem, languageManual]
+  );
+
+  const effectiveTheme = useMemo(
+    () => (themeFollowSystem ? systemThemeFromScheme(colorScheme) : themeManual),
+    [colorScheme, themeFollowSystem, themeManual]
+  );
 
   useEffect(() => {
     const hydrate = async () => {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
       try {
-        const parsed = JSON.parse(raw) as { language?: Language; themeMode?: ThemeMode; reducedMotion?: boolean };
-        if (parsed.language) {
-          setLanguage(parsed.language);
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw) as {
+              language?: Language;
+              languageFollowSystem?: boolean;
+              themeMode?: ThemeMode;
+              themeFollowSystem?: boolean;
+              reducedMotion?: boolean;
+            };
+            setLanguageManual(parsed.language === "ar" ? "ar" : "en");
+            _setLanguageFollowSystem(parsed.languageFollowSystem === true);
+            setThemeManual(parsed.themeMode === "light" ? "light" : "dark");
+            _setThemeFollowSystem(parsed.themeFollowSystem === true);
+            if (typeof parsed.reducedMotion === "boolean") {
+              setReducedMotion(parsed.reducedMotion);
+            }
+          } catch {
+            // Ignore malformed stored preferences.
+          }
+        } else {
+          setLanguageManual(languageFromLocaleTag(readDeviceLocaleTag()));
+          setThemeManual(systemThemeFromScheme(Appearance.getColorScheme()));
+          _setLanguageFollowSystem(true);
+          _setThemeFollowSystem(true);
         }
-        if (parsed.themeMode) {
-          setThemeMode(parsed.themeMode);
-        }
-        if (typeof parsed.reducedMotion === "boolean") {
-          setReducedMotion(parsed.reducedMotion);
-        }
-      } catch {
-        // Ignore malformed stored preferences.
+      } finally {
+        setPreferencesHydrated(true);
       }
     };
     void hydrate();
   }, []);
 
   useEffect(() => {
-    void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ language, themeMode, reducedMotion }));
-  }, [language, reducedMotion, themeMode]);
+    if (!preferencesHydrated) {
+      return;
+    }
+    void AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        language: languageManual,
+        languageFollowSystem,
+        themeMode: themeManual,
+        themeFollowSystem,
+        reducedMotion,
+      })
+    );
+  }, [preferencesHydrated, languageManual, languageFollowSystem, themeManual, themeFollowSystem, reducedMotion]);
 
-  const isRtl = language === "ar";
+  useEffect(() => {
+    if (!preferencesHydrated) {
+      return;
+    }
+    void (async () => {
+      const cfg = await loadChallengeConfig();
+      await applyChallengeNotificationSchedule(cfg);
+    })();
+  }, [preferencesHydrated, effectiveLanguage]);
+
+  const isRtl = effectiveLanguage === "ar";
   const direction = isRtl ? "rtl" : "ltr";
+
+  const setLanguage = useCallback((next: Language) => {
+    setLanguageManual(next);
+    // Use internal setter only: the public wrapper re-applies device locale when `false`,
+    // which would overwrite the segment the user just chose.
+    _setLanguageFollowSystem(false);
+  }, []);
+
+  const setThemeMode = useCallback((next: ThemeMode) => {
+    setThemeManual(next);
+    _setThemeFollowSystem(false);
+  }, []);
+
+  const setLanguageFollowSystem = useCallback((follow: boolean) => {
+    if (!follow) {
+      setLanguageManual(languageFromLocaleTag(readDeviceLocaleTag()));
+    }
+    _setLanguageFollowSystem(follow);
+  }, []);
+
+  const setThemeFollowSystem = useCallback(
+    (follow: boolean) => {
+      if (!follow) {
+        setThemeManual(systemThemeFromScheme(colorScheme));
+      }
+      _setThemeFollowSystem(follow);
+    },
+    [colorScheme]
+  );
 
   const value = useMemo<AppPreferencesContextValue>(
     () => ({
-      language,
+      language: effectiveLanguage,
       isRtl,
       direction,
-      themeMode,
+      themeMode: effectiveTheme,
+      languageFollowSystem,
+      themeFollowSystem,
       reducedMotion,
-      colors: themeMode === "dark" ? darkColors : lightColors,
+      colors: effectiveTheme === "dark" ? darkColors : lightColors,
+      setLanguage,
+      setLanguageFollowSystem,
+      setThemeMode,
+      setThemeFollowSystem,
+      setReducedMotion,
+      t: (key) => translations[effectiveLanguage][key],
+    }),
+    [
+      direction,
+      effectiveLanguage,
+      effectiveTheme,
+      isRtl,
+      languageFollowSystem,
+      reducedMotion,
       setLanguage,
       setThemeMode,
-      setReducedMotion,
-      t: (key) => translations[language][key],
-    }),
-    [direction, isRtl, language, reducedMotion, themeMode]
+      themeFollowSystem,
+    ]
   );
 
   return <AppPreferencesContext.Provider value={value}>{children}</AppPreferencesContext.Provider>;
