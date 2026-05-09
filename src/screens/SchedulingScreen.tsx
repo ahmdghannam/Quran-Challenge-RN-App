@@ -134,7 +134,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 14,
-    justifyContent: "space-between",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
   },
   quickIconWrap: {
     width: 44,
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: "800",
-    minHeight: 60,
+    textAlign: "center",
   },
   scheduleList: {
     gap: 12,
