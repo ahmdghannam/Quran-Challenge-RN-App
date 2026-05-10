@@ -1,4 +1,13 @@
-import { PropsWithChildren, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type MutableRefObject,
+  PropsWithChildren,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import {
   KeyboardAvoidingView,
   NativeScrollEvent,
@@ -35,6 +44,12 @@ type ScreenProps = PropsWithChildren<{
   keyboardAvoiding?: boolean;
   /** When this value changes, the scroll view scrolls to the top (e.g. toggle tabs that change content height). */
   scrollResetKey?: string | number;
+  /** Fires for every scroll tick (use with `scrollViewRef` for custom scroll UX). */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** Receive the inner `ScrollView` ref for imperative scroll (e.g. keyboard focus). */
+  scrollViewRef?: Ref<ScrollView>;
+  /** Renders above scroll content; use `pointerEvents` on children so touches pass through empty areas. */
+  overlay?: ReactNode;
 }>;
 
 export function Screen({
@@ -50,19 +65,43 @@ export function Screen({
   fixedFooterBottomPadding = 120,
   keyboardAvoiding = false,
   scrollResetKey,
+  onScroll: onScrollProp,
+  scrollViewRef,
+  overlay,
 }: ScreenProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
   const bottomInset = respectBottomInset ? insets.bottom : 0;
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollView | null>(null);
   const scrollResetPrevRef = useRef<typeof scrollResetKey>(undefined);
   const [appBarElevated, setAppBarElevated] = useState(false);
 
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = event.nativeEvent.contentOffset.y;
-    setAppBarElevated(y > 1);
-  }, []);
+  const assignScrollRef = useCallback(
+    (node: ScrollView | null) => {
+      scrollRef.current = node;
+      const r = scrollViewRef;
+      if (typeof r === "function") {
+        r(node);
+      } else if (r != null) {
+        (r as MutableRefObject<ScrollView | null>).current = node;
+      }
+    },
+    [scrollViewRef],
+  );
+
+  const needsScrollHandler = Boolean(onScrollProp) || Boolean(scrollable && title);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      onScrollProp?.(event);
+      if (scrollable && title) {
+        const y = event.nativeEvent.contentOffset.y;
+        setAppBarElevated(y > 1);
+      }
+    },
+    [onScrollProp, scrollable, title],
+  );
 
   useEffect(() => {
     if (scrollResetKey === undefined) {
@@ -125,7 +164,7 @@ export function Screen({
 
   const scrollBody = (
     <ScrollView
-      ref={scrollRef}
+      ref={assignScrollRef}
       style={styles.flexFill}
       contentContainerStyle={[
         styles.scrollContent,
@@ -141,7 +180,7 @@ export function Screen({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets={keyboardAvoiding}
-      onScroll={scrollable && title ? onScroll : undefined}
+      onScroll={needsScrollHandler ? handleScroll : undefined}
       scrollEventThrottle={16}
     >
       <View style={[styles.container, padded && styles.paddedContent]}>{children}</View>
@@ -179,6 +218,11 @@ export function Screen({
         <View style={[styles.flexFill, insetShellStyle, { paddingBottom: bottomInset }]}>{content}</View>
       )}
       {fixedFooter ? <View style={styles.fixedFooter}>{fixedFooter}</View> : null}
+      {overlay ? (
+        <View style={styles.overlayShell} pointerEvents="box-none">
+          {overlay}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -224,5 +268,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  overlayShell: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 20,
   },
 });

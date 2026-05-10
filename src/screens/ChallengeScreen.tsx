@@ -1,8 +1,22 @@
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  AppState,
+  Dimensions,
+  Keyboard,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import * as Sharing from "expo-sharing";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { captureRef } from "react-native-view-shot";
 import { ProgressBar, TextInput, useTheme } from "react-native-paper";
@@ -10,6 +24,9 @@ import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
+import { useScreenTopInset } from "../hooks/useScreenTopInset";
+import { layout } from "../theme/layout";
+import { spacing } from "../theme/theme";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
 import { appendChallengeSession } from "../services/storageService";
@@ -313,6 +330,111 @@ export function ChallengeScreen({ route, navigation }: Props) {
     transform: [{ scale: pulse.value }],
   }));
 
+  const safeInsets = useSafeAreaInsets();
+  const screenTopInset = useScreenTopInset();
+  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const progressMetricsRef = useRef({ y: 0, h: 0 });
+  const floatingTimerShownRef = useRef(false);
+  const [showFloatingTimer, setShowFloatingTimer] = useState(false);
+  const answerSectionRef = useRef<View>(null);
+  const answerFocusedRef = useRef(false);
+  const floatShown = useSharedValue(0);
+
+  const updateFloatingForScroll = useCallback((scrollY: number) => {
+    const { y, h } = progressMetricsRef.current;
+    if (h <= 0) {
+      return;
+    }
+    const shouldFloat = y + h <= scrollY + 10;
+    if (shouldFloat !== floatingTimerShownRef.current) {
+      floatingTimerShownRef.current = shouldFloat;
+      setShowFloatingTimer(shouldFloat);
+    }
+  }, []);
+
+  const handleScreenScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = event.nativeEvent.contentOffset.y;
+      scrollYRef.current = y;
+      updateFloatingForScroll(y);
+    },
+    [updateFloatingForScroll],
+  );
+
+  const onProgressTimerLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { y, height } = event.nativeEvent.layout;
+      progressMetricsRef.current = { y, h: height };
+      updateFloatingForScroll(scrollYRef.current);
+    },
+    [updateFloatingForScroll],
+  );
+
+  useEffect(() => {
+    if (loading || !ayah || revealAnswer || sessionComplete || remainingSec === 0) {
+      if (floatingTimerShownRef.current) {
+        floatingTimerShownRef.current = false;
+        setShowFloatingTimer(false);
+      }
+    }
+  }, [loading, ayah, revealAnswer, sessionComplete, remainingSec]);
+
+  useEffect(() => {
+    floatShown.value = withTiming(showFloatingTimer ? 1 : 0, {
+      duration: reducedMotion ? 0 : 260,
+    });
+  }, [reducedMotion, showFloatingTimer]);
+
+  const floatingTimerStyle = useAnimatedStyle(() => ({
+    opacity: floatShown.value,
+    transform: [{ scale: 0.86 + 0.14 * floatShown.value }],
+  }));
+
+  const scrollAnswerIntoView = useCallback(() => {
+    const scroll = scrollViewRef.current;
+    const block = answerSectionRef.current;
+    if (!scroll || !block) {
+      return;
+    }
+    const measureAndScroll = () => {
+      block.measureInWindow((_, iy, __, ih) => {
+        const winH = Dimensions.get("window").height;
+        const kb = Keyboard.metrics();
+        const kbH = kb?.height ?? 0;
+        const padding = 24;
+        const limitY = winH - kbH - padding;
+        if (iy + ih <= limitY) {
+          return;
+        }
+        const overlap = iy + ih - limitY;
+        const nextY = scrollYRef.current + overlap + 32;
+        scroll.scrollTo({ y: Math.max(0, nextY), animated: true });
+      });
+    };
+    const delay = Platform.OS === "ios" ? 260 : 100;
+    setTimeout(measureAndScroll, delay);
+  }, []);
+
+  useEffect(() => {
+    const event = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const sub = Keyboard.addListener(event, () => {
+      if (answerFocusedRef.current) {
+        scrollAnswerIntoView();
+      }
+    });
+    return () => sub.remove();
+  }, [scrollAnswerIntoView]);
+
+  const onAnswerFocus = useCallback(() => {
+    answerFocusedRef.current = true;
+    scrollAnswerIntoView();
+  }, [scrollAnswerIntoView]);
+
+  const onAnswerBlur = useCallback(() => {
+    answerFocusedRef.current = false;
+  }, []);
+
   const shareAyahImage = useCallback(async () => {
     if (!shareCardRef.current || !ayah || shareBusy) {
       return;
@@ -459,20 +581,69 @@ export function ChallengeScreen({ route, navigation }: Props) {
         ? t("challenge.titleScheduled")
         : t("challenge.titleRandom");
 
-  return (
-    <Screen title={screenTitle} onBack={() => navigation.goBack()}>
-      <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
-      <AnimatedCard variant="featured" delay={40}>
-        <View style={styles.progressHeader}>
-          <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
-          <Text style={[styles.progressMeta, { color: colors.textPrimary }]}>{remainingSec}s</Text>
+  const timerOverlay =
+    !loading && ayah && !sessionComplete && !revealAnswer && remainingSec > 0 ? (
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          floatingTimerStyle,
+          styles.floatingTimerRoot,
+          isRtl
+            ? { left: Math.max(safeInsets.left, spacing.screenGutter) }
+            : { right: Math.max(safeInsets.right, spacing.screenGutter) },
+          { top: screenTopInset + layout.screenTitleAdditionalPadding + 42 },
+        ]}
+      >
+        <View
+          style={[
+            styles.floatingTimerCircle,
+            {
+              backgroundColor: colors.surface,
+              borderColor: remainingSec < 10 ? colors.danger : colors.primary,
+            },
+            Platform.select({
+              ios: {
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+              },
+              android: { elevation: 6 },
+              default: {},
+            }),
+          ]}
+        >
+          <Text style={[styles.floatingTimerNumber, { color: remainingSec < 10 ? colors.danger : colors.textPrimary }]}>
+            {remainingSec}
+          </Text>
+          <Text style={[styles.floatingTimerUnit, { color: colors.textSecondary }]}>s</Text>
         </View>
-        <ProgressBar
-          progress={progress}
-          color={remainingSec < 10 ? colors.danger : colors.primary}
-          style={[styles.progressBar, { backgroundColor: colors.surfaceAlt }]}
-        />
-      </AnimatedCard>
+      </Animated.View>
+    ) : null;
+
+  return (
+    <Screen
+      title={screenTitle}
+      onBack={() => navigation.goBack()}
+      keyboardAvoiding
+      scrollViewRef={scrollViewRef}
+      onScroll={handleScreenScroll}
+      overlay={timerOverlay}
+    >
+      <SectionEyebrow>{t("challenge.eyebrowRound")}</SectionEyebrow>
+      <View collapsable={false} onLayout={onProgressTimerLayout}>
+        <AnimatedCard variant="featured" delay={40}>
+          <View style={styles.progressHeader}>
+            <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
+            <Text style={[styles.progressMeta, { color: colors.textPrimary }]}>{remainingSec}s</Text>
+          </View>
+          <ProgressBar
+            progress={progress}
+            color={remainingSec < 10 ? colors.danger : colors.primary}
+            style={[styles.progressBar, { backgroundColor: colors.surfaceAlt }]}
+          />
+        </AnimatedCard>
+      </View>
       {loading && <ActivityIndicator color={colors.primary} style={styles.loader} />}
       {!loading && error && (
         <AnimatedCard>
@@ -521,28 +692,31 @@ export function ChallengeScreen({ route, navigation }: Props) {
                   disabled={shareBusy}
                 />
               </AnimatedCard>
-              <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAnswer")}</SectionEyebrow>
-              <AnimatedCard delay={130}>
-                <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
-                  {t("wordRecall.inputLabel")}
-                </Text>
-                <TextInput
-                  mode="outlined"
-                  label=""
-                  placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
-                  placeholderTextColor={colors.textSecondary}
-                  value={answer}
-                  onChangeText={setAnswer}
-                  textColor={colors.textPrimary}
-                  textAlign={isRtl ? "right" : "left"}
-                  theme={challengeInputTheme}
-                  style={styles.input}
-                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
-                  outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
-                  returnKeyType="done"
-                  onSubmitEditing={validateMissingWordAnswer}
-                  editable={!revealAnswer}
-                />
+              <View ref={answerSectionRef} collapsable={false}>
+                <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAnswer")}</SectionEyebrow>
+                <AnimatedCard delay={130}>
+                  <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
+                    {t("wordRecall.inputLabel")}
+                  </Text>
+                  <TextInput
+                    mode="outlined"
+                    label=""
+                    placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
+                    placeholderTextColor={colors.textSecondary}
+                    value={answer}
+                    onChangeText={setAnswer}
+                    textColor={colors.textPrimary}
+                    textAlign={isRtl ? "right" : "left"}
+                    theme={challengeInputTheme}
+                    style={styles.input}
+                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                    outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
+                    returnKeyType="done"
+                    onSubmitEditing={validateMissingWordAnswer}
+                    editable={!revealAnswer}
+                    onFocus={onAnswerFocus}
+                    onBlur={onAnswerBlur}
+                  />
                 <PrimaryButton
                   label={t("wordRecall.submit")}
                   onPress={validateMissingWordAnswer}
@@ -591,6 +765,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
                   </View>
                 ) : null}
               </AnimatedCard>
+              </View>
             </>
           ) : (
             <>
@@ -621,28 +796,31 @@ export function ChallengeScreen({ route, navigation }: Props) {
                   disabled={shareBusy}
                 />
               </AnimatedCard>
-              <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
-              <AnimatedCard delay={130}>
-                <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
-                  {t("challenge.inputLabel")}
-                </Text>
-                <TextInput
-                  mode="outlined"
-                  label=""
-                  placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
-                  placeholderTextColor={colors.textSecondary}
-                  value={answer}
-                  onChangeText={setAnswer}
-                  textColor={colors.textPrimary}
-                  textAlign={isRtl ? "right" : "left"}
-                  theme={challengeInputTheme}
-                  style={styles.input}
-                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
-                  outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
-                  returnKeyType="done"
-                  onSubmitEditing={validateAnswer}
-                  editable={!revealAnswer}
-                />
+              <View ref={answerSectionRef} collapsable={false}>
+                <SectionEyebrow marginBottom={12}>{t("challenge.eyebrowAnswer")}</SectionEyebrow>
+                <AnimatedCard delay={130}>
+                  <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
+                    {t("challenge.inputLabel")}
+                  </Text>
+                  <TextInput
+                    mode="outlined"
+                    label=""
+                    placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
+                    placeholderTextColor={colors.textSecondary}
+                    value={answer}
+                    onChangeText={setAnswer}
+                    textColor={colors.textPrimary}
+                    textAlign={isRtl ? "right" : "left"}
+                    theme={challengeInputTheme}
+                    style={styles.input}
+                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                    outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
+                    returnKeyType="done"
+                    onSubmitEditing={validateAnswer}
+                    editable={!revealAnswer}
+                    onFocus={onAnswerFocus}
+                    onBlur={onAnswerBlur}
+                  />
                 <PrimaryButton label={t("challenge.submit")} onPress={validateAnswer} disabled={remainingSec === 0 || revealAnswer} variant="primary" />
                 {!revealAnswer ? (
                   <PrimaryButton label={t("challenge.reveal")} onPress={revealCurrentAnswer} variant="secondary" icon="eye-outline" />
@@ -682,8 +860,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
                     </Text>
                   </View>
                 ) : null}
-                <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
-              </AnimatedCard>
+                  <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("challenge.hint")}</Text>
+                </AnimatedCard>
+              </View>
             </>
           )}
         </>
@@ -702,6 +881,29 @@ const styles = StyleSheet.create({
   progressCaption: { fontSize: 13, fontWeight: "600" },
   progressMeta: { fontSize: 16, fontWeight: "800" },
   progressBar: { height: 10, borderRadius: 99 },
+  floatingTimerRoot: {
+    position: "absolute",
+    zIndex: 30,
+  },
+  floatingTimerCircle: {
+    minWidth: 56,
+    minHeight: 56,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  floatingTimerNumber: {
+    fontSize: 20,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
+  },
+  floatingTimerUnit: {
+    fontSize: 11,
+    fontWeight: "700",
+    marginTop: -2,
+  },
   loader: { marginVertical: 16 },
   sessionCompleteTitle: {
     fontSize: 22,
