@@ -13,7 +13,7 @@ import { fetchRandomAyah } from "../services/quranApiService";
 import { useAppPreferences } from "../state/appPreferences";
 import type { AyahPayload } from "../types/challenge";
 import type { CompetitionParticipant, CompetitionQuestionType } from "../types/competition";
-import { maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
+import { MISSING_WORD_RANDOM_TRIES, maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
 import { pickRandomKind } from "../utils/questionKinds";
 import { isCorrectSurahAnswer, normalize } from "../utils/surahMatching";
 
@@ -139,7 +139,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
 
       try {
         if (nextKind === "missingWord") {
-          for (let attempt = 0; attempt < 5; attempt += 1) {
+          for (let attempt = 0; attempt < MISSING_WORD_RANDOM_TRIES; attempt += 1) {
             const payload = await fetchRandomAyah();
             const pick = pickRandomAyahWord(payload.ayahTextArabic);
             if (pick) {

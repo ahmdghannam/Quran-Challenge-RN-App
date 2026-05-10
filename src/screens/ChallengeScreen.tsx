@@ -32,7 +32,7 @@ import { fetchRandomAyah } from "../services/quranApiService";
 import { appendChallengeSession } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { AyahPayload, SessionQuestionType } from "../types/challenge";
-import { maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
+import { MISSING_WORD_RANDOM_TRIES, maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
 import { pickRandomKind } from "../utils/questionKinds";
 import { isCorrectSurahAnswer, normalize } from "../utils/surahMatching";
 
@@ -223,7 +223,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
     try {
       if (isSession && nextKind === "missingWord") {
-        for (let attempt = 0; attempt < 5; attempt += 1) {
+        for (let attempt = 0; attempt < MISSING_WORD_RANDOM_TRIES; attempt += 1) {
           const payload = await fetchRandomAyah();
           const pick = pickRandomAyahWord(payload.ayahTextArabic);
           if (pick) {
