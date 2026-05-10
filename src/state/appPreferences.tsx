@@ -218,6 +218,7 @@ export type TranslationKey =
   | "history.modeInstant"
   | "history.modeScheduled"
   | "history.modeRandom"
+  | "history.modeWordRecall"
   | "history.metaLine"
   | "history.statsLine"
   | "history.secondsResolved"
@@ -447,6 +448,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.modeInstant": "Instant",
     "history.modeScheduled": "Scheduled",
     "history.modeRandom": "Random",
+    "history.modeWordRecall": "Missing word",
     "history.metaLine": "Surah {surah} · Ayah {ayah}",
     "history.statsLine": "{correct} correct · {total} rounds logged",
     "history.secondsResolved": "{n}s left when resolved",
@@ -675,6 +677,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.modeInstant": "فوري",
     "history.modeScheduled": "مجدول",
     "history.modeRandom": "عشوائي",
+    "history.modeWordRecall": "كلمة مفقودة",
     "history.metaLine": "سورة {surah} · آية {ayah}",
     "history.statsLine": "{correct} صحيح · {total} جولة مسجّلة",
     "history.secondsResolved": "{n} ث متبقية عند الانتهاء",

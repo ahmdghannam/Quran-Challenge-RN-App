@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { TextInput, useTheme } from "react-native-paper";
@@ -9,6 +9,7 @@ import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
+import { appendChallengeSession } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { AyahPayload } from "../types/challenge";
 import { MISSING_WORD_RANDOM_TRIES, maskTokenAt, pickRandomAyahWord } from "../utils/ayahWords";
@@ -39,8 +40,10 @@ export function WordRecallScreen({ navigation }: Props) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackTone, setFeedbackTone] = useState<"success" | "error" | null>(null);
   const [resolved, setResolved] = useState(false);
+  const persistedCorrectRef = useRef(false);
 
   const loadRound = useCallback(async () => {
+    persistedCorrectRef.current = false;
     setLoading(true);
     setError(null);
     setAnswer("");
@@ -85,6 +88,19 @@ export function WordRecallScreen({ navigation }: Props) {
       return;
     }
     if (wordsMatch(answer, targetWord)) {
+      if (ayah && !persistedCorrectRef.current) {
+        persistedCorrectRef.current = true;
+        void appendChallengeSession({
+          endedAt: new Date().toISOString(),
+          mode: "wordRecall",
+          outcome: "correct",
+          surahNumber: ayah.surahNumber,
+          surahNameEnglish: ayah.surahNameEnglish,
+          surahNameArabic: ayah.surahNameArabic,
+          ayahNumber: ayah.ayahNumber,
+          secondsRemaining: 0,
+        });
+      }
       setFeedbackTone("success");
       setFeedback(t("wordRecall.correct"));
       setResolved(true);

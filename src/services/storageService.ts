@@ -75,7 +75,7 @@ function computeStreakDays(history: ChallengeSessionRecord[]): number {
 }
 
 function isChallengeMode(v: string): v is ChallengeMode {
-  return v === "instant" || v === "scheduled" || v === "random";
+  return v === "instant" || v === "scheduled" || v === "random" || v === "wordRecall";
 }
 
 function isChallengeOutcome(v: string): v is ChallengeOutcome {

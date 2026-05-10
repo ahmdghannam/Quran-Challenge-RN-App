@@ -60,6 +60,8 @@ export function HistoryScreen({ navigation }: Props) {
         return t("history.modeScheduled");
       case "random":
         return t("history.modeRandom");
+      case "wordRecall":
+        return t("history.modeWordRecall");
     }
   };
 
@@ -165,6 +167,7 @@ export function HistoryScreen({ navigation }: Props) {
             {renderFilterChip(modeFilter === "instant", t("history.modeInstant"), () => setModeFilter("instant"))}
             {renderFilterChip(modeFilter === "scheduled", t("history.modeScheduled"), () => setModeFilter("scheduled"))}
             {renderFilterChip(modeFilter === "random", t("history.modeRandom"), () => setModeFilter("random"))}
+            {renderFilterChip(modeFilter === "wordRecall", t("history.modeWordRecall"), () => setModeFilter("wordRecall"))}
           </View>
           <SectionEyebrow>{t("history.listEyebrow")}</SectionEyebrow>
           {filteredSessions.length > 0 ? (
