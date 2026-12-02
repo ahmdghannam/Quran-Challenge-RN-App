@@ -30,7 +30,7 @@ function SideNavItem({ icon, label, onPress, colors }: SideItemProps) {
         { backgroundColor: pressed ? colors.surfaceAlt : "transparent" },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={22} color={colors.textSecondary} />
+      <MaterialCommunityIcons name={icon} size={20} color={colors.textSecondary} />
       <Text style={[styles.sideLabel, { color: colors.textSecondary }]} numberOfLines={1}>
         {label}
       </Text>
@@ -39,7 +39,7 @@ function SideNavItem({ icon, label, onPress, colors }: SideItemProps) {
 }
 
 export function HomeBottomNav({ labels, onSchedule, onPlay, onHistory }: HomeBottomNavProps) {
-  const { colors } = useAppPreferences();
+  const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 12);
 
@@ -51,11 +51,10 @@ export function HomeBottomNav({ labels, onSchedule, onPlay, onHistory }: HomeBot
           {
             backgroundColor: colors.surface,
             borderColor: colors.outline,
-            shadowColor: colors.primary,
           },
         ]}
       >
-        <View style={styles.dockRow}>
+        <View style={[styles.dockRow, { direction }]}>
           <SideNavItem icon="calendar-clock" label={labels.schedule} onPress={onSchedule} colors={colors} />
           <CenterPlay label={labels.play} onPress={onPlay} colors={colors} />
           <SideNavItem icon="history" label={labels.history} onPress={onHistory} colors={colors} />
@@ -78,11 +77,10 @@ function CenterPlay({ label, onPress, colors }: { label: string; onPress: () => 
           {
             backgroundColor: pressed ? colors.primaryPressed : colors.primary,
             borderColor: colors.surface,
-            shadowColor: colors.primary,
           },
         ]}
       >
-        <MaterialCommunityIcons name="play" size={28} color={colors.onPrimary} />
+        <MaterialCommunityIcons name="play" size={24} color={colors.onPrimary} />
       </Pressable>
       <Text style={[styles.playCaption, { color: colors.textSecondary }]} numberOfLines={2}>
         {label}
@@ -98,62 +96,52 @@ const styles = StyleSheet.create({
     overflow: "visible",
   },
   dock: {
-    borderRadius: 28,
+    borderRadius: 20,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 28,
-    elevation: 18,
   },
   dockRow: {
     flexDirection: "row",
     alignItems: "flex-end",
     justifyContent: "space-between",
-    paddingHorizontal: 4,
-    paddingTop: 4,
-    paddingBottom: 12,
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   sideItem: {
     flex: 1,
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-    borderRadius: 18,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 12,
     gap: 4,
   },
   sideLabel: {
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 0.4,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
     textAlign: "center",
   },
   playWrap: {
-    width: 88,
+    width: 80,
     alignItems: "center",
-    marginBottom: 2,
-    marginTop: -34,
+    marginTop: -24,
     gap: 4,
   },
   playCaption: {
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 0.2,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
     textAlign: "center",
-    maxWidth: 88,
-    lineHeight: 12,
+    maxWidth: 80,
   },
   playFab: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 4,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.32,
-    shadowRadius: 16,
-    elevation: 12,
+    borderWidth: 3,
   },
 });

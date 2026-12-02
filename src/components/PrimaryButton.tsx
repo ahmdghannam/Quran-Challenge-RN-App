@@ -29,7 +29,7 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = "pri
         secondary
           ? {
               backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
-              borderColor: disabled ? colors.outline : colors.primary,
+              borderColor: colors.outline,
               opacity: disabled ? 0.5 : 1,
             }
           : {
@@ -43,7 +43,7 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = "pri
           style={[
             styles.label,
             {
-              color: secondary ? colors.primary : colors.onPrimary,
+              color: secondary ? colors.textPrimary : colors.onPrimary,
             },
           ]}
           numberOfLines={2}
@@ -52,8 +52,8 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = "pri
         </Text>
         <MaterialCommunityIcons
           name={iconName}
-          size={22}
-          color={secondary ? colors.primary : colors.onPrimary}
+          size={20}
+          color={secondary ? colors.textSecondary : colors.onPrimary}
         />
       </View>
     </Pressable>
@@ -62,23 +62,18 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = "pri
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 14,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     justifyContent: "center",
     marginBottom: 12,
   },
   buttonPrimary: {
     borderWidth: 0,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
   },
   buttonSecondary: {
-    borderWidth: 2,
+    borderWidth: 1,
     elevation: 0,
     shadowOpacity: 0,
   },
@@ -91,6 +86,7 @@ const styles = StyleSheet.create({
   label: {
     flex: 1,
     fontSize: 16,
-    fontWeight: "700",
+    lineHeight: 22,
+    fontWeight: "600",
   },
 });

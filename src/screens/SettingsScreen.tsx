@@ -75,22 +75,37 @@ export function SettingsScreen({ navigation }: Props) {
 
   return (
     <Screen title={t("settings.title")} onBack={() => navigation.goBack()}>
+      <Text style={[styles.intro, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
+        {t("settings.subtitle")}
+      </Text>
       <SectionEyebrow>{t("settings.eyebrowPrivacy")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text style={[styles.cardHeading, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.dataPolicyHeading")}</Text>
-        <Text style={[styles.body, { color: colors.textSecondary }, isRtl && styles.rtlText]}>{t("settings.dataPolicyBody")}</Text>
+        <Text style={[styles.cardHeading, { color: colors.textPrimary }, isRtl && styles.rtlText]}>
+          {t("settings.dataPolicyHeading")}
+        </Text>
+        <Text style={[styles.body, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
+          {t("settings.dataPolicyBody")}
+        </Text>
       </AnimatedCard>
 
       <SectionEyebrow marginBottom={12}>{t("settings.eyebrowExperience")}</SectionEyebrow>
       <AnimatedCard delay={120}>
         <View style={styles.toggleRow}>
           <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.reducedMotion")}</Text>
-          <Switch value={reducedMotion} onValueChange={setReducedMotion} />
+          <Switch
+            accessibilityLabel={t("settings.reducedMotion")}
+            value={reducedMotion}
+            onValueChange={setReducedMotion}
+          />
         </View>
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
         <View style={styles.toggleRow}>
           <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncLanguageWithDevice")}</Text>
-          <Switch value={languageFollowSystem} onValueChange={setLanguageFollowSystem} />
+          <Switch
+            accessibilityLabel={t("settings.syncLanguageWithDevice")}
+            value={languageFollowSystem}
+            onValueChange={setLanguageFollowSystem}
+          />
         </View>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.language")}</Text>
         <SegmentedButtons
@@ -105,7 +120,11 @@ export function SettingsScreen({ navigation }: Props) {
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
         <View style={styles.toggleRow}>
           <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncThemeWithDevice")}</Text>
-          <Switch value={themeFollowSystem} onValueChange={setThemeFollowSystem} />
+          <Switch
+            accessibilityLabel={t("settings.syncThemeWithDevice")}
+            value={themeFollowSystem}
+            onValueChange={setThemeFollowSystem}
+          />
         </View>
         <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.theme")}</Text>
         <SegmentedButtons
@@ -141,15 +160,20 @@ export function SettingsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  cardHeading: { fontSize: 17, fontWeight: "700", marginBottom: 8 },
-  body: { fontSize: 14, lineHeight: 20 },
+  intro: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 20,
+  },
+  cardHeading: { fontSize: 16, lineHeight: 22, fontWeight: "600", marginBottom: 8 },
+  body: { fontSize: 14, lineHeight: 22 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 14,
   },
-  fieldLabel: { fontSize: 14, fontWeight: "600" },
+  fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "500" },
   segmentedButtons: {
     direction: "ltr",
   },
@@ -158,11 +182,12 @@ const styles = StyleSheet.create({
   },
   rtlText: {
     writingDirection: "rtl",
+    textAlign: "right",
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    marginVertical: 14,
-    opacity: 0.85,
+    marginVertical: 12,
+    opacity: 0.65,
   },
   actions: {
     marginBottom: 8,

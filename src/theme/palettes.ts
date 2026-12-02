@@ -9,7 +9,7 @@ export const darkColors = {
   onPrimaryContainer: "#A7F3D0",
   secondary: "#6EA8FE",
   /** Text / icons on solid primary (green) in dark mode. */
-  onPrimary: "#F0FFF7",
+  onPrimary: "#062415",
   textPrimary: "#F7F8FA",
   textSecondary: "#AFB7C7",
   success: "#32D583",

@@ -1,5 +1,4 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { ComponentProps } from "react";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { TextInput, useTheme } from "react-native-paper";
@@ -60,11 +59,13 @@ export function SessionSetupScreen({ navigation }: Props) {
 
   return (
     <Screen title={t("sessionSetup.title")} onBack={() => navigation.goBack()} keyboardAvoiding>
-      <SectionEyebrow marginBottom={10}>{t("sessionSetup.roundsLabel")}</SectionEyebrow>
+      <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("sessionSetup.subtitle")}</Text>
+      <SectionEyebrow marginBottom={8}>{t("sessionSetup.roundsLabel")}</SectionEyebrow>
       <AnimatedCard variant="featured" delay={30}>
         <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("sessionSetup.roundsHint")}</Text>
         <TextInput
           mode="outlined"
+          accessibilityLabel={t("sessionSetup.roundsLabel")}
           keyboardType="number-pad"
           value={roundsRaw}
           onChangeText={setRoundsRaw}
@@ -75,23 +76,24 @@ export function SessionSetupScreen({ navigation }: Props) {
         />
       </AnimatedCard>
 
-      <SectionEyebrow marginBottom={10}>{t("sessionSetup.questionTypeLabel")}</SectionEyebrow>
+      <SectionEyebrow marginBottom={8}>{t("sessionSetup.questionTypeLabel")}</SectionEyebrow>
       <AnimatedCard delay={50}>
         <Text style={[styles.typesHint, { color: colors.textSecondary }]}>{t("sessionSetup.questionTypesHint")}</Text>
-        <View style={[styles.modeRow, { direction: isRtl ? "rtl" : "ltr" }]}>
-          <ModeChip
+        <View style={styles.optionList}>
+          <QuestionTypeRow
             active={questionKinds.includes("guessSurah")}
             label={t("sessionSetup.typeGuessSurah")}
-            icon="book-search-outline"
             onPress={() => toggleQuestionKind("guessSurah")}
             colors={colors}
+            direction={isRtl ? "rtl" : "ltr"}
           />
-          <ModeChip
+          <QuestionTypeRow
             active={questionKinds.includes("missingWord")}
             label={t("sessionSetup.typeMissingWord")}
-            icon="alphabetical-variant"
             onPress={() => toggleQuestionKind("missingWord")}
             colors={colors}
+            direction={isRtl ? "rtl" : "ltr"}
+            last
           />
         </View>
       </AnimatedCard>
@@ -101,74 +103,84 @@ export function SessionSetupScreen({ navigation }: Props) {
   );
 }
 
-function ModeChip({
+function QuestionTypeRow({
   active,
   label,
-  icon,
   onPress,
   colors,
+  direction,
+  last = false,
 }: {
   active: boolean;
   label: string;
-  icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
   onPress: () => void;
   colors: ReturnType<typeof useAppPreferences>["colors"];
+  direction: "ltr" | "rtl";
+  last?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: active }}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.modeChip,
+        styles.optionRow,
         {
-          borderColor: active ? colors.primary : colors.outline,
-          backgroundColor: pressed ? colors.surfaceAlt : active ? colors.primaryContainer : colors.surface,
+          direction,
+          backgroundColor: pressed ? colors.surfaceAlt : "transparent",
+          borderBottomColor: colors.outline,
+          borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
         },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={20} color={active ? colors.primary : colors.textSecondary} />
-      <Text style={[styles.modeChipLabel, { color: active ? colors.onPrimaryContainer : colors.textPrimary }]} numberOfLines={2}>
-        {label}
-      </Text>
+      <MaterialCommunityIcons
+        name={active ? "checkbox-marked-outline" : "checkbox-blank-outline"}
+        size={20}
+        color={active ? colors.primary : colors.textSecondary}
+      />
+      <Text style={[styles.optionLabel, { color: colors.textPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  screenIntro: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 20,
+  },
   hint: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "500",
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: "400",
     marginBottom: 12,
   },
   typesHint: {
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: "500",
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: "400",
     marginBottom: 12,
   },
   input: {
     marginBottom: 4,
   },
-  modeRow: {
-    flexDirection: "row",
-    gap: 10,
+  optionList: {
+    gap: 0,
   },
-  modeChip: {
-    flex: 1,
-    minWidth: 0,
+  optionRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 12,
+    minHeight: 52,
     paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
+    paddingHorizontal: 4,
+    borderRadius: 8,
   },
-  modeChipLabel: {
+  optionLabel: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: "500",
   },
 });

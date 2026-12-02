@@ -487,7 +487,9 @@ export function ChallengeScreen({ route, navigation }: Props) {
       void finalizeRound(roundIdRef.current);
       recordSessionRound(true);
       setFeedbackTone("success");
-      setFeedback(`${t("challenge.correct")} ${ayah.surahNameEnglish}.`);
+      setFeedback(
+        t("challenge.correct").replace("{surah}", isRtl ? ayah.surahNameArabic : ayah.surahNameEnglish)
+      );
       setRevealAnswer(true);
       return;
     }
@@ -596,27 +598,17 @@ export function ChallengeScreen({ route, navigation }: Props) {
       >
         <View
           style={[
-            styles.floatingTimerCircle,
+            styles.floatingTimer,
             {
               backgroundColor: colors.surface,
-              borderColor: remainingSec < 10 ? colors.danger : colors.primary,
+              borderColor: remainingSec < 10 ? colors.danger : colors.outline,
             },
-            Platform.select({
-              ios: {
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.2,
-                shadowRadius: 4,
-              },
-              android: { elevation: 6 },
-              default: {},
-            }),
           ]}
         >
           <Text style={[styles.floatingTimerNumber, { color: remainingSec < 10 ? colors.danger : colors.textPrimary }]}>
             {remainingSec}
           </Text>
-          <Text style={[styles.floatingTimerUnit, { color: colors.textSecondary }]}>s</Text>
+          <Text style={[styles.floatingTimerUnit, { color: colors.textSecondary }]}>{t("challenge.secondsShort")}</Text>
         </View>
       </Animated.View>
     ) : null;
@@ -635,7 +627,10 @@ export function ChallengeScreen({ route, navigation }: Props) {
         <AnimatedCard variant="featured" delay={40}>
           <View style={styles.progressHeader}>
             <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
-            <Text style={[styles.progressMeta, { color: colors.textPrimary }]}>{remainingSec}s</Text>
+            <View style={[styles.progressTime, { direction: "ltr" }]}>
+              <Text style={[styles.progressMeta, { color: colors.textPrimary }]}>{remainingSec}</Text>
+              <Text style={[styles.progressUnit, { color: colors.textSecondary }]}>{t("challenge.secondsShort")}</Text>
+            </View>
           </View>
           <ProgressBar
             progress={progress}
@@ -701,6 +696,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
                   <TextInput
                     mode="outlined"
                     label=""
+                    accessibilityLabel={t("wordRecall.inputLabel")}
                     placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
                     placeholderTextColor={colors.textSecondary}
                     value={answer}
@@ -805,6 +801,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
                   <TextInput
                     mode="outlined"
                     label=""
+                    accessibilityLabel={t("challenge.inputLabel")}
                     placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
                     placeholderTextColor={colors.textSecondary}
                     value={answer}
@@ -876,48 +873,55 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "baseline",
-    marginBottom: 10,
+    marginBottom: 8,
   },
-  progressCaption: { fontSize: 13, fontWeight: "600" },
-  progressMeta: { fontSize: 16, fontWeight: "800" },
-  progressBar: { height: 10, borderRadius: 99 },
+  progressCaption: { fontSize: 14, lineHeight: 20, fontWeight: "500" },
+  progressTime: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  progressMeta: { fontSize: 16, lineHeight: 22, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  progressUnit: { fontSize: 13, lineHeight: 20, fontWeight: "400" },
+  progressBar: { height: 4, borderRadius: 2 },
   floatingTimerRoot: {
     position: "absolute",
     zIndex: 30,
   },
-  floatingTimerCircle: {
-    minWidth: 56,
-    minHeight: 56,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-    borderWidth: 2,
+  floatingTimer: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 4,
+    minWidth: 56,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
   },
   floatingTimerNumber: {
-    fontSize: 20,
-    fontWeight: "800",
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
   floatingTimerUnit: {
-    fontSize: 11,
-    fontWeight: "700",
-    marginTop: -2,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "400",
   },
   loader: { marginVertical: 16 },
   sessionCompleteTitle: {
-    fontSize: 22,
-    fontWeight: "800",
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: "600",
     marginBottom: 8,
     textAlign: "center",
   },
   sessionCompleteBody: {
     fontSize: 15,
-    lineHeight: 22,
-    marginBottom: 14,
+    lineHeight: 24,
+    marginBottom: 16,
     textAlign: "center",
+    fontWeight: "400",
   },
-  ayahHint: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
+  ayahHint: { fontSize: 14, lineHeight: 22, marginBottom: 12, fontWeight: "400" },
   arabicWrap: {
     direction: "ltr",
     width: "100%",
@@ -971,37 +975,40 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   shareCard: {
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     marginBottom: 12,
   },
   shareCardTitle: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
     marginBottom: 8,
     textAlign: "center",
   },
   shareAnswerText: {
-    marginTop: 10,
-    fontSize: 13,
-    lineHeight: 20,
+    marginTop: 12,
+    fontSize: 14,
+    lineHeight: 22,
     textAlign: "center",
-    fontWeight: "600",
+    fontWeight: "400",
   },
   shareCardFooter: {
-    marginTop: 8,
-    fontSize: 11,
+    marginTop: 12,
+    fontSize: 12,
+    lineHeight: 18,
     textAlign: "center",
   },
   input: {
     marginBottom: 12,
   },
   inputLabel: {
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 6,
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: "500",
+    marginBottom: 8,
   },
   inputLabelRtl: {
     textAlign: "right",
@@ -1019,28 +1026,29 @@ const styles = StyleSheet.create({
     direction: "rtl",
   },
   feedbackWrap: {
-    padding: 14,
+    padding: 16,
     borderRadius: 12,
-    marginBottom: 10,
+    marginBottom: 12,
     borderWidth: 1,
   },
-  feedbackText: { fontWeight: "700" },
+  feedbackText: { fontSize: 15, lineHeight: 22, fontWeight: "500" },
   answerRevealWrap: {
-    padding: 12,
-    borderRadius: 10,
-    marginBottom: 10,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
     borderWidth: 1,
   },
   answerRevealText: {
-    fontWeight: "700",
-    lineHeight: 22,
+    fontSize: 15,
+    fontWeight: "600",
+    lineHeight: 24,
   },
   answerRevealHint: {
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 6,
-    fontWeight: "500",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 8,
+    fontWeight: "400",
   },
-  hint: { fontSize: 12, lineHeight: 18, marginTop: 4 },
-  error: { marginBottom: 12, fontWeight: "600" },
+  hint: { fontSize: 14, lineHeight: 22, marginTop: 4 },
+  error: { fontSize: 15, lineHeight: 22, marginBottom: 12, fontWeight: "500" },
 });

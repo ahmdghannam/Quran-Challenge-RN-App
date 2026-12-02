@@ -236,7 +236,10 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
       deadlineRef.current = null;
       flagsRef.current.correct = true;
       setFeedbackTone("success");
-      setFeedback(`${t("challenge.correct")} ${ayah.surahNameEnglish}.`);
+      setFeedback(t("challenge.correct").replace(
+        "{surah}",
+        isRtl ? ayah.surahNameArabic || ayah.surahNameEnglish : ayah.surahNameEnglish
+      ));
       setRevealAnswer(true);
       setPhase("award");
       return;
@@ -329,6 +332,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
     return (
       <Screen title={t("competition.doneTitle")} onBack={() => navigation.navigate("Home")}>
         <AnimatedCard variant="featured" delay={40}>
+          <SectionEyebrow>{t("competition.doneSubtitle")}</SectionEyebrow>
           <Text style={[styles.doneHint, { color: colors.textSecondary }]}>{t("competition.doneBody")}</Text>
           {sortedBoard.map((p, i) => (
             <View
@@ -380,16 +384,16 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
         </View>
       </AnimatedCard>
 
-      <AnimatedCard delay={24}>
-        <View style={[styles.turnRow, { borderColor: colors.outline, backgroundColor: colors.surfaceAlt }]}>
-          <View style={[styles.turnAccent, { backgroundColor: activeParticipant.color }]} />
-          <Text style={[styles.turnText, { color: colors.textPrimary }]}>
-            {t("competition.turnFor").replace("{name}", activeParticipant.name)}
-          </Text>
-        </View>
-      </AnimatedCard>
+      <View style={[styles.turnRow, { borderColor: colors.outline, backgroundColor: colors.surfaceAlt }]}>
+        <View style={[styles.turnAccent, { backgroundColor: activeParticipant.color }]} />
+        <Text style={[styles.turnText, { color: colors.textPrimary }]}>
+          {t("competition.turnFor").replace("{name}", activeParticipant.name)}
+        </Text>
+      </View>
 
-      <SectionEyebrow marginBottom={10}>{t("challenge.eyebrowRound")}</SectionEyebrow>
+      <SectionEyebrow marginBottom={10}>
+        {t("competition.playSubtitle").replace("{current}", String(roundIndex + 1)).replace("{total}", String(config.questionCount))}
+      </SectionEyebrow>
       <AnimatedCard delay={40}>
         <View style={styles.progressHeader}>
           <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("challenge.roundTime")}</Text>
@@ -402,7 +406,12 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
         />
       </AnimatedCard>
 
-      {phase === "loading" && !error ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
+      {phase === "loading" && !error ? (
+        <View style={styles.loadingState}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t("competition.loading")}</Text>
+        </View>
+      ) : null}
 
       {error ? (
         <AnimatedCard>
@@ -421,7 +430,8 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
             </View>
             {revealAnswer ? (
               <Text style={[styles.revealLine, { color: colors.textSecondary }]}>
-                {t("challenge.answerReveal")} {ayah.surahNameEnglish} ({ayah.surahNameArabic}) - #{ayah.surahNumber}
+                {t("challenge.answerReveal")}{" "}
+                {isRtl ? ayah.surahNameArabic || ayah.surahNameEnglish : ayah.surahNameEnglish} · {String(ayah.surahNumber)}
               </Text>
             ) : null}
           </AnimatedCard>
@@ -432,6 +442,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
               label=""
               placeholder={isRtl ? `\u202B${t("challenge.inputPlaceholder")}\u202C` : t("challenge.inputPlaceholder")}
               placeholderTextColor={colors.textSecondary}
+              accessibilityLabel={t("challenge.inputLabel")}
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
@@ -477,6 +488,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
               label=""
               placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
               placeholderTextColor={colors.textSecondary}
+              accessibilityLabel={t("wordRecall.inputLabel")}
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
@@ -504,7 +516,8 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
       {feedback ? (
         <Animated.View
           entering={reducedMotion ? undefined : FadeIn.duration(220)}
-          style={[styles.feedbackWrap, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
+          accessibilityLiveRegion="polite"
+          style={styles.feedbackWrap}
         >
           <Text style={[styles.feedbackText, { color: feedbackTone === "success" ? colors.success : colors.danger }]}>{feedback}</Text>
         </Animated.View>
@@ -544,20 +557,29 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginVertical: 16 },
+  loadingState: {
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 20,
+  },
+  loadingText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
   progressHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "baseline",
     marginBottom: 10,
   },
-  progressCaption: { fontSize: 13, fontWeight: "600" },
-  progressMeta: { fontSize: 16, fontWeight: "800" },
-  progressBar: { height: 10, borderRadius: 99 },
+  progressCaption: { fontSize: 13, lineHeight: 20, fontWeight: "400" },
+  progressMeta: { fontSize: 16, lineHeight: 22, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  progressBar: { height: 6, borderRadius: 3 },
   scoreboardEyebrow: {
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: 10,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
+    marginBottom: 12,
   },
   scoreChips: {
     flexDirection: "row",
@@ -570,7 +592,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 999,
+    borderRadius: 10,
     borderWidth: 1,
     maxWidth: "100%",
   },
@@ -589,23 +611,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderWidth: 1,
-    borderRadius: 14,
-    paddingVertical: 14,
+    borderRadius: 12,
+    paddingVertical: 12,
     paddingHorizontal: 14,
+    marginBottom: 16,
   },
   turnAccent: {
-    width: 6,
+    width: 4,
     alignSelf: "stretch",
-    borderRadius: 99,
+    borderRadius: 2,
     minHeight: 40,
   },
   turnText: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     lineHeight: 22,
   },
-  ayahHint: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
+  ayahHint: { fontSize: 14, lineHeight: 22, marginBottom: 12, fontWeight: "400" },
   arabicWrap: {
     direction: "ltr",
     width: "100%",
@@ -626,8 +649,8 @@ const styles = StyleSheet.create({
   },
   revealLine: {
     marginTop: 12,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "400",
     textAlign: "center",
     lineHeight: 20,
   },
@@ -636,14 +659,12 @@ const styles = StyleSheet.create({
   inputContentRtl: { textAlign: "right", writingDirection: "rtl" },
   inputOutlineRtl: { direction: "rtl" },
   feedbackWrap: {
-    padding: 14,
-    borderRadius: 12,
+    paddingVertical: 8,
     marginBottom: 10,
-    borderWidth: 1,
   },
-  feedbackText: { fontWeight: "700" },
-  awardTitle: { fontSize: 16, fontWeight: "800", marginBottom: 6 },
-  awardHint: { fontSize: 13, lineHeight: 19, marginBottom: 12, fontWeight: "500" },
+  feedbackText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  awardTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", marginBottom: 6 },
+  awardHint: { fontSize: 14, lineHeight: 21, marginBottom: 12, fontWeight: "400" },
   awardParticipantRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -662,14 +683,15 @@ const styles = StyleSheet.create({
   },
   awardParticipantName: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: "600",
   },
   awardParticipantMeta: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "500",
     maxWidth: 96,
-    textAlign: "right",
   },
   error: { marginBottom: 12, fontWeight: "600" },
   doneHint: {

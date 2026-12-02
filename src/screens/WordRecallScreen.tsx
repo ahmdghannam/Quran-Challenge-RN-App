@@ -41,6 +41,7 @@ export function WordRecallScreen({ navigation }: Props) {
   const [feedbackTone, setFeedbackTone] = useState<"success" | "error" | null>(null);
   const [resolved, setResolved] = useState(false);
   const persistedCorrectRef = useRef(false);
+  const referenceName = ayah ? (isRtl ? ayah.surahNameArabic || ayah.surahNameEnglish : ayah.surahNameEnglish) : "";
 
   const loadRound = useCallback(async () => {
     persistedCorrectRef.current = false;
@@ -117,7 +118,12 @@ export function WordRecallScreen({ navigation }: Props) {
       onBack={() => navigation.goBack()}
       keyboardAvoiding
     >
-      {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
+      {loading ? (
+        <View style={styles.loadingState}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t("wordRecall.loading")}</Text>
+        </View>
+      ) : null}
 
       {!loading && error ? (
         <AnimatedCard>
@@ -134,9 +140,20 @@ export function WordRecallScreen({ navigation }: Props) {
             <View style={styles.arabicWrap}>
               <Text style={[styles.arabic, { color: colors.textPrimary }]}>{`\u202B${maskedLine}\u202C`}</Text>
             </View>
+            <Text
+              style={[
+                styles.reference,
+                {
+                  color: colors.textSecondary,
+                  writingDirection: isRtl ? "rtl" : "ltr",
+                  textAlign: isRtl ? "right" : "left",
+                },
+              ]}
+            >
+              {t("wordRecall.subtitle").replace("{surah}", referenceName).replace("{ayah}", String(ayah.ayahNumber))}
+            </Text>
           </AnimatedCard>
 
-          <SectionEyebrow marginBottom={12}>{t("wordRecall.eyebrowAnswer")}</SectionEyebrow>
           <AnimatedCard delay={80}>
             <Text style={[styles.inputLabel, { color: colors.textPrimary }, isRtl && styles.inputLabelRtl]}>
               {t("wordRecall.inputLabel")}
@@ -146,6 +163,7 @@ export function WordRecallScreen({ navigation }: Props) {
               label=""
               placeholder={isRtl ? `\u202B${t("wordRecall.inputPlaceholder")}\u202C` : t("wordRecall.inputPlaceholder")}
               placeholderTextColor={colors.textSecondary}
+              accessibilityLabel={t("wordRecall.inputLabel")}
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
@@ -165,7 +183,8 @@ export function WordRecallScreen({ navigation }: Props) {
             {feedback ? (
               <Animated.View
                 entering={reducedMotion ? undefined : FadeIn.duration(220)}
-                style={[styles.feedbackWrap, { backgroundColor: colors.surfaceAlt, borderColor: colors.outline }]}
+                accessibilityLiveRegion="polite"
+                style={styles.feedbackWrap}
               >
                 <Text
                   style={[
@@ -185,8 +204,16 @@ export function WordRecallScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginVertical: 16 },
-  prompt: { fontSize: 13, lineHeight: 18, marginBottom: 12, fontWeight: "500" },
+  loadingState: {
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 24,
+  },
+  loadingText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  prompt: { fontSize: 14, lineHeight: 22, marginBottom: 12, fontWeight: "400" },
   arabicWrap: {
     direction: "ltr",
     width: "100%",
@@ -198,12 +225,19 @@ const styles = StyleSheet.create({
     textAlign: "right",
     writingDirection: "rtl",
   },
+  reference: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
+    marginTop: 10,
+  },
   input: {
     marginBottom: 12,
   },
   inputLabel: {
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
     marginBottom: 6,
   },
   inputLabelRtl: {
@@ -222,11 +256,9 @@ const styles = StyleSheet.create({
     direction: "rtl",
   },
   feedbackWrap: {
-    padding: 14,
-    borderRadius: 12,
-    marginTop: 10,
-    borderWidth: 1,
+    paddingVertical: 8,
+    marginTop: 4,
   },
-  feedbackText: { fontWeight: "700" },
+  feedbackText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
   error: { marginBottom: 12, fontWeight: "600" },
 });

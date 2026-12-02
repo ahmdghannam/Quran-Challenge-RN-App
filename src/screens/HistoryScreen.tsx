@@ -15,7 +15,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "History">;
 
 function formatDate(iso: string, locale: string) {
   try {
-    return new Date(iso).toLocaleString(locale === "ar" ? "ar" : undefined, {
+    return new Date(iso).toLocaleString(locale === "ar" ? "ar-u-nu-latn" : undefined, {
       dateStyle: "medium",
       timeStyle: "short",
     });
@@ -25,7 +25,7 @@ function formatDate(iso: string, locale: string) {
 }
 
 export function HistoryScreen({ navigation }: Props) {
-  const { colors, t, language } = useAppPreferences();
+  const { colors, direction, t, language } = useAppPreferences();
   const [sessions, setSessions] = useState<ChallengeSessionRecord[]>([]);
   const [outcomeFilter, setOutcomeFilter] = useState<ChallengeOutcome | "all">("all");
   const [modeFilter, setModeFilter] = useState<ChallengeMode | "all">("all");
@@ -99,11 +99,11 @@ export function HistoryScreen({ navigation }: Props) {
         styles.filterChip,
         {
           borderColor: selected ? colors.primary : colors.outline,
-          backgroundColor: selected ? colors.primaryContainer : pressed ? colors.surfaceAlt : colors.surface,
+          backgroundColor: selected ? colors.primary : pressed ? colors.surfaceAlt : colors.surface,
         },
       ]}
     >
-      <Text style={[styles.filterChipText, { color: selected ? colors.onPrimaryContainer : colors.textSecondary }]}>
+      <Text style={[styles.filterChipText, { color: selected ? colors.onPrimary : colors.textPrimary }]}>
         {label}
       </Text>
     </Pressable>
@@ -113,21 +113,22 @@ export function HistoryScreen({ navigation }: Props) {
     <AnimatedCard delay={Math.min(index * 24, 200)} style={styles.card}>
       <View style={styles.rowTop}>
         <Text style={[styles.outcome, { color: outcomeColor(item.outcome) }]}>{outcomeLabel(item.outcome)}</Text>
-        <Text style={[styles.modePill, { color: colors.textSecondary, borderColor: colors.outline }]}>
+        <Text style={[styles.modeLabel, { color: colors.textSecondary }]}>
           {modeLabel(item.mode)}
         </Text>
       </View>
       <Text style={[styles.date, { color: colors.textSecondary }]}>{formatDate(item.endedAt, language)}</Text>
-      <Text style={[styles.surah, { color: colors.textPrimary }]}>
-        {item.surahNameEnglish}
-        {item.surahNameArabic ? ` (${item.surahNameArabic})` : ""}
+      <Text style={[styles.surah, { color: colors.textPrimary, writingDirection: language === "ar" ? "rtl" : "ltr" }]}>
+        {language === "ar" ? item.surahNameArabic || item.surahNameEnglish : item.surahNameEnglish}
       </Text>
       <Text style={[styles.meta, { color: colors.textSecondary }]}>
         {t("history.metaLine").replace("{surah}", String(item.surahNumber)).replace("{ayah}", String(item.ayahNumber))}
       </Text>
-      <Text style={[styles.timerMeta, { color: colors.textSecondary }]}>
-        {t("history.secondsResolved").replace("{n}", String(item.secondsRemaining))}
-      </Text>
+      {item.mode !== "wordRecall" ? (
+        <Text style={[styles.timerMeta, { color: colors.textSecondary }]}>
+          {t("history.secondsResolved").replace("{n}", String(item.secondsRemaining))}
+        </Text>
+      ) : null}
     </AnimatedCard>
   );
 
@@ -138,12 +139,13 @@ export function HistoryScreen({ navigation }: Props) {
 
   return (
     <Screen title={t("history.title")} onBack={() => navigation.goBack()}>
+      <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("history.subtitle")}</Text>
       {sessions.length === 0 ? (
         <>
           <SectionEyebrow>{t("history.eyebrow")}</SectionEyebrow>
           <AnimatedCard variant="featured" delay={80}>
             <View style={styles.emptyState}>
-              <MaterialCommunityIcons name="chart-timeline-variant" size={44} color={colors.primary} style={styles.emptyIcon} />
+              <MaterialCommunityIcons name="chart-timeline-variant" size={20} color={colors.textSecondary} style={styles.emptyIcon} />
               <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{t("history.emptyTitle")}</Text>
               <Text style={[styles.emptyBody, { color: colors.textSecondary }]}>{t("history.emptyBody")}</Text>
             </View>
@@ -155,14 +157,14 @@ export function HistoryScreen({ navigation }: Props) {
             <Text style={[styles.statsBanner, { color: colors.textSecondary }]}>{statsText}</Text>
           ) : null}
           <SectionEyebrow marginBottom={8}>{t("history.filterOutcome")}</SectionEyebrow>
-          <View style={styles.filterRow}>
+          <View style={[styles.filterRow, { direction }]}>
             {renderFilterChip(outcomeFilter === "all", t("history.filterAll"), () => setOutcomeFilter("all"))}
             {renderFilterChip(outcomeFilter === "correct", t("history.outcomeCorrect"), () => setOutcomeFilter("correct"))}
             {renderFilterChip(outcomeFilter === "incorrect", t("history.outcomeIncorrect"), () => setOutcomeFilter("incorrect"))}
             {renderFilterChip(outcomeFilter === "timeout", t("history.outcomeTimeout"), () => setOutcomeFilter("timeout"))}
           </View>
           <SectionEyebrow marginBottom={8}>{t("history.filterMode")}</SectionEyebrow>
-          <View style={styles.filterRow}>
+          <View style={[styles.filterRow, { direction }]}>
             {renderFilterChip(modeFilter === "all", t("history.filterAll"), () => setModeFilter("all"))}
             {renderFilterChip(modeFilter === "instant", t("history.modeInstant"), () => setModeFilter("instant"))}
             {renderFilterChip(modeFilter === "scheduled", t("history.modeScheduled"), () => setModeFilter("scheduled"))}
@@ -173,7 +175,7 @@ export function HistoryScreen({ navigation }: Props) {
           {filteredSessions.length > 0 ? (
             <FlatList data={filteredSessions} keyExtractor={(item) => item.id} renderItem={renderItem} scrollEnabled={false} />
           ) : (
-            <Text style={[styles.emptyFilteredText, { color: colors.textSecondary }]}>{t("history.emptyTitle")}</Text>
+            <Text style={[styles.emptyFilteredText, { color: colors.textSecondary }]}>{t("history.emptyFiltered")}</Text>
           )}
         </>
       )}
@@ -182,26 +184,35 @@ export function HistoryScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  screenIntro: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 20,
+  },
   statsBanner: {
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 8,
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: "500",
+    marginBottom: 16,
   },
   filterRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   filterChip: {
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: "center",
   },
   filterChipText: {
-    fontSize: 12,
-    fontWeight: "800",
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "500",
   },
   card: {
     marginBottom: 12,
@@ -210,50 +221,50 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 6,
+    marginBottom: 8,
   },
   outcome: {
     fontSize: 15,
-    fontWeight: "800",
+    lineHeight: 22,
+    fontWeight: "600",
   },
-  modePill: {
-    fontSize: 12,
-    fontWeight: "700",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    overflow: "hidden",
+  modeLabel: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
   },
   date: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "400",
     marginBottom: 8,
   },
   surah: {
     fontSize: 16,
-    fontWeight: "700",
+    lineHeight: 22,
+    fontWeight: "600",
     marginBottom: 4,
   },
   meta: {
     fontSize: 13,
-    fontWeight: "600",
+    lineHeight: 20,
+    fontWeight: "400",
   },
   timerMeta: {
-    fontSize: 12,
-    marginTop: 6,
-    fontWeight: "500",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 4,
+    fontWeight: "400",
   },
   emptyState: {
     alignItems: "center",
-    paddingVertical: 12,
+    paddingVertical: 16,
     paddingHorizontal: 8,
   },
   emptyIcon: {
-    marginBottom: 16,
-    opacity: 0.9,
+    marginBottom: 12,
   },
-  emptyTitle: { fontSize: 17, fontWeight: "700", marginBottom: 10, textAlign: "center" },
-  emptyBody: { fontSize: 15, lineHeight: 22, textAlign: "center", maxWidth: 320 },
-  emptyFilteredText: { fontSize: 14, lineHeight: 20, fontWeight: "600", marginBottom: 12 },
+  emptyTitle: { fontSize: 18, lineHeight: 26, fontWeight: "600", marginBottom: 8, textAlign: "center" },
+  emptyBody: { fontSize: 14, lineHeight: 22, textAlign: "center", maxWidth: 320 },
+  emptyFilteredText: { fontSize: 14, lineHeight: 22, fontWeight: "400", marginBottom: 12 },
 });

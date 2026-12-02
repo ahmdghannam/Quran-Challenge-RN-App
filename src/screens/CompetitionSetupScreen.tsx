@@ -209,26 +209,27 @@ export function CompetitionSetupScreen({ navigation }: Props) {
       keyboardAvoiding
       scrollResetKey={mode}
     >
+      <Text style={[styles.intro, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
+        {t("competition.setupSubtitle")}
+      </Text>
       <SectionEyebrow marginBottom={10}>{t("competition.eyebrowMode")}</SectionEyebrow>
-      <AnimatedCard variant="featured" delay={30}>
-        <View style={[styles.modeRow, { direction: isRtl ? "rtl" : "ltr" }]}>
-          <ModeChip
-            active={mode === "teams"}
-            label={t("competition.modeTeams")}
-            icon="account-group-outline"
-            onPress={() => applyMode("teams")}
-            colors={colors}
-          />
-          <ModeChip
-            active={mode === "members"}
-            label={t("competition.modeMembers")}
-            icon="account-multiple-outline"
-            onPress={() => applyMode("members")}
-            colors={colors}
-          />
-        </View>
-        <Text style={[styles.modeHint, { color: colors.textSecondary }]}>{t("competition.modeHint")}</Text>
-      </AnimatedCard>
+      <View style={[styles.modeRow, { direction: isRtl ? "rtl" : "ltr" }]}>
+        <ModeChip
+          active={mode === "teams"}
+          label={t("competition.modeTeams")}
+          icon="account-group-outline"
+          onPress={() => applyMode("teams")}
+          colors={colors}
+        />
+        <ModeChip
+          active={mode === "members"}
+          label={t("competition.modeMembers")}
+          icon="account-multiple-outline"
+          onPress={() => applyMode("members")}
+          colors={colors}
+        />
+      </View>
+      <Text style={[styles.modeHint, { color: colors.textSecondary }]}>{t("competition.modeHint")}</Text>
 
       <SectionEyebrow marginBottom={10}>{t("competition.eyebrowNames")}</SectionEyebrow>
       <AnimatedCard delay={50}>
@@ -273,22 +274,24 @@ export function CompetitionSetupScreen({ navigation }: Props) {
                 </Pressable>
               </View>
             </View>
-            {teamNames.map((name, i) => (
-              <View key={i} style={styles.memberField}>
-                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                  {t("competition.teamNameLabel")} {String(i + 1)}
-                </Text>
-                <TextInput
-                  mode="outlined"
-                  value={name}
-                  onChangeText={(v) => setTeamNameAt(i, v)}
-                  textColor={colors.textPrimary}
-                  theme={inputTheme}
-                  style={styles.input}
-                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
-                />
-              </View>
-            ))}
+            {teamNames.map((name, i) => {
+              const label = `${t("competition.teamNameLabel")} ${String(i + 1)}`;
+              return (
+                <View key={i} style={styles.memberField}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{label}</Text>
+                  <TextInput
+                    accessibilityLabel={label}
+                    mode="outlined"
+                    value={name}
+                    onChangeText={(v) => setTeamNameAt(i, v)}
+                    textColor={colors.textPrimary}
+                    theme={inputTheme}
+                    style={styles.input}
+                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                  />
+                </View>
+              );
+            })}
           </>
         ) : (
           <>
@@ -331,22 +334,24 @@ export function CompetitionSetupScreen({ navigation }: Props) {
                 </Pressable>
               </View>
             </View>
-            {memberNames.map((name, i) => (
-              <View key={i} style={styles.memberField}>
-                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                  {t("competition.playerNameLabel").replace("{n}", String(i + 1))}
-                </Text>
-                <TextInput
-                  mode="outlined"
-                  value={name}
-                  onChangeText={(v) => setMemberNameAt(i, v)}
-                  textColor={colors.textPrimary}
-                  theme={inputTheme}
-                  style={styles.input}
-                  contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
-                />
-              </View>
-            ))}
+            {memberNames.map((name, i) => {
+              const label = t("competition.playerNameLabel").replace("{n}", String(i + 1));
+              return (
+                <View key={i} style={styles.memberField}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{label}</Text>
+                  <TextInput
+                    accessibilityLabel={label}
+                    mode="outlined"
+                    value={name}
+                    onChangeText={(v) => setMemberNameAt(i, v)}
+                    textColor={colors.textPrimary}
+                    theme={inputTheme}
+                    style={styles.input}
+                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
+                  />
+                </View>
+              );
+            })}
           </>
         )}
         <Text style={[styles.colorsNote, { color: colors.textSecondary }]}>{t("competition.colorsNote")}</Text>
@@ -361,6 +366,7 @@ export function CompetitionSetupScreen({ navigation }: Props) {
         <TextInput
           mode="outlined"
           keyboardType="number-pad"
+          accessibilityLabel={t("competition.questionCountLabel")}
           value={questionCountRaw}
           onChangeText={setQuestionCountRaw}
           textColor={colors.textPrimary}
@@ -372,6 +378,7 @@ export function CompetitionSetupScreen({ navigation }: Props) {
         <TextInput
           mode="outlined"
           keyboardType="number-pad"
+          accessibilityLabel={t("competition.durationLabel")}
           value={durationRaw}
           onChangeText={setDurationRaw}
           textColor={colors.textPrimary}
@@ -426,12 +433,12 @@ function ModeChip({
         styles.modeChip,
         {
           borderColor: active ? colors.primary : colors.outline,
-          backgroundColor: pressed ? colors.surfaceAlt : active ? colors.primaryContainer : colors.surface,
+          backgroundColor: active ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.surfaceAlt : colors.surface,
         },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={20} color={active ? colors.primary : colors.textSecondary} />
-      <Text style={[styles.modeChipLabel, { color: active ? colors.onPrimaryContainer : colors.textPrimary }]} numberOfLines={2}>
+      <MaterialCommunityIcons name={icon} size={18} color={active ? colors.onPrimary : colors.textSecondary} />
+      <Text style={[styles.modeChipLabel, { color: active ? colors.onPrimary : colors.textPrimary }]} numberOfLines={2}>
         {label}
       </Text>
     </Pressable>
@@ -439,15 +446,25 @@ function ModeChip({
 }
 
 const styles = StyleSheet.create({
+  intro: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 20,
+  },
+  rtlText: {
+    writingDirection: "rtl",
+    textAlign: "right",
+  },
   modeRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
   },
   modeHint: {
-    marginTop: 12,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "500",
+    marginTop: 10,
+    marginBottom: 16,
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: "400",
   },
   modeChip: {
     flex: 1,
@@ -455,26 +472,29 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingVertical: 12,
+    minHeight: 48,
+    paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
   },
   modeChipLabel: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
   },
   fieldLabel: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
     marginBottom: 6,
     marginTop: 4,
   },
   minHint: {
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: "500",
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: "400",
     marginBottom: 8,
     marginTop: -2,
   },
@@ -512,8 +532,8 @@ const styles = StyleSheet.create({
   },
   colorsNote: {
     marginTop: 10,
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: "500",
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "400",
   },
 });

@@ -74,11 +74,11 @@ export function TimePickerField({ label, value, onChange }: TimePickerFieldProps
           },
         ]}
       >
-        <MaterialCommunityIcons name="clock-outline" size={22} color={colors.primary} />
+        <MaterialCommunityIcons name="clock-outline" size={20} color={colors.textSecondary} />
         <Text style={[styles.timeText, { color: colors.textPrimary }]}>{timeLabel}</Text>
         <MaterialCommunityIcons
           name={isRtl ? "chevron-left" : "chevron-right"}
-          size={22}
+          size={20}
           color={colors.textSecondary}
         />
       </Pressable>
@@ -128,10 +128,10 @@ export function TimePickerField({ label, value, onChange }: TimePickerFieldProps
 
 const styles = StyleSheet.create({
   staticLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 6,
-    letterSpacing: 0.4,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+    marginBottom: 8,
   },
   staticLabelRtl: {
     alignSelf: "stretch",
@@ -141,16 +141,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    minHeight: 52,
-    paddingHorizontal: 14,
-    borderRadius: 14,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     borderWidth: 1,
     marginBottom: 12,
   },
   timeText: {
     flex: 1,
-    fontSize: 17,
-    fontWeight: "600",
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "500",
   },
   modalRoot: {
     flex: 1,
@@ -175,6 +176,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   doneLabel: {
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

@@ -15,7 +15,7 @@ import { ChallengeConfig } from "../types/challenge";
 type Props = NativeStackScreenProps<RootStackParamList, "Scheduling">;
 
 export function SchedulingScreen({ navigation }: Props) {
-  const { colors, t } = useAppPreferences();
+  const { colors, direction, t } = useAppPreferences();
   const [config, setConfig] = useState<ChallengeConfig | null>(null);
 
   useFocusEffect(
@@ -43,6 +43,21 @@ export function SchedulingScreen({ navigation }: Props) {
     return rows.sort((a, b) => a.time.localeCompare(b.time));
   }, [config, t]);
 
+  const setupActions = [
+    {
+      id: "scheduled",
+      title: t("home.scheduledRow"),
+      icon: "calendar-clock" as const,
+      onPress: () => navigation.navigate("ScheduledSetup"),
+    },
+    {
+      id: "random",
+      title: t("home.randomRow"),
+      icon: "shuffle-variant" as const,
+      onPress: () => navigation.navigate("RandomSetup"),
+    },
+  ];
+
   return (
     <Screen
       title={t("home.scheduling")}
@@ -56,62 +71,64 @@ export function SchedulingScreen({ navigation }: Props) {
         />
       }
     >
-      <SectionEyebrow>{t("home.scheduling")}</SectionEyebrow>
-      <View style={styles.quickActions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => navigation.navigate("ScheduledSetup")}
-          style={({ pressed }) => [
-            styles.quickAction,
-            {
-              backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
-              borderColor: colors.outline,
-            },
-          ]}
-        >
-          <View style={[styles.quickIconWrap, { backgroundColor: colors.primaryContainer }]}>
-            <MaterialCommunityIcons name="calendar-clock" size={24} color={colors.primary} />
-          </View>
-          <Text style={[styles.quickActionTitle, { color: colors.textPrimary }]}>{t("home.scheduledRow")}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => navigation.navigate("RandomSetup")}
-          style={({ pressed }) => [
-            styles.quickAction,
-            {
-              backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
-              borderColor: colors.outline,
-            },
-          ]}
-        >
-          <View style={[styles.quickIconWrap, { backgroundColor: colors.primaryContainer }]}>
-            <MaterialCommunityIcons name="shuffle-variant" size={24} color={colors.primary} />
-          </View>
-          <Text style={[styles.quickActionTitle, { color: colors.textPrimary }]}>{t("home.randomRow")}</Text>
-        </Pressable>
+      <View style={[styles.quickActions, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+        {setupActions.map((action, index) => (
+          <Pressable
+            key={action.id}
+            accessibilityRole="button"
+            accessibilityLabel={action.title}
+            onPress={action.onPress}
+            style={({ pressed }) => [
+              styles.quickAction,
+              {
+                direction,
+                backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+                borderBottomColor: colors.outline,
+                borderBottomWidth: index === setupActions.length - 1 ? 0 : StyleSheet.hairlineWidth,
+              },
+            ]}
+          >
+            <MaterialCommunityIcons name={action.icon} size={20} color={colors.textSecondary} />
+            <Text style={[styles.quickActionTitle, { color: colors.textPrimary }]}>{action.title}</Text>
+            <MaterialCommunityIcons
+              name={direction === "rtl" ? "chevron-left" : "chevron-right"}
+              size={20}
+              color={colors.textSecondary}
+            />
+          </Pressable>
+        ))}
       </View>
 
-      <SectionEyebrow>{t("home.upcomingSchedules")}</SectionEyebrow>
+      <SectionEyebrow marginBottom={8}>{t("home.upcomingSchedules")}</SectionEyebrow>
       <AnimatedCard delay={50} variant="featured">
         {scheduleRows.length > 0 ? (
           <View style={styles.scheduleList}>
-            {scheduleRows.map((row) => (
-              <View key={row.key} style={[styles.scheduleRow, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
-                <View style={[styles.iconWrap, { backgroundColor: colors.primaryContainer }]}>
-                  <MaterialCommunityIcons name={row.icon} size={20} color={colors.primary} />
-                </View>
+            {scheduleRows.map((row, index) => (
+              <View
+                key={row.key}
+                style={[
+                  styles.scheduleRow,
+                  {
+                    direction,
+                    borderBottomColor: colors.outline,
+                    borderBottomWidth: index === scheduleRows.length - 1 ? 0 : StyleSheet.hairlineWidth,
+                  },
+                ]}
+              >
+                <MaterialCommunityIcons name={row.icon} size={20} color={colors.textSecondary} />
                 <View style={styles.scheduleCopy}>
                   <Text style={[styles.scheduleLabel, { color: colors.textPrimary }]}>{row.label}</Text>
-                  {row.detail ? <Text style={[styles.scheduleDetail, { color: colors.textSecondary }]}>{row.detail}</Text> : null}
+                  {row.detail ? (
+                    <Text style={[styles.scheduleDetail, { color: colors.textSecondary }]}>{row.detail}</Text>
+                  ) : null}
                 </View>
-                <Text style={[styles.scheduleTime, { color: colors.primary }]}>{row.time}</Text>
+                <Text style={[styles.scheduleTime, { color: colors.textPrimary }]}>{row.time}</Text>
               </View>
             ))}
           </View>
         ) : (
-          <View style={styles.emptyState}>
-            <MaterialCommunityIcons name="calendar-alert-outline" size={34} color={colors.primary} />
+          <View style={[styles.emptyState, { direction }]}>
+            <MaterialCommunityIcons name="calendar-alert-outline" size={20} color={colors.textSecondary} />
             <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t("home.noUpcomingSchedules")}</Text>
           </View>
         )}
@@ -122,51 +139,34 @@ export function SchedulingScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   quickActions: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 16,
+    borderWidth: 1,
+    borderRadius: 16,
+    overflow: "hidden",
+    marginBottom: 24,
   },
   quickAction: {
-    flex: 1,
-    height: 148,
-    minWidth: 0,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 14,
+    minHeight: 56,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
     gap: 12,
-  },
-  quickIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
   quickActionTitle: {
+    flex: 1,
     fontSize: 15,
-    lineHeight: 20,
-    fontWeight: "800",
-    textAlign: "center",
+    lineHeight: 22,
+    fontWeight: "500",
   },
   scheduleList: {
-    gap: 12,
+    gap: 0,
   },
   scheduleRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  iconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
+    minHeight: 56,
+    paddingVertical: 12,
   },
   scheduleCopy: {
     flex: 1,
@@ -174,26 +174,29 @@ const styles = StyleSheet.create({
   },
   scheduleTime: {
     fontSize: 16,
-    fontWeight: "800",
+    lineHeight: 22,
+    fontWeight: "600",
+    writingDirection: "ltr",
   },
   scheduleLabel: {
     fontSize: 15,
-    fontWeight: "800",
+    lineHeight: 22,
+    fontWeight: "500",
   },
   scheduleDetail: {
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 2,
-    fontWeight: "600",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 4,
+    writingDirection: "ltr",
   },
   emptyState: {
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   emptyText: {
     fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "600",
+    lineHeight: 22,
+    fontWeight: "400",
     textAlign: "center",
   },
 });

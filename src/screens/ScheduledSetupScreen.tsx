@@ -84,17 +84,22 @@ export function ScheduledSetupScreen({ navigation }: Props) {
         </View>
       }
     >
+      <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("scheduled.subtitle")}</Text>
       <SectionEyebrow>{t("scheduled.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
         <View style={styles.toggleRow}>
           <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("scheduled.enableLabel")}</Text>
-          <Switch value={enabled} onValueChange={setEnabled} />
+          <Switch
+            value={enabled}
+            onValueChange={setEnabled}
+            accessibilityLabel={t("scheduled.enableLabel")}
+          />
         </View>
       </AnimatedCard>
 
       <SectionEyebrow marginBottom={12}>{t("scheduled.eyebrowTimes")}</SectionEyebrow>
       <AnimatedCard delay={120}>
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 6 }]}>{t("scheduled.timesLabel")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("scheduled.timesLabel")}</Text>
         <Text style={[styles.hint, { color: colors.textSecondary }, isRtl && styles.hintRtl]}>{t("scheduled.timesHint")}</Text>
         {times.map((time, i) => (
           <View key={`t-${i}`} style={styles.timeRow}>
@@ -121,13 +126,13 @@ export function ScheduledSetupScreen({ navigation }: Props) {
           style={({ pressed }) => [
             styles.addRow,
             {
-              borderColor: colors.primary,
-              backgroundColor: pressed ? colors.primaryContainerPressed : colors.primaryContainer,
+              borderColor: colors.outline,
+              backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
             },
           ]}
         >
-          <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primary} />
-          <Text style={[styles.addLabel, { color: colors.onPrimaryContainer }]}>{t("scheduled.addTime")}</Text>
+          <MaterialCommunityIcons name="plus" size={20} color={colors.textSecondary} />
+          <Text style={[styles.addLabel, { color: colors.textPrimary }]}>{t("scheduled.addTime")}</Text>
         </Pressable>
       </AnimatedCard>
       <AppDialog
@@ -142,8 +147,9 @@ export function ScheduledSetupScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
-  hint: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  screenIntro: { fontSize: 15, lineHeight: 24, marginBottom: 20 },
+  fieldLabel: { fontSize: 15, fontWeight: "500", lineHeight: 22 },
+  hint: { fontSize: 14, lineHeight: 22, marginBottom: 12 },
   hintRtl: { writingDirection: "rtl" },
   toggleRow: {
     flexDirection: "row",
@@ -164,19 +170,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
+    gap: 8,
     minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     marginTop: 4,
   },
   addLabel: {
     fontSize: 15,
-    fontWeight: "700",
+    lineHeight: 22,
+    fontWeight: "500",
   },
   saveFooter: {
     paddingHorizontal: 20,
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 24,
   },
 });

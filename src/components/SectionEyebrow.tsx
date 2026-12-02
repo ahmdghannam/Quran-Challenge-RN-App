@@ -9,19 +9,18 @@ type SectionEyebrowProps = {
 };
 
 export function SectionEyebrow({ children, style, marginBottom }: SectionEyebrowProps) {
-  const { colors, language } = useAppPreferences();
-  const text = language === "en" ? children.toUpperCase() : children;
+  const { colors } = useAppPreferences();
   return (
-    <Text style={[styles.eyebrow, { color: colors.textSecondary, marginBottom: marginBottom ?? 10 }, style]}>
-      {text}
+    <Text style={[styles.eyebrow, { color: colors.textSecondary, marginBottom: marginBottom ?? 12 }, style]}>
+      {children}
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
   eyebrow: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.1,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "500",
   },
 });

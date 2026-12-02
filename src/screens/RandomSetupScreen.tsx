@@ -17,7 +17,7 @@ import { useAppPreferences } from "../state/appPreferences";
 type Props = NativeStackScreenProps<RootStackParamList, "RandomSetup">;
 
 export function RandomSetupScreen({ navigation }: Props) {
-  const { colors, t } = useAppPreferences();
+  const { colors, direction, t } = useAppPreferences();
   const [enabled, setEnabled] = useState(false);
   const [start, setStart] = useState("08:00");
   const [end, setEnd] = useState("22:00");
@@ -70,17 +70,22 @@ export function RandomSetupScreen({ navigation }: Props) {
         </View>
       }
     >
+      <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("random.subtitle")}</Text>
       <SectionEyebrow>{t("random.eyebrowToggle")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <View style={styles.toggleRow}>
+        <View style={[styles.toggleRow, { direction }]}>
           <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t("random.enableLabel")}</Text>
-          <Switch value={enabled} onValueChange={setEnabled} />
+          <Switch
+            value={enabled}
+            onValueChange={setEnabled}
+            accessibilityLabel={t("random.enableLabel")}
+          />
         </View>
       </AnimatedCard>
 
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowWindow")}</SectionEyebrow>
       <AnimatedCard delay={110}>
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.windowLabel")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("random.windowLabel")}</Text>
         <Text style={[styles.hint, { color: colors.textSecondary }]}>{t("random.windowHint")}</Text>
         <TimePickerField label={t("random.windowStart")} value={start} onChange={setStart} />
         <TimePickerField label={t("random.windowEnd")} value={end} onChange={setEnd} />
@@ -88,8 +93,8 @@ export function RandomSetupScreen({ navigation }: Props) {
 
       <SectionEyebrow marginBottom={12}>{t("random.eyebrowCount")}</SectionEyebrow>
       <AnimatedCard delay={150}>
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 10 }]}>{t("random.countLabel")}</Text>
-        <View style={styles.countRow}>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }]}>{t("random.countLabel")}</Text>
+        <View style={[styles.countRow, { backgroundColor: colors.surfaceAlt, direction }]}>
           {(["1", "2", "3", "4"] as const).map((v) => {
             const selected = count === v;
             return (
@@ -101,16 +106,14 @@ export function RandomSetupScreen({ navigation }: Props) {
                 style={({ pressed }) => [
                   styles.countCell,
                   {
-                    borderColor: selected ? colors.primary : colors.outline,
-                    backgroundColor: selected ? colors.primaryContainer : colors.surfaceAlt,
-                    opacity: pressed ? 0.88 : 1,
+                    backgroundColor: selected ? colors.primary : pressed ? colors.surface : "transparent",
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.countCellLabel,
-                    { color: selected ? colors.onPrimaryContainer : colors.textPrimary },
+                    { color: selected ? colors.onPrimary : colors.textPrimary },
                   ]}
                 >
                   {v}
@@ -132,8 +135,9 @@ export function RandomSetupScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  fieldLabel: { fontSize: 14, fontWeight: "600", lineHeight: 20 },
-  hint: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  screenIntro: { fontSize: 15, lineHeight: 24, marginBottom: 20 },
+  fieldLabel: { fontSize: 15, fontWeight: "500", lineHeight: 22 },
+  hint: { fontSize: 14, lineHeight: 22, marginBottom: 12 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -143,25 +147,26 @@ const styles = StyleSheet.create({
   countRow: {
     flexDirection: "row",
     alignItems: "stretch",
-    gap: 8,
+    gap: 4,
     width: "100%",
+    padding: 4,
+    borderRadius: 12,
   },
   countCell: {
     flex: 1,
     minWidth: 0,
     minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 2,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
   countCellLabel: {
-    fontSize: 17,
-    fontWeight: "700",
+    fontSize: 16,
+    fontWeight: "500",
   },
   saveFooter: {
     paddingHorizontal: 20,
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 24,
   },
 });
