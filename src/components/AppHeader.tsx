@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { IconButton, Text } from "react-native-paper";
 import { useAppPreferences } from "../state/appPreferences";
+import { getDirectionalTextStyle } from "./DirectionalText";
 
 type AppHeaderProps = {
   title: string;
@@ -10,14 +11,21 @@ type AppHeaderProps = {
 };
 
 export function AppHeader({ title, onBack, rightIcon, onRightPress }: AppHeaderProps) {
-  const { colors, isRtl } = useAppPreferences();
+  const { colors, isRtl, direction } = useAppPreferences();
   return (
     <View style={styles.row}>
       <View style={[styles.side, styles.sideStart]}>
         {onBack ? <IconButton icon={isRtl ? "arrow-right" : "arrow-left"} size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
       </View>
       <View style={styles.center}>
-        <Text variant="titleLarge" style={[styles.title, { color: colors.textPrimary }, isRtl && styles.rtlText]}>
+        <Text
+          variant="titleLarge"
+          style={[
+            styles.title,
+            { color: colors.textPrimary, letterSpacing: direction === "rtl" ? 0 : undefined },
+            getDirectionalTextStyle(direction),
+          ]}
+        >
           {title}
         </Text>
       </View>
@@ -54,9 +62,5 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: "500",
     lineHeight: 36,
-  },
-  rtlText: {
-    writingDirection: "rtl",
-    letterSpacing: 0,
   },
 });

@@ -1,4 +1,5 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { DirectionalText as Text } from "./DirectionalText";
 import { useAppPreferences } from "../state/appPreferences";
 
 export type AppDialogAction = {

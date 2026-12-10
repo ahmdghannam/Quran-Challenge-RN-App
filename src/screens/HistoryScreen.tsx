@@ -1,20 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, ListRenderItem, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, ListRenderItem, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
-import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
-import { TabSwipeContainer } from "../components/TabSwipeContainer";
 import { SectionEyebrow } from "../components/SectionEyebrow";
-import { RootStackParamList } from "../navigation/types";
-import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
+import { DirectionalText as Text } from "../components/DirectionalText";
+import type { HomeTabScreenProps } from "../navigation/types";
 import { loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { ChallengeMode, ChallengeOutcome, ChallengeSessionRecord } from "../types/challenge";
 
-type Props = NativeStackScreenProps<RootStackParamList, "History">;
+type Props = HomeTabScreenProps<"History">;
 
 function formatDate(iso: string, locale: string) {
   try {
@@ -28,7 +25,7 @@ function formatDate(iso: string, locale: string) {
 }
 
 export function HistoryScreen({ navigation }: Props) {
-  const { colors, direction, isRtl, t, language } = useAppPreferences();
+  const { colors, direction, t, language } = useAppPreferences();
   const [sessions, setSessions] = useState<ChallengeSessionRecord[]>([]);
   const [outcomeFilter, setOutcomeFilter] = useState<ChallengeOutcome | "all">("all");
   const [modeFilter, setModeFilter] = useState<ChallengeMode | "all">("all");
@@ -141,34 +138,8 @@ export function HistoryScreen({ navigation }: Props) {
       ? t("history.statsLine").replace("{correct}", String(correctInList)).replace("{total}", String(filteredSessions.length))
       : null;
 
-  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
-    if (tab === "history") return;
-    if (tab === "home") navigation.popTo("Home", { tabAnimation });
-    if (tab === "games") navigation.popTo("GameModes", { tabAnimation });
-    if (tab === "schedule") navigation.popTo("Scheduling", { tabAnimation });
-  };
-
   return (
-    <TabSwipeContainer
-      currentTab="history"
-      isRtl={isRtl}
-      onNavigate={(tab) => navigateTab(tab, getTabAnimation("history", tab, isRtl))}
-    >
-      <Screen
-        title={t("history.title")}
-        fixedFooter={
-          <HomeBottomNav
-            activeTab="history"
-            labels={{
-              home: t("home.tabHome"),
-              games: t("home.tabGames"),
-              schedule: t("home.schedule"),
-              history: t("home.history"),
-            }}
-            onTabPress={(tab) => navigateTab(tab, "none")}
-          />
-        }
-      >
+    <Screen title={t("history.title")} respectBottomInset={false}>
       <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("history.subtitle")}</Text>
       {sessions.length === 0 ? (
         <>
@@ -245,8 +216,7 @@ export function HistoryScreen({ navigation }: Props) {
           )}
         </>
       )}
-      </Screen>
-    </TabSwipeContainer>
+    </Screen>
   );
 }
 

@@ -1,22 +1,19 @@
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppDialog } from "../components/AppDialog";
-import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
-import { TabSwipeContainer } from "../components/TabSwipeContainer";
-import type { RootStackParamList } from "../navigation/types";
-import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
+import { DirectionalText as Text } from "../components/DirectionalText";
+import type { HomeTabScreenProps } from "../navigation/types";
 import { loadPinnedPracticeMode, savePinnedPracticeMode } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import type { PracticeMode } from "../types/challenge";
 
-type Props = NativeStackScreenProps<RootStackParamList, "GameModes">;
+type Props = HomeTabScreenProps<"GameModes">;
 
 export function GameModesScreen({ navigation }: Props) {
-  const { colors, direction, isRtl, t } = useAppPreferences();
+  const { colors, direction, t } = useAppPreferences();
   const [pinnedMode, setPinnedMode] = useState<PracticeMode | null>(null);
   const [pinningMode, setPinningMode] = useState<PracticeMode | null>(null);
   const [pinErrorVisible, setPinErrorVisible] = useState(false);
@@ -57,13 +54,6 @@ export function GameModesScreen({ navigation }: Props) {
     }
   };
 
-  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
-    if (tab === "games") return;
-    if (tab === "home") navigation.popTo("Home", { tabAnimation });
-    if (tab === "schedule") navigation.popTo("Scheduling", { tabAnimation });
-    if (tab === "history") navigation.popTo("History", { tabAnimation });
-  };
-
   const modes: {
     id: PracticeMode;
     title: string;
@@ -98,26 +88,7 @@ export function GameModesScreen({ navigation }: Props) {
 
   return (
     <>
-      <TabSwipeContainer
-        currentTab="games"
-        isRtl={isRtl}
-        onNavigate={(tab) => navigateTab(tab, getTabAnimation("games", tab, isRtl))}
-      >
-        <Screen
-          title={t("modes.title")}
-          fixedFooter={
-            <HomeBottomNav
-              activeTab="games"
-              labels={{
-                home: t("home.tabHome"),
-                games: t("home.tabGames"),
-                schedule: t("home.schedule"),
-                history: t("home.history"),
-              }}
-              onTabPress={(tab) => navigateTab(tab, "none")}
-            />
-          }
-        >
+      <Screen title={t("modes.title")} respectBottomInset={false}>
           <Text style={[styles.intro, { color: colors.textSecondary }]}>{t("modes.subtitle")}</Text>
           <View style={styles.modeList}>
           {modes.map((mode) => {
@@ -188,8 +159,7 @@ export function GameModesScreen({ navigation }: Props) {
             );
           })}
           </View>
-        </Screen>
-      </TabSwipeContainer>
+      </Screen>
       <AppDialog
         visible={pinErrorVisible}
         onDismiss={() => setPinErrorVisible(false)}

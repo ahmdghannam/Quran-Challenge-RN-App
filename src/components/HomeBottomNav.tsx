@@ -1,11 +1,19 @@
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { AppColors } from "../theme/palettes";
 import { useAppPreferences } from "../state/appPreferences";
+import type { HomeTabParamList } from "../navigation/types";
+import { DirectionalText as Text } from "./DirectionalText";
 
 export type HomeTab = "home" | "games" | "schedule" | "history";
+export const homeTabRouteNames: Record<HomeTab, keyof HomeTabParamList> = {
+  home: "Home",
+  games: "GameModes",
+  schedule: "Scheduling",
+  history: "History",
+};
 
 type HomeBottomNavProps = {
   activeTab: HomeTab;

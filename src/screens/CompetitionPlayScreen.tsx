@@ -1,13 +1,14 @@
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { ProgressBar, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { RootStackParamList } from "../navigation/types";
 import { fetchRandomAyah } from "../services/quranApiService";
 import { useAppPreferences } from "../state/appPreferences";
@@ -330,7 +331,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
 
   if (phase === "done") {
     return (
-      <Screen title={t("competition.doneTitle")} onBack={() => navigation.navigate("Home")}>
+      <Screen title={t("competition.doneTitle")} onBack={() => navigation.popTo("MainTabs", { screen: "Home" })}>
         <AnimatedCard variant="featured" delay={40}>
           <SectionEyebrow>{t("competition.doneSubtitle")}</SectionEyebrow>
           <Text style={[styles.doneHint, { color: colors.textSecondary }]}>{t("competition.doneBody")}</Text>
@@ -349,7 +350,7 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
             </View>
           ))}
         </AnimatedCard>
-        <PrimaryButton label={t("competition.backHome")} onPress={() => navigation.navigate("Home")} />
+        <PrimaryButton label={t("competition.backHome")} onPress={() => navigation.popTo("MainTabs", { screen: "Home" })} />
       </Screen>
     );
   }

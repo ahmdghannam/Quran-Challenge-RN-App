@@ -1,9 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useCallback, useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Button } from "react-native-paper";
 import { useAppPreferences } from "../state/appPreferences";
+import { DirectionalText as Text } from "./DirectionalText";
 import { dateToHhmm, hhmmToLocalDate } from "../utils/timeHHmm";
 
 type TimePickerFieldProps = {

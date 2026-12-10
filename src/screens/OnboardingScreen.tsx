@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
@@ -8,6 +8,7 @@ import { Screen } from "../components/Screen";
 import { RootStackParamList } from "../navigation/types";
 import { setOnboardingComplete } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { layout } from "../theme/layout";
 
 export type OnboardingPanelProps = {
@@ -95,7 +96,7 @@ export function OnboardingScreen({ navigation }: Props) {
     <OnboardingPanel
       onContinue={async () => {
         await setOnboardingComplete();
-        navigation.replace("Home");
+        navigation.replace("MainTabs", { screen: "Home" });
       }}
     />
   );

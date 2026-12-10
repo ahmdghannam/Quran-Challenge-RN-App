@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { SegmentedButtons, Switch, Text } from "react-native-paper";
 import { useState } from "react";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { getDirectionalTextStyle } from "../components/DirectionalText";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { AppDialog, AppDialogAction } from "../components/AppDialog";
 import { ChevronListRow } from "../components/ChevronListRow";
@@ -17,7 +18,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
 export function SettingsScreen({ navigation }: Props) {
   const {
     colors,
-    isRtl,
+    direction,
     language,
     languageFollowSystem,
     setLanguageFollowSystem,
@@ -75,15 +76,15 @@ export function SettingsScreen({ navigation }: Props) {
 
   return (
     <Screen title={t("settings.title")} onBack={() => navigation.goBack()}>
-      <Text style={[styles.intro, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
+      <Text style={[styles.intro, { color: colors.textSecondary }, getDirectionalTextStyle(direction)]}>
         {t("settings.subtitle")}
       </Text>
       <SectionEyebrow>{t("settings.eyebrowPrivacy")}</SectionEyebrow>
       <AnimatedCard delay={70}>
-        <Text style={[styles.cardHeading, { color: colors.textPrimary }, isRtl && styles.rtlText]}>
+        <Text style={[styles.cardHeading, { color: colors.textPrimary }, getDirectionalTextStyle(direction)]}>
           {t("settings.dataPolicyHeading")}
         </Text>
-        <Text style={[styles.body, { color: colors.textSecondary }, isRtl && styles.rtlText]}>
+        <Text style={[styles.body, { color: colors.textSecondary }, getDirectionalTextStyle(direction)]}>
           {t("settings.dataPolicyBody")}
         </Text>
       </AnimatedCard>
@@ -91,7 +92,7 @@ export function SettingsScreen({ navigation }: Props) {
       <SectionEyebrow marginBottom={12}>{t("settings.eyebrowExperience")}</SectionEyebrow>
       <AnimatedCard delay={120}>
         <View style={styles.toggleRow}>
-          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.reducedMotion")}</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, getDirectionalTextStyle(direction)]}>{t("settings.reducedMotion")}</Text>
           <Switch
             accessibilityLabel={t("settings.reducedMotion")}
             value={reducedMotion}
@@ -100,40 +101,40 @@ export function SettingsScreen({ navigation }: Props) {
         </View>
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
         <View style={styles.toggleRow}>
-          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncLanguageWithDevice")}</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, getDirectionalTextStyle(direction)]}>{t("settings.syncLanguageWithDevice")}</Text>
           <Switch
             accessibilityLabel={t("settings.syncLanguageWithDevice")}
             value={languageFollowSystem}
             onValueChange={setLanguageFollowSystem}
           />
         </View>
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.language")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, getDirectionalTextStyle(direction)]}>{t("settings.language")}</Text>
         <SegmentedButtons
           style={[styles.segmentedButtons, languageFollowSystem && styles.segmentedMuted]}
           value={language}
           onValueChange={(value) => setLanguage(value as "en" | "ar")}
           buttons={[
-            { value: "en", label: "English", disabled: languageFollowSystem },
-            { value: "ar", label: "العربية", disabled: languageFollowSystem },
+            { value: "en", label: "English", labelStyle: { writingDirection: "ltr", textAlign: "center" }, disabled: languageFollowSystem },
+            { value: "ar", label: "العربية", labelStyle: { writingDirection: "rtl", textAlign: "center" }, disabled: languageFollowSystem },
           ]}
         />
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
         <View style={styles.toggleRow}>
-          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, isRtl && styles.rtlText]}>{t("settings.syncThemeWithDevice")}</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textPrimary }, getDirectionalTextStyle(direction)]}>{t("settings.syncThemeWithDevice")}</Text>
           <Switch
             accessibilityLabel={t("settings.syncThemeWithDevice")}
             value={themeFollowSystem}
             onValueChange={setThemeFollowSystem}
           />
         </View>
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, isRtl && styles.rtlText]}>{t("settings.theme")}</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary, marginBottom: 8 }, getDirectionalTextStyle(direction)]}>{t("settings.theme")}</Text>
         <SegmentedButtons
           style={[styles.segmentedButtons, themeFollowSystem && styles.segmentedMuted]}
           value={themeMode}
           onValueChange={(value) => setThemeMode(value as "dark" | "light")}
           buttons={[
-            { value: "dark", label: t("settings.themeDark"), disabled: themeFollowSystem },
-            { value: "light", label: t("settings.themeLight"), disabled: themeFollowSystem },
+            { value: "dark", label: t("settings.themeDark"), labelStyle: getDirectionalTextStyle(direction), disabled: themeFollowSystem },
+            { value: "light", label: t("settings.themeLight"), labelStyle: getDirectionalTextStyle(direction), disabled: themeFollowSystem },
           ]}
         />
       </AnimatedCard>
@@ -179,10 +180,6 @@ const styles = StyleSheet.create({
   },
   segmentedMuted: {
     opacity: 0.5,
-  },
-  rtlText: {
-    writingDirection: "rtl",
-    textAlign: "right",
   },
   divider: {
     height: StyleSheet.hairlineWidth,

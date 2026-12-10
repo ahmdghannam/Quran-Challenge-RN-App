@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Switch } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { AppDialog } from "../components/AppDialog";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { TimePickerField } from "../components/TimePickerField";
 import { RootStackParamList } from "../navigation/types";

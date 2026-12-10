@@ -1,23 +1,20 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
-import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
-import { TabSwipeContainer } from "../components/TabSwipeContainer";
 import { SectionEyebrow } from "../components/SectionEyebrow";
-import { RootStackParamList } from "../navigation/types";
-import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
+import { DirectionalText as Text } from "../components/DirectionalText";
+import type { HomeTabScreenProps } from "../navigation/types";
 import { loadChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { ChallengeConfig } from "../types/challenge";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Scheduling">;
+type Props = HomeTabScreenProps<"Scheduling">;
 
 export function SchedulingScreen({ navigation }: Props) {
-  const { colors, direction, isRtl, t } = useAppPreferences();
+  const { colors, direction, t } = useAppPreferences();
   const [config, setConfig] = useState<ChallengeConfig | null>(null);
 
   useFocusEffect(
@@ -60,34 +57,8 @@ export function SchedulingScreen({ navigation }: Props) {
     },
   ];
 
-  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
-    if (tab === "schedule") return;
-    if (tab === "home") navigation.popTo("Home", { tabAnimation });
-    if (tab === "games") navigation.popTo("GameModes", { tabAnimation });
-    if (tab === "history") navigation.popTo("History", { tabAnimation });
-  };
-
   return (
-    <TabSwipeContainer
-      currentTab="schedule"
-      isRtl={isRtl}
-      onNavigate={(tab) => navigateTab(tab, getTabAnimation("schedule", tab, isRtl))}
-    >
-      <Screen
-        title={t("home.scheduling")}
-        fixedFooter={
-          <HomeBottomNav
-            activeTab="schedule"
-            labels={{
-              home: t("home.tabHome"),
-              games: t("home.tabGames"),
-              schedule: t("home.schedule"),
-              history: t("home.history"),
-            }}
-            onTabPress={(tab) => navigateTab(tab, "none")}
-          />
-        }
-      >
+    <Screen title={t("home.scheduling")} respectBottomInset={false}>
       <View style={[styles.quickActions, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
         {setupActions.map((action, index) => (
           <Pressable
@@ -150,8 +121,7 @@ export function SchedulingScreen({ navigation }: Props) {
           </View>
         )}
       </AnimatedCard>
-      </Screen>
-    </TabSwipeContainer>
+    </Screen>
   );
 }
 

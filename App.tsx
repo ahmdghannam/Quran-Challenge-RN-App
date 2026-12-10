@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import type { InitialState } from "@react-navigation/native";
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -14,6 +14,7 @@ import { navigationRef } from "./src/navigation/navigationRef";
 import { NotificationResponseBridge } from "./src/navigation/NotificationResponseBridge";
 import { registerForPushNotificationsAsync } from "./src/services/notificationService";
 import { OnboardingPanel } from "./src/screens/OnboardingScreen";
+import { DirectionalText as Text } from "./src/components/DirectionalText";
 import { hydrateStorage, loadOnboardingComplete, setOnboardingComplete } from "./src/services/storageService";
 import { AppPreferencesProvider, useAppPreferences } from "./src/state/appPreferences";
 import { createAppTheme, createPaperTheme } from "./src/theme/theme";
@@ -44,7 +45,7 @@ function AppContent() {
   const [bootstrap, setBootstrap] = useState<AppBootstrap>("loading");
 
   const mainInitialState: InitialState = {
-    routes: [{ name: "Home" }],
+    routes: [{ name: "MainTabs" }],
     index: 0,
   };
 
@@ -94,6 +95,7 @@ function AppContent() {
             <NavigationContainer
               ref={navigationRef}
               theme={appTheme}
+              direction={direction}
               linking={linking}
               initialState={mainInitialState}
             >

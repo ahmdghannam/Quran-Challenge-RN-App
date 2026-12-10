@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useAppPreferences } from "../state/appPreferences";
+import { DirectionalText as Text } from "./DirectionalText";
 
 type PrimaryButtonProps = {
   label: string;

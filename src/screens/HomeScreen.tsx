@@ -1,19 +1,16 @@
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
-import { TabSwipeContainer } from "../components/TabSwipeContainer";
-import { RootStackParamList } from "../navigation/types";
-import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
+import { DirectionalText as Text } from "../components/DirectionalText";
+import type { HomeTabScreenProps } from "../navigation/types";
 import { loadPinnedPracticeMode, loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import type { PracticeMode, UserProgress } from "../types/challenge";
 import { layout } from "../theme/layout";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Home">;
+type Props = HomeTabScreenProps<"Home">;
 
 export function HomeScreen({ navigation }: Props) {
   const { colors, direction, isRtl, t } = useAppPreferences();
@@ -77,37 +74,14 @@ export function HomeScreen({ navigation }: Props) {
         break;
     }
   };
-  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
-    if (tab === "home") return;
-    if (tab === "games") navigation.popTo("GameModes", { tabAnimation });
-    if (tab === "schedule") navigation.popTo("Scheduling", { tabAnimation });
-    if (tab === "history") navigation.popTo("History", { tabAnimation });
-  };
   const pinnedDetails = pinnedMode ? modeDetails(pinnedMode) : null;
 
   return (
-    <TabSwipeContainer
-      currentTab="home"
-      isRtl={isRtl}
-      onNavigate={(tab) => navigateTab(tab, getTabAnimation("home", tab, isRtl))}
+    <Screen
+      respectBottomInset={false}
+      contentTopPadding={layout.homeHeroAdditionalTop}
+      padded
     >
-      <Screen
-        respectBottomInset={false}
-        contentTopPadding={layout.homeHeroAdditionalTop}
-        fixedFooter={
-          <HomeBottomNav
-            activeTab="home"
-            labels={{
-              home: t("home.tabHome"),
-              games: t("home.tabGames"),
-              schedule: t("home.schedule"),
-              history: t("home.history"),
-            }}
-            onTabPress={(tab) => navigateTab(tab, "none")}
-          />
-        }
-        padded
-      >
       <View style={styles.page}>
         <View style={[styles.heroRow, { direction }]}>
           <View style={styles.heroCopy}>
@@ -173,13 +147,12 @@ export function HomeScreen({ navigation }: Props) {
             onPress={() =>
               pinnedMode
                 ? startMode(pinnedMode)
-                : navigateTab("games", getTabAnimation("home", "games", isRtl))
+                : navigation.jumpTo("GameModes")
             }
           />
         </View>
       </View>
-      </Screen>
-    </TabSwipeContainer>
+    </Screen>
   );
 }
 

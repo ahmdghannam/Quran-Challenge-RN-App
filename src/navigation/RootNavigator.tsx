@@ -1,7 +1,9 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createMaterialTopTabNavigator, type MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import { RootStackParamList } from "./types";
+import { RootStackParamList, HomeTabParamList } from "./types";
+import { HomeBottomNav, homeTabRouteNames, type HomeTab } from "../components/HomeBottomNav";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { GameModesScreen } from "../screens/GameModesScreen";
@@ -20,6 +22,51 @@ import { loadChallengeConfig } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tabs = createMaterialTopTabNavigator<HomeTabParamList>();
+
+const routeToHomeTab: Record<string, HomeTab> = {
+  Home: "home",
+  GameModes: "games",
+  Scheduling: "schedule",
+  History: "history",
+};
+
+function HomeTabsBar({ state, navigation }: MaterialTopTabBarProps) {
+  const { t } = useAppPreferences();
+  const activeTab = routeToHomeTab[state.routes[state.index]?.name] ?? "home";
+
+  return (
+    <HomeBottomNav
+      activeTab={activeTab}
+      labels={{
+        home: t("home.tabHome"),
+        games: t("home.tabGames"),
+        schedule: t("home.schedule"),
+        history: t("home.history"),
+      }}
+      onTabPress={(tab) => navigation.jumpTo(homeTabRouteNames[tab])}
+    />
+  );
+}
+
+function HomeTabsNavigator() {
+  return (
+    <Tabs.Navigator
+      tabBarPosition="bottom"
+      tabBar={(props) => <HomeTabsBar {...props} />}
+      screenOptions={{
+        swipeEnabled: true,
+        animationEnabled: false,
+        sceneStyle: { flex: 1 },
+      }}
+    >
+      <Tabs.Screen name="Home" component={HomeScreen} />
+      <Tabs.Screen name="GameModes" component={GameModesScreen} />
+      <Tabs.Screen name="Scheduling" component={SchedulingScreen} />
+      <Tabs.Screen name="History" component={HistoryScreen} />
+    </Tabs.Navigator>
+  );
+}
 
 export function RootNavigator() {
   const { colors, themeMode } = useAppPreferences();
@@ -42,7 +89,7 @@ export function RootNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName="MainTabs"
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",
@@ -53,30 +100,11 @@ export function RootNavigator() {
       }}
     >
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
-      />
-      <Stack.Screen
-        name="GameModes"
-        component={GameModesScreen}
-        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
-      />
-      <Stack.Screen
-        name="Scheduling"
-        component={SchedulingScreen}
-        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
-      />
+      <Stack.Screen name="MainTabs" component={HomeTabsNavigator} options={{ animation: "none" }} />
       <Stack.Screen name="ScheduledSetup" component={ScheduledSetupScreen} />
       <Stack.Screen name="RandomSetup" component={RandomSetupScreen} />
       <Stack.Screen name="SessionSetup" component={SessionSetupScreen} />
       <Stack.Screen name="Challenge" component={ChallengeScreen} />
-      <Stack.Screen
-        name="History"
-        component={HistoryScreen}
-        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
-      />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="WordRecall" component={WordRecallScreen} />
       <Stack.Screen name="CompetitionSetup" component={CompetitionSetupScreen} />

@@ -1,12 +1,13 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { TextInput, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
 import type { SessionQuestionType } from "../types/challenge";
@@ -72,6 +73,7 @@ export function SessionSetupScreen({ navigation }: Props) {
           textColor={colors.textPrimary}
           theme={inputTheme}
           style={styles.input}
+          contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
           placeholder={String(DEFAULT_ROUNDS)}
         />
       </AnimatedCard>
@@ -164,6 +166,14 @@ const styles = StyleSheet.create({
   },
   input: {
     marginBottom: 4,
+  },
+  inputContent: {
+    textAlign: "left",
+    writingDirection: "ltr",
+  },
+  inputContentRtl: {
+    textAlign: "right",
+    writingDirection: "rtl",
   },
   optionList: {
     gap: 0,

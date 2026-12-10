@@ -1,13 +1,14 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ComponentProps } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { TextInput, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { RootStackParamList } from "../navigation/types";
 import { useAppPreferences } from "../state/appPreferences";
 import {
@@ -372,6 +373,7 @@ export function CompetitionSetupScreen({ navigation }: Props) {
           textColor={colors.textPrimary}
           theme={inputTheme}
           style={styles.input}
+          contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
           placeholder={questionPlaceholder}
         />
         <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{t("competition.durationLabel")}</Text>
@@ -384,6 +386,7 @@ export function CompetitionSetupScreen({ navigation }: Props) {
           textColor={colors.textPrimary}
           theme={inputTheme}
           style={styles.input}
+          contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
           placeholder={String(COMPETITION_DEFAULT_DURATION_SEC)}
         />
         <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{t("competition.questionTypeLabel")}</Text>

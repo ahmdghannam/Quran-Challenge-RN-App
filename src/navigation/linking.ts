@@ -18,12 +18,17 @@ export const linking: LinkingOptions<RootStackParamList> = {
   config: {
     screens: {
       Onboarding: "onboarding",
-      Home: "home",
-      GameModes: "modes",
+      MainTabs: {
+        screens: {
+          Home: "home",
+          GameModes: "modes",
+          Scheduling: "scheduling",
+          History: "history",
+        },
+      },
       ScheduledSetup: "scheduled",
       RandomSetup: "random",
       Challenge: "challenge/:mode",
-      History: "history",
       Settings: "settings",
       WordRecall: "word-recall",
       SessionSetup: "session-setup",

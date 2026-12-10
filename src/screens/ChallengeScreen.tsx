@@ -13,7 +13,6 @@ import {
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
-  Text,
   View,
   type ViewInstance,
 } from "react-native";
@@ -25,6 +24,7 @@ import { ProgressBar, TextInput, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { DirectionalText as Text } from "../components/DirectionalText";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
 import { layout } from "../theme/layout";
@@ -654,7 +654,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
           <Text style={[styles.sessionCompleteBody, { color: colors.textSecondary }]}>
             {t("challenge.sessionCompleteBody").replace("{score}", sessionScore)}
           </Text>
-          <PrimaryButton label={t("challenge.finish")} onPress={() => navigation.navigate("Home")} />
+          <PrimaryButton label={t("challenge.finish")} onPress={() => navigation.popTo("MainTabs", { screen: "Home" })} />
         </AnimatedCard>
       )}
       {!loading && ayah && !sessionComplete && (

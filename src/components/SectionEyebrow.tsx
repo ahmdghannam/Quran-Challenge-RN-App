@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TextStyle } from "react-native";
+import { StyleSheet, TextStyle } from "react-native";
 import { useAppPreferences } from "../state/appPreferences";
+import { DirectionalText as Text } from "./DirectionalText";
 
 type SectionEyebrowProps = {
   children: string;

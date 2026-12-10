@@ -21,7 +21,7 @@ function navigateToChallenge(mode: NotifChallengeMode): void {
     navigationRef.dispatch(
       CommonActions.reset({
         index: 1,
-        routes: [{ name: "Home" }, { name: "Challenge", params: { mode } }],
+        routes: [{ name: "MainTabs" }, { name: "Challenge", params: { mode } }],
       })
     );
   };

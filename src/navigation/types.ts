@@ -1,15 +1,19 @@
+import type { CompositeScreenProps, NavigatorScreenParams } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { MaterialTopTabScreenProps } from "@react-navigation/material-top-tabs";
 import { ChallengeMode, SessionQuestionType } from "../types/challenge";
 import type { CompetitionConfig } from "../types/competition";
 
-type TabRouteParams = {
-  tabAnimation?: "slide_from_left" | "slide_from_right" | "none";
+export type HomeTabParamList = {
+  Home: undefined;
+  GameModes: undefined;
+  Scheduling: undefined;
+  History: undefined;
 };
 
 export type RootStackParamList = {
   Onboarding: undefined;
-  Home: TabRouteParams | undefined;
-  GameModes: TabRouteParams | undefined;
-  Scheduling: TabRouteParams | undefined;
+  MainTabs: NavigatorScreenParams<HomeTabParamList> | undefined;
   ScheduledSetup: undefined;
   RandomSetup: undefined;
   Challenge: {
@@ -19,9 +23,14 @@ export type RootStackParamList = {
     sessionQuestionKinds?: SessionQuestionType[];
   };
   SessionSetup: undefined;
-  History: TabRouteParams | undefined;
   Settings: undefined;
   WordRecall: undefined;
   CompetitionSetup: undefined;
   CompetitionPlay: { config: CompetitionConfig };
 };
+
+export type HomeTabScreenProps<RouteName extends keyof HomeTabParamList> =
+  CompositeScreenProps<
+    MaterialTopTabScreenProps<HomeTabParamList, RouteName>,
+    NativeStackScreenProps<RootStackParamList, "MainTabs">
+  >;
