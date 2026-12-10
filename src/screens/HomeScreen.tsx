@@ -28,6 +28,19 @@ export function HomeScreen({ navigation }: Props) {
 
   const streakDays = progress?.streakDays ?? 0;
   const correctCount = progress?.completedCount ?? 0;
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEntries = (progress?.history ?? []).filter((entry) => {
+    const endedAt = new Date(entry.endedAt);
+    return !Number.isNaN(endedAt.getTime()) && endedAt >= todayStart;
+  });
+  const todayCorrectCount = todayEntries.filter((entry) => entry.outcome === "correct").length;
+  const todayAccuracy = todayEntries.length > 0
+    ? Math.round((todayCorrectCount / todayEntries.length) * 100)
+    : 0;
+  const todayPractice = t("home.todayPractice")
+    .replace("{rounds}", String(todayEntries.length))
+    .replace("{accuracy}", String(todayAccuracy));
   const streakA11y = t("home.streakLine").replace("{count}", String(streakDays));
   const correctA11y = t("home.completedLine").replace("{count}", String(correctCount));
   const modeDetails = (mode: PracticeMode) => {
@@ -104,6 +117,44 @@ export function HomeScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
+        <View style={[styles.metricsRow, { direction }]}>
+          <View
+            style={[
+              styles.metricCard,
+              {
+                backgroundColor: colors.streakSurface,
+                borderColor: colors.outline,
+              },
+            ]}
+            accessible
+            accessibilityLabel={streakA11y}
+          >
+            <View style={[styles.metricValueRow, { direction }]}>
+              <MaterialCommunityIcons name="fire" size={20} color={colors.streakAccent} />
+              <Text style={[styles.metricNumber, { color: colors.textPrimary }]}>{String(streakDays)}</Text>
+            </View>
+            <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>{t("home.streakStatShort")}</Text>
+          </View>
+
+          <View
+            style={[
+              styles.metricCard,
+              {
+                backgroundColor: colors.correctSurface,
+                borderColor: colors.outline,
+              },
+            ]}
+            accessible
+            accessibilityLabel={correctA11y}
+          >
+            <View style={[styles.metricValueRow, { direction }]}>
+              <MaterialCommunityIcons name="check-circle-outline" size={20} color={colors.correctAccent} />
+              <Text style={[styles.metricNumber, { color: colors.textPrimary }]}>{String(correctCount)}</Text>
+            </View>
+            <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>{t("home.correctStatShort")}</Text>
+          </View>
+        </View>
+
         <HomeActionCard
           eyebrow={t("home.suggestedMode")}
           title={t("home.playFab")}
@@ -125,15 +176,13 @@ export function HomeScreen({ navigation }: Props) {
               },
             ]}
           >
-            <View style={styles.progressMetric} accessible accessibilityLabel={streakA11y}>
-              <Text style={[styles.progressNumber, { color: colors.textPrimary }]}>{String(streakDays)}</Text>
-              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("home.streakStatShort")}</Text>
-            </View>
-            <View style={[styles.progressDivider, { backgroundColor: colors.outline }]} />
-            <View style={styles.progressMetric} accessible accessibilityLabel={correctA11y}>
-              <Text style={[styles.progressNumber, { color: colors.textPrimary }]}>{String(correctCount)}</Text>
-              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("home.correctStatShort")}</Text>
-            </View>
+            <Text
+              style={[styles.todayPractice, { color: colors.textPrimary }]}
+              accessible
+              accessibilityLabel={todayPractice}
+            >
+              {todayPractice}
+            </Text>
           </View>
         </View>
 
@@ -219,7 +268,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginBottom: 24,
+    marginBottom: 16,
   },
   heroCopy: {
     flex: 1,
@@ -286,21 +335,49 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   progressPanel: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    justifyContent: "center",
     borderWidth: 1,
     borderRadius: 16,
     paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  progressMetric: {
-    flex: 1,
-    alignItems: "flex-start",
+    paddingHorizontal: 20,
     gap: 4,
   },
-  progressNumber: {
-    fontSize: 28,
-    lineHeight: 36,
+  metricsRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 20,
+  },
+  metricCard: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 84,
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  metricValueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  metricNumber: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: "500",
+    fontVariant: ["tabular-nums"],
+  },
+  metricLabel: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  todayPractice: {
+    fontSize: 17,
+    lineHeight: 24,
     fontWeight: "500",
     fontVariant: ["tabular-nums"],
   },
@@ -308,10 +385,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 22,
     fontWeight: "400",
-  },
-  progressDivider: {
-    width: StyleSheet.hairlineWidth,
-    height: 40,
-    marginHorizontal: 16,
   },
 });

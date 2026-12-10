@@ -15,6 +15,10 @@ export const darkColors = {
   danger: "#F97066",
   warning: "#FEC84B",
   outline: "#383D35",
+  streakSurface: "#3A2F1B",
+  streakAccent: "#F0C36A",
+  correctSurface: "#263243",
+  correctAccent: "#A9C3E8",
 } as const;
 
 export const lightColors = {
@@ -34,6 +38,10 @@ export const lightColors = {
   danger: "#D93025",
   warning: "#B7791F",
   outline: "#D8DCD3",
+  streakSurface: "#F9EFD9",
+  streakAccent: "#946200",
+  correctSurface: "#E8EEF6",
+  correctAccent: "#47658E",
 } as const;
 
 export type AppColors = {
@@ -53,4 +61,8 @@ export type AppColors = {
   danger: string;
   warning: string;
   outline: string;
+  streakSurface: string;
+  streakAccent: string;
+  correctSurface: string;
+  correctAccent: string;
 };

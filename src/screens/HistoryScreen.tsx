@@ -240,7 +240,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     borderWidth: 1,
     borderRadius: 10,
   },
@@ -249,6 +250,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "500",
+    paddingHorizontal: 4,
+    textAlign: "start",
   },
   filters: {
     marginTop: 16,

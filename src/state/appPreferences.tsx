@@ -63,6 +63,7 @@ export type TranslationKey =
   | "home.title"
   | "home.subtitle"
   | "home.today"
+  | "home.todayPractice"
   | "home.noChallenge"
   | "home.configScheduled"
   | "home.configRandom"
@@ -313,7 +314,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.error": "Could not save",
     "home.title": "Quran practice",
     "home.subtitle": "Guess the Surah or recall a missing word",
-    "home.today": "Progress",
+    "home.today": "Today's practice",
+    "home.todayPractice": "{rounds} rounds · {accuracy}% accuracy",
     "home.noChallenge": "No challenge configured yet. Start instantly or set your daily rhythm.",
     "home.configScheduled": "Scheduled: {times}",
     "home.configRandom": "Random: {count}/day · {start}–{end}",
@@ -563,7 +565,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.error": "تعذر الحفظ",
     "home.title": "مراجعة القرآن",
     "home.subtitle": "خمّن السورة أو أكمل الكلمة الناقصة",
-    "home.today": "تقدمك",
+    "home.today": "تدريب اليوم",
+    "home.todayPractice": "{rounds} جولات · دقة {accuracy}%",
     "home.noChallenge": "لا يوجد تحدي مضبوط حاليا. ابدأ الآن أو اضبط جدولك اليومي.",
     "home.configScheduled": "مجدول: {times}",
     "home.configRandom": "عشوائي: {count}/يوم · {start}–{end}",
