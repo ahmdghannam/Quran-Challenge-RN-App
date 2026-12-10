@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createMaterialTopTabNavigator, type MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { AppState } from "react-native";
 import { RootStackParamList, HomeTabParamList } from "./types";
 import { HomeBottomNav, homeTabRouteNames, type HomeTab } from "../components/HomeBottomNav";
@@ -31,20 +31,27 @@ const routeToHomeTab: Record<string, HomeTab> = {
   History: "history",
 };
 
-function HomeTabsBar({ state, navigation }: MaterialTopTabBarProps) {
+function HomeTabsBar({ state, navigation, position }: MaterialTopTabBarProps) {
   const { t } = useAppPreferences();
-  const activeTab = routeToHomeTab[state.routes[state.index]?.name] ?? "home";
+  const routeTab = routeToHomeTab[state.routes[state.index]?.name] ?? "home";
+  const [activeTab, setActiveTab] = useState(routeTab);
+
+  useLayoutEffect(() => setActiveTab(routeTab), [routeTab]);
 
   return (
     <HomeBottomNav
       activeTab={activeTab}
+      position={position}
       labels={{
         home: t("home.tabHome"),
         games: t("home.tabGames"),
         schedule: t("home.schedule"),
         history: t("home.history"),
       }}
-      onTabPress={(tab) => navigation.jumpTo(homeTabRouteNames[tab])}
+      onTabPress={(tab) => {
+        setActiveTab(tab);
+        navigation.jumpTo(homeTabRouteNames[tab]);
+      }}
     />
   );
 }
@@ -74,8 +81,12 @@ export function RootNavigator() {
   useEffect(() => {
     const sync = () => {
       void (async () => {
-        const cfg = await loadChallengeConfig();
-        await applyChallengeNotificationSchedule(cfg);
+        try {
+          const cfg = await loadChallengeConfig();
+          await applyChallengeNotificationSchedule(cfg);
+        } catch (error) {
+          console.error("Failed to sync challenge notifications", error);
+        }
       })();
     };
     sync();

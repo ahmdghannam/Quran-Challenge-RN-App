@@ -3,8 +3,9 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { ProgressBar, TextInput, useTheme } from "react-native-paper";
+import { ProgressBar, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { DirectionalTextInput as TextInput } from "../components/DirectionalTextInput";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -447,10 +448,8 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
-              textAlign={isRtl ? "right" : "left"}
               theme={inputTheme}
               style={styles.input}
-              contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
               outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
               returnKeyType="done"
               onSubmitEditing={validateGuessSurah}
@@ -493,10 +492,8 @@ export function CompetitionPlayScreen({ route, navigation }: Props) {
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
-              textAlign={isRtl ? "right" : "left"}
               theme={inputTheme}
               style={styles.input}
-              contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
               outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
               returnKeyType="done"
               onSubmitEditing={validateMissingWord}
@@ -656,8 +653,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   input: { marginBottom: 12 },
-  inputContent: { textAlign: "left", writingDirection: "ltr" },
-  inputContentRtl: { textAlign: "right", writingDirection: "rtl" },
   inputOutlineRtl: { direction: "rtl" },
   feedbackWrap: {
     paddingVertical: 8,

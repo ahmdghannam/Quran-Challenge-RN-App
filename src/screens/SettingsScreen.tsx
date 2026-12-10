@@ -36,13 +36,21 @@ export function SettingsScreen({ navigation }: Props) {
   const dismissNotice = () => setNotice(null);
 
   const onTestPermission = async () => {
-    const granted = await registerForPushNotificationsAsync();
-    if (!granted) {
-      setNotice({ title: t("settings.notifDeniedTitle"), message: t("settings.notifDeniedBody") });
-      return;
+    try {
+      const granted = await registerForPushNotificationsAsync();
+      if (!granted) {
+        setNotice({ title: t("settings.notifDeniedTitle"), message: t("settings.notifDeniedBody") });
+        return;
+      }
+      await scheduleTestChallengeNotification(4000);
+      setNotice({ title: t("settings.notifTestOkTitle"), message: t("settings.notifTestOkBody") });
+    } catch (error) {
+      console.error("Failed to send a test challenge notification", error);
+      setNotice({
+        title: t("notifications.setupErrorTitle"),
+        message: t("notifications.setupErrorBody"),
+      });
     }
-    await scheduleTestChallengeNotification(4000);
-    setNotice({ title: t("settings.notifTestOkTitle"), message: t("settings.notifTestOkBody") });
   };
 
   const resetData = async (resetOnboarding = false) => {
@@ -114,8 +122,8 @@ export function SettingsScreen({ navigation }: Props) {
           value={language}
           onValueChange={(value) => setLanguage(value as "en" | "ar")}
           buttons={[
-            { value: "en", label: "English", labelStyle: { writingDirection: "ltr", textAlign: "center" }, disabled: languageFollowSystem },
-            { value: "ar", label: "العربية", labelStyle: { writingDirection: "rtl", textAlign: "center" }, disabled: languageFollowSystem },
+            { value: "en", label: "English", labelStyle: { ...getDirectionalTextStyle("ltr"), textAlign: "center" }, disabled: languageFollowSystem },
+            { value: "ar", label: "العربية", labelStyle: { ...getDirectionalTextStyle("rtl"), textAlign: "center" }, disabled: languageFollowSystem },
           ]}
         />
         <View style={[styles.divider, { backgroundColor: colors.outline }]} />
@@ -133,8 +141,8 @@ export function SettingsScreen({ navigation }: Props) {
           value={themeMode}
           onValueChange={(value) => setThemeMode(value as "dark" | "light")}
           buttons={[
-            { value: "dark", label: t("settings.themeDark"), labelStyle: getDirectionalTextStyle(direction), disabled: themeFollowSystem },
-            { value: "light", label: t("settings.themeLight"), labelStyle: getDirectionalTextStyle(direction), disabled: themeFollowSystem },
+            { value: "dark", label: t("settings.themeDark"), labelStyle: { ...getDirectionalTextStyle(direction), textAlign: "center" }, disabled: themeFollowSystem },
+            { value: "light", label: t("settings.themeLight"), labelStyle: { ...getDirectionalTextStyle(direction), textAlign: "center" }, disabled: themeFollowSystem },
           ]}
         />
       </AnimatedCard>

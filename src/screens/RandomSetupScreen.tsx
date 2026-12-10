@@ -54,10 +54,18 @@ export function RandomSetupScreen({ navigation }: Props) {
         setNotice({ title: t("random.saveErrorTitle"), message: errors.join("\n") });
         return;
       }
-      await saveChallengeConfig(next);
-      await registerForPushNotificationsAsync();
-      await applyChallengeNotificationSchedule(next);
-      setNotice({ title: t("random.saveOkTitle"), message: t("random.saveOkBody") });
+      try {
+        await saveChallengeConfig(next);
+        await registerForPushNotificationsAsync();
+        await applyChallengeNotificationSchedule(next);
+        setNotice({ title: t("random.saveOkTitle"), message: t("random.saveOkBody") });
+      } catch (error) {
+        console.error("Failed to save random challenges", error);
+        setNotice({
+          title: t("notifications.setupErrorTitle"),
+          message: t("notifications.setupErrorBody"),
+        });
+      }
     })();
   };
 

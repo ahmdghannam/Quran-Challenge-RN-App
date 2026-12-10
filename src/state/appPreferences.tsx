@@ -298,10 +298,11 @@ export type TranslationKey =
   | "wordRecall.incorrectWithWord"
   | "wordRecall.typeFirst"
   | "wordRecall.loadError"
-  | "notifications.channelName"
   | "notifications.title"
   | "notifications.scheduledBody"
   | "notifications.randomBody"
+  | "notifications.setupErrorTitle"
+  | "notifications.setupErrorBody"
   | "notifications.testBody";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
@@ -548,10 +549,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "wordRecall.incorrectWithWord": "Not quite. The word was: {word}",
     "wordRecall.typeFirst": "Type the word first",
     "wordRecall.loadError": "Could not load an ayah. Please try again.",
-    "notifications.channelName": "Challenge Reminders",
     "notifications.title": "Quran Challenge",
     "notifications.scheduledBody": "Time for your scheduled challenge.",
     "notifications.randomBody": "Surprise challenge - tap to play.",
+    "notifications.setupErrorTitle": "Notifications unavailable",
+    "notifications.setupErrorBody": "Could not set up challenge notifications. Check notification access and try again.",
     "notifications.testBody": "Test reminder - tap to open a challenge.",
   },
   ar: {
@@ -797,10 +799,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "wordRecall.incorrectWithWord": "ليست صحيحة تمامًا. الكلمة هي: {word}",
     "wordRecall.typeFirst": "اكتب الكلمة أولًا",
     "wordRecall.loadError": "تعذر تحميل آية. حاول مرة أخرى.",
-    "notifications.channelName": "تذكيرات التحدي",
     "notifications.title": "تحدي القرآن",
     "notifications.scheduledBody": "حان وقت التحدي المجدول.",
     "notifications.randomBody": "تحدي مفاجئ - اضغط للبدء.",
+    "notifications.setupErrorTitle": "الإشعارات غير متاحة",
+    "notifications.setupErrorBody": "تعذر إعداد إشعارات التحدي. تحقق من صلاحية الإشعارات ثم حاول مرة أخرى.",
     "notifications.testBody": "تذكير تجريبي - اضغط لفتح تحد.",
   },
 };
@@ -925,8 +928,12 @@ export function AppPreferencesProvider({ children }: PropsWithChildren) {
       return;
     }
     void (async () => {
-      const cfg = await loadChallengeConfig();
-      await applyChallengeNotificationSchedule(cfg);
+      try {
+        const cfg = await loadChallengeConfig();
+        await applyChallengeNotificationSchedule(cfg);
+      } catch (error) {
+        console.error("Failed to update notifications for preferences", error);
+      }
     })();
   }, [preferencesHydrated, effectiveLanguage]);
 

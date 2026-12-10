@@ -64,10 +64,18 @@ export function ScheduledSetupScreen({ navigation }: Props) {
         setNotice({ title: t("scheduled.saveErrorTitle"), message: errors.join("\n") });
         return;
       }
-      await saveChallengeConfig(next);
-      await registerForPushNotificationsAsync();
-      await applyChallengeNotificationSchedule(next);
-      setNotice({ title: t("scheduled.saveOkTitle"), message: t("scheduled.saveOkBody") });
+      try {
+        await saveChallengeConfig(next);
+        await registerForPushNotificationsAsync();
+        await applyChallengeNotificationSchedule(next);
+        setNotice({ title: t("scheduled.saveOkTitle"), message: t("scheduled.saveOkBody") });
+      } catch (error) {
+        console.error("Failed to save scheduled challenges", error);
+        setNotice({
+          title: t("notifications.setupErrorTitle"),
+          message: t("notifications.setupErrorBody"),
+        });
+      }
     })();
   };
 

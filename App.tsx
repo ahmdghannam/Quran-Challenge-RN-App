@@ -12,7 +12,6 @@ import { RootNavigator } from "./src/navigation/RootNavigator";
 import { linking } from "./src/navigation/linking";
 import { navigationRef } from "./src/navigation/navigationRef";
 import { NotificationResponseBridge } from "./src/navigation/NotificationResponseBridge";
-import { registerForPushNotificationsAsync } from "./src/services/notificationService";
 import { OnboardingPanel } from "./src/screens/OnboardingScreen";
 import { DirectionalText as Text } from "./src/components/DirectionalText";
 import { hydrateStorage, loadOnboardingComplete, setOnboardingComplete } from "./src/services/storageService";
@@ -58,10 +57,6 @@ function AppContent() {
         setBootstrap("onboarding");
       }
     })();
-  }, []);
-
-  useEffect(() => {
-    void registerForPushNotificationsAsync();
   }, []);
 
   useEffect(() => {

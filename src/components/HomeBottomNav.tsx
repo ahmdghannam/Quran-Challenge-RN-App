@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { AppColors } from "../theme/palettes";
@@ -17,6 +17,7 @@ export const homeTabRouteNames: Record<HomeTab, keyof HomeTabParamList> = {
 
 type HomeBottomNavProps = {
   activeTab: HomeTab;
+  position?: Animated.AnimatedInterpolation<number>;
   labels: Record<HomeTab, string>;
   onTabPress: (tab: HomeTab) => void;
 };
@@ -25,18 +26,19 @@ type TabItemProps = {
   icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
   label: string;
   selected: boolean;
+  selectedOpacity: Animated.AnimatedInterpolation<number> | number;
   onPress: () => void;
   colors: AppColors;
 };
 
 const tabs: { id: HomeTab; icon: ComponentProps<typeof MaterialCommunityIcons>["name"] }[] = [
   { id: "home", icon: "home-variant-outline" },
-  { id: "games", icon: "book-open-variant" },
+  { id: "games", icon: "gamepad-variant-outline" },
   { id: "schedule", icon: "calendar-clock" },
   { id: "history", icon: "history" },
 ];
 
-function TabItem({ icon, label, selected, onPress, colors }: TabItemProps) {
+function TabItem({ icon, label, selected, selectedOpacity, onPress, colors }: TabItemProps) {
   return (
     <Pressable
       accessibilityRole="tab"
@@ -46,29 +48,41 @@ function TabItem({ icon, label, selected, onPress, colors }: TabItemProps) {
       style={({ pressed }) => [
         styles.tab,
         {
-          backgroundColor: selected || pressed ? colors.surfaceAlt : "transparent",
+          backgroundColor: pressed ? colors.surfaceAlt : "transparent",
         },
       ]}
     >
-      <MaterialCommunityIcons
-        name={icon}
-        size={21}
-        color={selected ? colors.primary : colors.textSecondary}
-      />
-      <Text
+      <Animated.View
+        pointerEvents="none"
         style={[
-          styles.label,
-          { color: selected ? colors.primary : colors.textSecondary },
+          StyleSheet.absoluteFill,
+          styles.selectedSurface,
+          { backgroundColor: colors.surfaceAlt, opacity: selectedOpacity },
         ]}
-        numberOfLines={1}
-      >
-        {label}
-      </Text>
+      />
+      <View style={styles.tabContent}>
+        <MaterialCommunityIcons name={icon} size={21} color={colors.textSecondary} />
+        <Text style={[styles.label, { color: colors.textSecondary }]} numberOfLines={1}>
+          {label}
+        </Text>
+        <Animated.View
+          pointerEvents="none"
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.selectedContent, { opacity: selectedOpacity }]}
+        >
+          <MaterialCommunityIcons name={icon} size={21} color={colors.primary} />
+          <Text style={[styles.label, { color: colors.primary }]} numberOfLines={1}>
+            {label}
+          </Text>
+        </Animated.View>
+      </View>
     </Pressable>
   );
 }
 
-export function HomeBottomNav({ activeTab, labels, onTabPress }: HomeBottomNavProps) {
+export function HomeBottomNav({ activeTab, position, labels, onTabPress }: HomeBottomNavProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
 
@@ -90,6 +104,17 @@ export function HomeBottomNav({ activeTab, labels, onTabPress }: HomeBottomNavPr
             icon={tab.icon}
             label={labels[tab.id]}
             selected={activeTab === tab.id}
+            selectedOpacity={
+              position
+                ? position.interpolate({
+                    inputRange: tabs.map((_, index) => index),
+                    outputRange: tabs.map((item) => (item.id === tab.id ? 1 : 0)),
+                    extrapolate: "clamp",
+                  })
+                : activeTab === tab.id
+                  ? 1
+                  : 0
+            }
             onPress={() => onTabPress(tab.id)}
             colors={colors}
           />
@@ -114,11 +139,24 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 52,
+    paddingHorizontal: 4,
+    borderRadius: 12,
+  },
+  selectedSurface: {
+    borderRadius: 12,
+  },
+  tabContent: {
+    flex: 1,
+    position: "relative",
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
-    paddingHorizontal: 4,
-    borderRadius: 12,
+  },
+  selectedContent: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
   },
   label: {
     fontSize: 11,

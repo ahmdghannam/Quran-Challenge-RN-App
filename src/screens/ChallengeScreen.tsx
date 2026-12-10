@@ -20,8 +20,9 @@ import * as Sharing from "expo-sharing";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { captureRef } from "react-native-view-shot";
-import { ProgressBar, TextInput, useTheme } from "react-native-paper";
+import { ProgressBar, useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { DirectionalTextInput as TextInput } from "../components/DirectionalTextInput";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { DirectionalText as Text } from "../components/DirectionalText";
@@ -704,10 +705,8 @@ export function ChallengeScreen({ route, navigation }: Props) {
                     value={answer}
                     onChangeText={setAnswer}
                     textColor={colors.textPrimary}
-                    textAlign={isRtl ? "right" : "left"}
                     theme={challengeInputTheme}
                     style={styles.input}
-                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
                     outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
                     returnKeyType="done"
                     onSubmitEditing={validateMissingWordAnswer}
@@ -809,10 +808,8 @@ export function ChallengeScreen({ route, navigation }: Props) {
                     value={answer}
                     onChangeText={setAnswer}
                     textColor={colors.textPrimary}
-                    textAlign={isRtl ? "right" : "left"}
                     theme={challengeInputTheme}
                     style={styles.input}
-                    contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
                     outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
                     returnKeyType="done"
                     onSubmitEditing={validateAnswer}
@@ -1013,14 +1010,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   inputLabelRtl: {
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  inputContent: {
-    textAlign: "left",
-    writingDirection: "ltr",
-  },
-  inputContentRtl: {
     textAlign: "right",
     writingDirection: "rtl",
   },

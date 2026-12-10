@@ -2,8 +2,9 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { TextInput, useTheme } from "react-native-paper";
+import { useTheme } from "react-native-paper";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { DirectionalTextInput as TextInput } from "../components/DirectionalTextInput";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -168,10 +169,8 @@ export function WordRecallScreen({ navigation }: Props) {
               value={answer}
               onChangeText={setAnswer}
               textColor={colors.textPrimary}
-              textAlign={isRtl ? "right" : "left"}
               theme={inputTheme}
               style={styles.input}
-              contentStyle={isRtl ? styles.inputContentRtl : styles.inputContent}
               outlineStyle={isRtl ? styles.inputOutlineRtl : undefined}
               returnKeyType="done"
               onSubmitEditing={validate}
@@ -242,14 +241,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inputLabelRtl: {
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  inputContent: {
-    textAlign: "left",
-    writingDirection: "ltr",
-  },
-  inputContentRtl: {
     textAlign: "right",
     writingDirection: "rtl",
   },
