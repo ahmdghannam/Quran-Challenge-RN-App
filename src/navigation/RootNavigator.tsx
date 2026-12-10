@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { RootStackParamList } from "./types";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { HomeScreen } from "../screens/HomeScreen";
+import { GameModesScreen } from "../screens/GameModesScreen";
 import { SchedulingScreen } from "../screens/SchedulingScreen";
 import { ScheduledSetupScreen } from "../screens/ScheduledSetupScreen";
 import { RandomSetupScreen } from "../screens/RandomSetupScreen";
@@ -44,7 +45,7 @@ export function RootNavigator() {
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        animation: "fade_from_bottom",
+        animation: "slide_from_right",
         contentStyle: { backgroundColor: colors.background },
         statusBarTranslucent: true,
         statusBarBackgroundColor: "transparent",
@@ -52,13 +53,30 @@ export function RootNavigator() {
       }}
     >
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-      <Stack.Screen name="Home" component={HomeScreen} />
-      <Stack.Screen name="Scheduling" component={SchedulingScreen} />
+      <Stack.Screen
+        name="Home"
+        component={HomeScreen}
+        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
+      />
+      <Stack.Screen
+        name="GameModes"
+        component={GameModesScreen}
+        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
+      />
+      <Stack.Screen
+        name="Scheduling"
+        component={SchedulingScreen}
+        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
+      />
       <Stack.Screen name="ScheduledSetup" component={ScheduledSetupScreen} />
       <Stack.Screen name="RandomSetup" component={RandomSetupScreen} />
       <Stack.Screen name="SessionSetup" component={SessionSetupScreen} />
       <Stack.Screen name="Challenge" component={ChallengeScreen} />
-      <Stack.Screen name="History" component={HistoryScreen} />
+      <Stack.Screen
+        name="History"
+        component={HistoryScreen}
+        options={({ route }) => ({ animation: route.params?.tabAnimation ?? "slide_from_right" })}
+      />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="WordRecall" component={WordRecallScreen} />
       <Stack.Screen name="CompetitionSetup" component={CompetitionSetupScreen} />

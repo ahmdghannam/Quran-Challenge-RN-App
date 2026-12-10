@@ -3,23 +3,29 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { HomeBottomNav } from "../components/HomeBottomNav";
+import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
+import { TabSwipeContainer } from "../components/TabSwipeContainer";
 import { RootStackParamList } from "../navigation/types";
-import { loadUserProgress } from "../services/storageService";
+import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
+import { loadPinnedPracticeMode, loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
-import type { UserProgress } from "../types/challenge";
+import type { PracticeMode, UserProgress } from "../types/challenge";
 import { layout } from "../theme/layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const { colors, direction, t } = useAppPreferences();
+  const { colors, direction, isRtl, t } = useAppPreferences();
   const [progress, setProgress] = useState<UserProgress | null>(null);
+  const [pinnedMode, setPinnedMode] = useState<PracticeMode | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      void loadUserProgress().then(setProgress);
+      void Promise.all([loadUserProgress(), loadPinnedPracticeMode()]).then(([nextProgress, nextPinnedMode]) => {
+        setProgress(nextProgress);
+        setPinnedMode(nextPinnedMode);
+      });
     }, [])
   );
 
@@ -27,44 +33,81 @@ export function HomeScreen({ navigation }: Props) {
   const correctCount = progress?.completedCount ?? 0;
   const streakA11y = t("home.streakLine").replace("{count}", String(streakDays));
   const correctA11y = t("home.completedLine").replace("{count}", String(correctCount));
-  const modes = [
-    {
-      id: "competition",
-      icon: "trophy-outline" as const,
-      title: t("home.competitionCardTitle"),
-      hint: t("home.competitionCardHint"),
-      onPress: () => navigation.navigate("CompetitionSetup"),
-    },
-    {
-      id: "word-recall",
-      icon: "alphabetical-variant" as const,
-      title: t("home.wordRecall"),
-      hint: t("home.wordRecallHint"),
-      onPress: () => navigation.navigate("WordRecall"),
-    },
-    {
-      id: "session",
-      icon: "format-list-numbered" as const,
-      title: t("home.sessionPlayCardTitle"),
-      hint: t("home.sessionPlayCardHint"),
-      onPress: () => navigation.navigate("SessionSetup"),
-    },
-  ];
+  const modeDetails = (mode: PracticeMode) => {
+    switch (mode) {
+      case "guessSurah":
+        return {
+          icon: "book-open-page-variant" as const,
+          title: t("home.playFab"),
+          hint: t("home.quickPracticeDescription"),
+        };
+      case "missingWord":
+        return {
+          icon: "alphabetical-variant" as const,
+          title: t("home.wordRecall"),
+          hint: t("home.wordRecallHint"),
+        };
+      case "session":
+        return {
+          icon: "format-list-numbered" as const,
+          title: t("home.sessionPlayCardTitle"),
+          hint: t("home.sessionPlayCardHint"),
+        };
+      case "competition":
+        return {
+          icon: "trophy-outline" as const,
+          title: t("home.competitionCardTitle"),
+          hint: t("home.competitionCardHint"),
+        };
+    }
+  };
+  const startMode = (mode: PracticeMode) => {
+    switch (mode) {
+      case "guessSurah":
+        navigation.navigate("Challenge", { mode: "instant" });
+        break;
+      case "missingWord":
+        navigation.navigate("WordRecall");
+        break;
+      case "session":
+        navigation.navigate("SessionSetup");
+        break;
+      case "competition":
+        navigation.navigate("CompetitionSetup");
+        break;
+    }
+  };
+  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
+    if (tab === "home") return;
+    if (tab === "games") navigation.popTo("GameModes", { tabAnimation });
+    if (tab === "schedule") navigation.popTo("Scheduling", { tabAnimation });
+    if (tab === "history") navigation.popTo("History", { tabAnimation });
+  };
+  const pinnedDetails = pinnedMode ? modeDetails(pinnedMode) : null;
 
   return (
-    <Screen
-      respectBottomInset={false}
-      contentTopPadding={layout.homeHeroAdditionalTop}
-      fixedFooter={
-        <HomeBottomNav
-          labels={{ schedule: t("home.schedule"), play: t("home.playFab"), history: t("home.history") }}
-          onSchedule={() => navigation.navigate("Scheduling")}
-          onPlay={() => navigation.navigate("Challenge", { mode: "instant" })}
-          onHistory={() => navigation.navigate("History")}
-        />
-      }
-      padded
+    <TabSwipeContainer
+      currentTab="home"
+      isRtl={isRtl}
+      onNavigate={(tab) => navigateTab(tab, getTabAnimation("home", tab, isRtl))}
     >
+      <Screen
+        respectBottomInset={false}
+        contentTopPadding={layout.homeHeroAdditionalTop}
+        fixedFooter={
+          <HomeBottomNav
+            activeTab="home"
+            labels={{
+              home: t("home.tabHome"),
+              games: t("home.tabGames"),
+              schedule: t("home.schedule"),
+              history: t("home.history"),
+            }}
+            onTabPress={(tab) => navigateTab(tab, "none")}
+          />
+        }
+        padded
+      >
       <View style={styles.page}>
         <View style={[styles.heroRow, { direction }]}>
           <View style={styles.heroCopy}>
@@ -87,29 +130,14 @@ export function HomeScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t("home.playFab")}. ${t("home.quickPracticeDescription")}`}
-          onPress={() => navigation.navigate("Challenge", { mode: "instant" })}
-          style={({ pressed }) => [
-            styles.quickPractice,
-            { backgroundColor: pressed ? colors.primaryPressed : colors.primary, direction },
-          ]}
-        >
-          <MaterialCommunityIcons name="book-open-page-variant" size={30} color={colors.onPrimary} />
-          <View style={styles.quickPracticeCopy}>
-            <Text style={[styles.quickPracticeEyebrow, { color: colors.onPrimary }]}>{t("home.quickPractice")}</Text>
-            <Text style={[styles.quickPracticeTitle, { color: colors.onPrimary }]}>{t("home.playFab")}</Text>
-            <Text style={[styles.quickPracticeDescription, { color: colors.onPrimary }]}>
-              {t("home.quickPracticeDescription")}
-            </Text>
-          </View>
-          <MaterialCommunityIcons
-            name={direction === "rtl" ? "arrow-left" : "arrow-right"}
-            size={20}
-            color={colors.onPrimary}
-          />
-        </Pressable>
+        <HomeActionCard
+          eyebrow={t("home.suggestedMode")}
+          title={t("home.playFab")}
+          subtitle={t("home.quickPracticeDescription")}
+          icon="book-open-page-variant"
+          featured
+          onPress={() => startMode("guessSurah")}
+        />
 
         <View style={styles.progressSection}>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.today")}</Text>
@@ -136,42 +164,76 @@ export function HomeScreen({ navigation }: Props) {
         </View>
 
         <View>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.challengeModes")}</Text>
-          <Text style={[styles.challengeIntro, { color: colors.textSecondary }]}>{t("home.challengeIntro")}</Text>
-          <View style={[styles.modeList, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
-            {modes.map((mode, index) => (
-              <Pressable
-                key={mode.id}
-                accessibilityRole="button"
-                accessibilityLabel={mode.title}
-                accessibilityHint={mode.hint}
-                onPress={mode.onPress}
-                style={({ pressed }) => [
-                  styles.modeRow,
-                  {
-                    direction,
-                    backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
-                    borderBottomColor: colors.outline,
-                    borderBottomWidth: index === modes.length - 1 ? 0 : StyleSheet.hairlineWidth,
-                  },
-                ]}
-              >
-                <MaterialCommunityIcons name={mode.icon} size={20} color={colors.textSecondary} />
-                <View style={styles.modeCopy}>
-                  <Text style={[styles.modeTitle, { color: colors.textPrimary }]}>{mode.title}</Text>
-                  <Text style={[styles.modeHint, { color: colors.textSecondary }]}>{mode.hint}</Text>
-                </View>
-                <MaterialCommunityIcons
-                  name={direction === "rtl" ? "chevron-left" : "chevron-right"}
-                  size={20}
-                  color={colors.textSecondary}
-                />
-              </Pressable>
-            ))}
-          </View>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.pinnedMode")}</Text>
+          <HomeActionCard
+            eyebrow={pinnedDetails ? t("home.pinnedMode") : undefined}
+            title={pinnedDetails?.title ?? t("home.choosePinnedMode")}
+            subtitle={pinnedDetails?.hint ?? t("home.pinnedModeHint")}
+            icon={pinnedDetails?.icon ?? "pin-outline"}
+            onPress={() =>
+              pinnedMode
+                ? startMode(pinnedMode)
+                : navigateTab("games", getTabAnimation("home", "games", isRtl))
+            }
+          />
         </View>
       </View>
-    </Screen>
+      </Screen>
+    </TabSwipeContainer>
+  );
+}
+
+function HomeActionCard({
+  eyebrow,
+  title,
+  subtitle,
+  icon,
+  onPress,
+  featured = false,
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle: string;
+  icon: "book-open-page-variant" | "alphabetical-variant" | "format-list-numbered" | "trophy-outline" | "pin-outline";
+  onPress: () => void;
+  featured?: boolean;
+}) {
+  const { colors, direction, isRtl } = useAppPreferences();
+  const foreground = featured ? colors.onPrimary : colors.textPrimary;
+  const secondary = featured ? colors.onPrimary : colors.textSecondary;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${subtitle}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.actionCard,
+        {
+          direction,
+          backgroundColor: featured
+            ? pressed
+              ? colors.primaryPressed
+              : colors.primary
+            : pressed
+              ? colors.surfaceAlt
+              : colors.surface,
+          borderColor: featured ? "transparent" : colors.outline,
+        },
+      ]}
+    >
+      <MaterialCommunityIcons name={icon} size={26} color={secondary} />
+      <View style={styles.actionCopy}>
+        {eyebrow ? <Text style={[styles.actionEyebrow, { color: secondary }]}>{eyebrow}</Text> : null}
+        <Text style={[styles.actionTitle, { color: foreground }]}>{title}</Text>
+        <Text style={[styles.actionSubtitle, { color: secondary }]}>{subtitle}</Text>
+      </View>
+      <MaterialCommunityIcons
+        name={isRtl ? "arrow-left" : "arrow-right"}
+        size={20}
+        color={secondary}
+      />
+    </Pressable>
   );
 }
 
@@ -209,35 +271,37 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontWeight: "400",
   },
-  quickPractice: {
-    minHeight: 144,
+  actionCard: {
+    minHeight: 116,
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    paddingVertical: 20,
+    gap: 12,
+    paddingVertical: 16,
     paddingHorizontal: 20,
-    borderRadius: 18,
-    marginBottom: 24,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 20,
   },
-  quickPracticeCopy: {
+  actionCopy: {
     flex: 1,
     minWidth: 0,
   },
-  quickPracticeEyebrow: {
+  actionEyebrow: {
     fontSize: 13,
     lineHeight: 20,
     fontWeight: "400",
-    marginBottom: 2,
+    marginBottom: 4,
   },
-  quickPracticeTitle: {
+  actionTitle: {
     fontSize: 19,
     lineHeight: 28,
     fontWeight: "500",
   },
-  quickPracticeDescription: {
+  actionSubtitle: {
     fontSize: 14,
     lineHeight: 22,
     fontWeight: "400",
+    marginTop: 2,
   },
   progressSection: {
     marginBottom: 24,
@@ -276,39 +340,5 @@ const styles = StyleSheet.create({
     width: StyleSheet.hairlineWidth,
     height: 40,
     marginHorizontal: 16,
-  },
-  challengeIntro: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: "400",
-    marginBottom: 12,
-  },
-  modeList: {
-    borderWidth: 1,
-    borderRadius: 16,
-    overflow: "hidden",
-  },
-  modeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 76,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  modeCopy: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  modeTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: "500",
-  },
-  modeHint: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: "400",
   },
 });

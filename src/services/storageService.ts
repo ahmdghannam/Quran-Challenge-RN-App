@@ -5,6 +5,7 @@ import {
   ChallengeMode,
   ChallengeOutcome,
   ChallengeSessionRecord,
+  PracticeMode,
   UserProgress,
 } from "../types/challenge";
 
@@ -14,6 +15,7 @@ const MAX_SESSION_HISTORY = 100;
 const KEYS = {
   challengeConfig: "qc:challengeConfig:v1",
   userProgress: "qc:userProgress:v1",
+  pinnedPracticeMode: "qc:pinnedPracticeMode:v1",
   appMeta: "qc:appMeta:v1",
   onboardingComplete: "qc:onboardingComplete:v1",
 } as const;
@@ -158,6 +160,22 @@ export async function saveUserProgress(progress: UserProgress): Promise<void> {
   await AsyncStorage.setItem(KEYS.userProgress, JSON.stringify({ ...progress, history }));
 }
 
+export async function loadPinnedPracticeMode(): Promise<PracticeMode | null> {
+  const raw = await AsyncStorage.getItem(KEYS.pinnedPracticeMode);
+  if (raw === "guessSurah" || raw === "missingWord" || raw === "session" || raw === "competition") {
+    return raw;
+  }
+  return null;
+}
+
+export async function savePinnedPracticeMode(mode: PracticeMode | null): Promise<void> {
+  if (mode === null) {
+    await AsyncStorage.removeItem(KEYS.pinnedPracticeMode);
+    return;
+  }
+  await AsyncStorage.setItem(KEYS.pinnedPracticeMode, mode);
+}
+
 function newSessionId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -182,7 +200,7 @@ export async function resetLocalData(options: { resetOnboarding?: boolean } = {}
   if (options.resetOnboarding) {
     pairs.push([KEYS.onboardingComplete, "0"]);
   }
-  await AsyncStorage.multiSet(pairs);
+  await Promise.all([AsyncStorage.multiSet(pairs), AsyncStorage.removeItem(KEYS.pinnedPracticeMode)]);
 }
 
 export async function loadChallengeConfig(): Promise<ChallengeConfig> {

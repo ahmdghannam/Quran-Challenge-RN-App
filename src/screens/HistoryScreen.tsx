@@ -4,9 +4,12 @@ import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AnimatedCard } from "../components/AnimatedCard";
+import { HomeBottomNav, type HomeTab } from "../components/HomeBottomNav";
 import { Screen } from "../components/Screen";
+import { TabSwipeContainer } from "../components/TabSwipeContainer";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
+import { getTabAnimation, type TabAnimation } from "../navigation/tabNavigation";
 import { loadUserProgress } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
 import { ChallengeMode, ChallengeOutcome, ChallengeSessionRecord } from "../types/challenge";
@@ -25,10 +28,11 @@ function formatDate(iso: string, locale: string) {
 }
 
 export function HistoryScreen({ navigation }: Props) {
-  const { colors, direction, t, language } = useAppPreferences();
+  const { colors, direction, isRtl, t, language } = useAppPreferences();
   const [sessions, setSessions] = useState<ChallengeSessionRecord[]>([]);
   const [outcomeFilter, setOutcomeFilter] = useState<ChallengeOutcome | "all">("all");
   const [modeFilter, setModeFilter] = useState<ChallengeMode | "all">("all");
+  const [filtersVisible, setFiltersVisible] = useState(false);
 
   const refresh = useCallback(async () => {
     const progress = await loadUserProgress();
@@ -137,8 +141,34 @@ export function HistoryScreen({ navigation }: Props) {
       ? t("history.statsLine").replace("{correct}", String(correctInList)).replace("{total}", String(filteredSessions.length))
       : null;
 
+  const navigateTab = (tab: HomeTab, tabAnimation: TabAnimation | "none") => {
+    if (tab === "history") return;
+    if (tab === "home") navigation.popTo("Home", { tabAnimation });
+    if (tab === "games") navigation.popTo("GameModes", { tabAnimation });
+    if (tab === "schedule") navigation.popTo("Scheduling", { tabAnimation });
+  };
+
   return (
-    <Screen title={t("history.title")} onBack={() => navigation.goBack()}>
+    <TabSwipeContainer
+      currentTab="history"
+      isRtl={isRtl}
+      onNavigate={(tab) => navigateTab(tab, getTabAnimation("history", tab, isRtl))}
+    >
+      <Screen
+        title={t("history.title")}
+        fixedFooter={
+          <HomeBottomNav
+            activeTab="history"
+            labels={{
+              home: t("home.tabHome"),
+              games: t("home.tabGames"),
+              schedule: t("home.schedule"),
+              history: t("home.history"),
+            }}
+            onTabPress={(tab) => navigateTab(tab, "none")}
+          />
+        }
+      >
       <Text style={[styles.screenIntro, { color: colors.textSecondary }]}>{t("history.subtitle")}</Text>
       {sessions.length === 0 ? (
         <>
@@ -156,20 +186,56 @@ export function HistoryScreen({ navigation }: Props) {
           {statsText ? (
             <Text style={[styles.statsBanner, { color: colors.textSecondary }]}>{statsText}</Text>
           ) : null}
-          <SectionEyebrow marginBottom={8}>{t("history.filterOutcome")}</SectionEyebrow>
-          <View style={[styles.filterRow, { direction }]}>
-            {renderFilterChip(outcomeFilter === "all", t("history.filterAll"), () => setOutcomeFilter("all"))}
-            {renderFilterChip(outcomeFilter === "correct", t("history.outcomeCorrect"), () => setOutcomeFilter("correct"))}
-            {renderFilterChip(outcomeFilter === "incorrect", t("history.outcomeIncorrect"), () => setOutcomeFilter("incorrect"))}
-            {renderFilterChip(outcomeFilter === "timeout", t("history.outcomeTimeout"), () => setOutcomeFilter("timeout"))}
-          </View>
-          <SectionEyebrow marginBottom={8}>{t("history.filterMode")}</SectionEyebrow>
-          <View style={[styles.filterRow, { direction }]}>
-            {renderFilterChip(modeFilter === "all", t("history.filterAll"), () => setModeFilter("all"))}
-            {renderFilterChip(modeFilter === "instant", t("history.modeInstant"), () => setModeFilter("instant"))}
-            {renderFilterChip(modeFilter === "scheduled", t("history.modeScheduled"), () => setModeFilter("scheduled"))}
-            {renderFilterChip(modeFilter === "random", t("history.modeRandom"), () => setModeFilter("random"))}
-            {renderFilterChip(modeFilter === "wordRecall", t("history.modeWordRecall"), () => setModeFilter("wordRecall"))}
+          <View style={styles.filterSection}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{
+                expanded: filtersVisible,
+                selected: outcomeFilter !== "all" || modeFilter !== "all",
+              }}
+              onPress={() => setFiltersVisible((visible) => !visible)}
+              style={({ pressed }) => [
+                styles.filterToggle,
+                {
+                  direction,
+                  borderColor: colors.outline,
+                  backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+                },
+              ]}
+            >
+              <MaterialCommunityIcons
+                name="filter-variant"
+                size={18}
+                color={outcomeFilter !== "all" || modeFilter !== "all" ? colors.primary : colors.textSecondary}
+              />
+              <Text style={[styles.filterToggleText, { color: colors.textPrimary }]}>
+                {t(filtersVisible ? "history.hideFilters" : "history.showFilters")}
+              </Text>
+              <MaterialCommunityIcons
+                name={filtersVisible ? "chevron-up" : "chevron-down"}
+                size={18}
+                color={colors.textSecondary}
+              />
+            </Pressable>
+            {filtersVisible ? (
+              <View style={styles.filters}>
+                <SectionEyebrow marginBottom={8}>{t("history.filterOutcome")}</SectionEyebrow>
+                <View style={[styles.filterRow, { direction }]}>
+                  {renderFilterChip(outcomeFilter === "all", t("history.filterAll"), () => setOutcomeFilter("all"))}
+                  {renderFilterChip(outcomeFilter === "correct", t("history.outcomeCorrect"), () => setOutcomeFilter("correct"))}
+                  {renderFilterChip(outcomeFilter === "incorrect", t("history.outcomeIncorrect"), () => setOutcomeFilter("incorrect"))}
+                  {renderFilterChip(outcomeFilter === "timeout", t("history.outcomeTimeout"), () => setOutcomeFilter("timeout"))}
+                </View>
+                <SectionEyebrow marginBottom={8}>{t("history.filterMode")}</SectionEyebrow>
+                <View style={[styles.filterRow, { direction }]}>
+                  {renderFilterChip(modeFilter === "all", t("history.filterAll"), () => setModeFilter("all"))}
+                  {renderFilterChip(modeFilter === "instant", t("history.modeInstant"), () => setModeFilter("instant"))}
+                  {renderFilterChip(modeFilter === "scheduled", t("history.modeScheduled"), () => setModeFilter("scheduled"))}
+                  {renderFilterChip(modeFilter === "random", t("history.modeRandom"), () => setModeFilter("random"))}
+                  {renderFilterChip(modeFilter === "wordRecall", t("history.modeWordRecall"), () => setModeFilter("wordRecall"))}
+                </View>
+              </View>
+            ) : null}
           </View>
           <SectionEyebrow>{t("history.listEyebrow")}</SectionEyebrow>
           {filteredSessions.length > 0 ? (
@@ -179,7 +245,8 @@ export function HistoryScreen({ navigation }: Props) {
           )}
         </>
       )}
-    </Screen>
+      </Screen>
+    </TabSwipeContainer>
   );
 }
 
@@ -194,6 +261,27 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: "500",
     marginBottom: 16,
+  },
+  filterSection: {
+    marginBottom: 8,
+  },
+  filterToggle: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 10,
+  },
+  filterToggleText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+  },
+  filters: {
+    marginTop: 16,
   },
   filterRow: {
     flexDirection: "row",

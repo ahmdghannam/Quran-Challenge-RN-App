@@ -19,6 +19,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
     screens: {
       Onboarding: "onboarding",
       Home: "home",
+      GameModes: "modes",
       ScheduledSetup: "scheduled",
       RandomSetup: "random",
       Challenge: "challenge/:mode",

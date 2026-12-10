@@ -1,10 +1,15 @@
 import { ChallengeMode, SessionQuestionType } from "../types/challenge";
 import type { CompetitionConfig } from "../types/competition";
 
+type TabRouteParams = {
+  tabAnimation?: "slide_from_left" | "slide_from_right" | "none";
+};
+
 export type RootStackParamList = {
   Onboarding: undefined;
-  Home: undefined;
-  Scheduling: undefined;
+  Home: TabRouteParams | undefined;
+  GameModes: TabRouteParams | undefined;
+  Scheduling: TabRouteParams | undefined;
   ScheduledSetup: undefined;
   RandomSetup: undefined;
   Challenge: {
@@ -14,7 +19,7 @@ export type RootStackParamList = {
     sessionQuestionKinds?: SessionQuestionType[];
   };
   SessionSetup: undefined;
-  History: undefined;
+  History: TabRouteParams | undefined;
   Settings: undefined;
   WordRecall: undefined;
   CompetitionSetup: undefined;

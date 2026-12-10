@@ -59,6 +59,7 @@ export type TranslationKey =
   | "common.cancel"
   | "common.done"
   | "common.ok"
+  | "common.error"
   | "home.title"
   | "home.subtitle"
   | "home.today"
@@ -84,8 +85,19 @@ export type TranslationKey =
   | "home.settings"
   | "home.quickPractice"
   | "home.quickPracticeDescription"
+  | "home.suggestedMode"
+  | "home.pinnedMode"
+  | "home.choosePinnedMode"
+  | "home.pinnedModeHint"
+  | "home.tabHome"
+  | "home.tabGames"
   | "home.wordRecall"
   | "home.wordRecallHint"
+  | "modes.title"
+  | "modes.subtitle"
+  | "modes.pin"
+  | "modes.unpin"
+  | "modes.pinError"
   | "sessionSetup.title"
   | "sessionSetup.subtitle"
   | "sessionSetup.roundsLabel"
@@ -215,6 +227,8 @@ export type TranslationKey =
   | "history.emptyFiltered"
   | "history.listEyebrow"
   | "history.filterAll"
+  | "history.showFilters"
+  | "history.hideFilters"
   | "history.filterOutcome"
   | "history.filterMode"
   | "history.outcomeCorrect"
@@ -295,6 +309,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.cancel": "Cancel",
     "common.done": "Done",
     "common.ok": "OK",
+    "common.error": "Could not save",
     "home.title": "Quran practice",
     "home.subtitle": "Guess the Surah or recall a missing word",
     "home.today": "Progress",
@@ -376,7 +391,18 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.settings": "Settings",
     "home.quickPractice": "A quick round",
     "home.quickPracticeDescription": "Identify the Surah from an ayah",
+    "home.suggestedMode": "Suggested mode",
+    "home.pinnedMode": "Pinned mode",
+    "home.choosePinnedMode": "Choose a mode to pin",
+    "home.pinnedModeHint": "Pick a mode from Practice modes to add it here",
+    "home.tabHome": "Home",
+    "home.tabGames": "Games",
     "home.wordRecall": "Missing word",
+    "modes.title": "Practice modes",
+    "modes.subtitle": "Start a mode or pin one to Home for quick access",
+    "modes.pin": "Pin {mode} to Home",
+    "modes.unpin": "Unpin {mode}",
+    "modes.pinError": "Your pinned mode could not be updated. Please try again.",
     "challenge.titleSession": "Session challenge",
     "challenge.sessionKindMixed": "Mixed",
     "challenge.sessionKindGuessSurah": "Guess Surah",
@@ -451,6 +477,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.emptyFiltered": "No rounds match these filters",
     "history.listEyebrow": "Recent sessions",
     "history.filterAll": "All",
+    "history.showFilters": "Show filters",
+    "history.hideFilters": "Hide filters",
     "history.filterOutcome": "Outcome",
     "history.filterMode": "Mode",
     "history.outcomeCorrect": "Correct",
@@ -530,6 +558,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "common.cancel": "إلغاء",
     "common.done": "تم",
     "common.ok": "حسنا",
+    "common.error": "تعذر الحفظ",
     "home.title": "مراجعة القرآن",
     "home.subtitle": "خمّن السورة أو أكمل الكلمة الناقصة",
     "home.today": "تقدمك",
@@ -611,7 +640,18 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.settings": "الإعدادات",
     "home.quickPractice": "جولة سريعة",
     "home.quickPracticeDescription": "تعرّف إلى السورة من خلال آية",
+    "home.suggestedMode": "النمط المقترح",
+    "home.pinnedMode": "النمط المثبت",
+    "home.choosePinnedMode": "اختر نمطًا لتثبيته",
+    "home.pinnedModeHint": "اختر نمطًا من أنماط المراجعة ليظهر هنا",
+    "home.tabHome": "الرئيسية",
+    "home.tabGames": "الألعاب",
     "home.wordRecall": "الكلمة الناقصة",
+    "modes.title": "أنماط المراجعة",
+    "modes.subtitle": "ابدأ نمطًا أو ثبّته في الرئيسية للوصول السريع",
+    "modes.pin": "ثبّت {mode} في الرئيسية",
+    "modes.unpin": "أزل تثبيت {mode}",
+    "modes.pinError": "تعذر تحديث النمط المثبت. حاول مرة أخرى.",
     "challenge.titleSession": "تحدي الجلسة",
     "challenge.sessionKindMixed": "مختلط",
     "challenge.sessionKindGuessSurah": "تخمين السورة",
@@ -686,6 +726,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "history.emptyFiltered": "لا توجد جولات تطابق هذه المرشحات",
     "history.listEyebrow": "آخر الجلسات",
     "history.filterAll": "الكل",
+    "history.showFilters": "إظهار عوامل التصفية",
+    "history.hideFilters": "إخفاء عوامل التصفية",
     "history.filterOutcome": "النتيجة",
     "history.filterMode": "النمط",
     "history.outcomeCorrect": "صحيح",

@@ -1,5 +1,7 @@
 export type ChallengeMode = "instant" | "scheduled" | "random" | "wordRecall";
 
+export type PracticeMode = "guessSurah" | "missingWord" | "session" | "competition";
+
 /** Multi-round session question style (single-player sessions from home). */
 export type SessionQuestionType = "guessSurah" | "missingWord";
 

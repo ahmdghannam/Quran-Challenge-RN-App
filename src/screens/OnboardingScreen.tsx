@@ -1,11 +1,10 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
-import { AnimatedCard } from "../components/AnimatedCard";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
-import { SectionEyebrow } from "../components/SectionEyebrow";
 import { RootStackParamList } from "../navigation/types";
 import { setOnboardingComplete } from "../services/storageService";
 import { useAppPreferences } from "../state/appPreferences";
@@ -52,19 +51,40 @@ export function OnboardingPanel({ onContinue }: OnboardingPanelProps) {
           },
         ]}
       >
-        <SectionEyebrow>{t("onboarding.eyebrow")}</SectionEyebrow>
-        <AnimatedCard variant="featured" delay={120}>
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("onboarding.cardTitle")}</Text>
-          <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.cardBody")}</Text>
-        </AnimatedCard>
-        <AnimatedCard delay={150}>
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t("onboarding.remindersTitle")}</Text>
-          <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t("onboarding.remindersBody")}</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>{t("onboarding.eyebrow")}</Text>
+        <View style={[styles.featureList, { borderColor: colors.outline }]}>
+          <FeatureRow
+            icon="book-open-page-variant"
+            title={t("onboarding.cardTitle")}
+            body={t("onboarding.cardBody")}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.outline }]} />
+          <FeatureRow
+            icon="calendar-clock"
+            title={t("onboarding.remindersTitle")}
+            body={t("onboarding.remindersBody")}
+          />
+        </View>
+        <View style={styles.privacyNote}>
+          <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textSecondary} />
           <Text style={[styles.privacyBody, { color: colors.textSecondary }]}>{t("onboarding.privacyBody")}</Text>
-        </AnimatedCard>
+        </View>
         <PrimaryButton label={t("onboarding.cta")} onPress={() => void onContinue()} />
       </View>
     </Screen>
+  );
+}
+
+function FeatureRow({ icon, title, body }: { icon: "book-open-page-variant" | "calendar-clock"; title: string; body: string }) {
+  const { colors, direction } = useAppPreferences();
+  return (
+    <View style={[styles.featureRow, { direction }]}>
+      <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
+      <View style={styles.featureCopy}>
+        <Text style={[styles.featureTitle, { color: colors.textPrimary }]}>{title}</Text>
+        <Text style={[styles.featureBody, { color: colors.textSecondary }]}>{body}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -93,7 +113,49 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: 24,
   },
-  cardTitle: { fontSize: 16, fontWeight: "600", marginBottom: 4, lineHeight: 24 },
-  cardBody: { fontSize: 14, lineHeight: 22 },
-  privacyBody: { fontSize: 14, lineHeight: 22, marginTop: 12, fontWeight: "400" },
+  sectionLabel: {
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  featureList: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  featureRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingVertical: 16,
+  },
+  featureCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: "500",
+    marginBottom: 4,
+    lineHeight: 24,
+  },
+  featureBody: {
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+  },
+  privacyNote: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    marginTop: 16,
+    marginBottom: 20,
+  },
+  privacyBody: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: "400",
+  },
 });

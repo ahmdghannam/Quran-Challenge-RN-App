@@ -5,143 +5,117 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { AppColors } from "../theme/palettes";
 import { useAppPreferences } from "../state/appPreferences";
 
+export type HomeTab = "home" | "games" | "schedule" | "history";
+
 type HomeBottomNavProps = {
-  labels: { schedule: string; play: string; history: string };
-  onSchedule: () => void;
-  onPlay: () => void;
-  onHistory: () => void;
+  activeTab: HomeTab;
+  labels: Record<HomeTab, string>;
+  onTabPress: (tab: HomeTab) => void;
 };
 
-type SideItemProps = {
+type TabItemProps = {
   icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
   label: string;
+  selected: boolean;
   onPress: () => void;
   colors: AppColors;
 };
 
-function SideNavItem({ icon, label, onPress, colors }: SideItemProps) {
+const tabs: { id: HomeTab; icon: ComponentProps<typeof MaterialCommunityIcons>["name"] }[] = [
+  { id: "home", icon: "home-variant-outline" },
+  { id: "games", icon: "book-open-variant" },
+  { id: "schedule", icon: "calendar-clock" },
+  { id: "history", icon: "history" },
+];
+
+function TabItem({ icon, label, selected, onPress, colors }: TabItemProps) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole="tab"
       accessibilityLabel={label}
+      accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.sideItem,
-        { backgroundColor: pressed ? colors.surfaceAlt : "transparent" },
+        styles.tab,
+        {
+          backgroundColor: selected || pressed ? colors.surfaceAlt : "transparent",
+        },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={20} color={colors.textSecondary} />
-      <Text style={[styles.sideLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+      <MaterialCommunityIcons
+        name={icon}
+        size={21}
+        color={selected ? colors.primary : colors.textSecondary}
+      />
+      <Text
+        style={[
+          styles.label,
+          { color: selected ? colors.primary : colors.textSecondary },
+        ]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </Pressable>
   );
 }
 
-export function HomeBottomNav({ labels, onSchedule, onPlay, onHistory }: HomeBottomNavProps) {
+export function HomeBottomNav({ activeTab, labels, onTabPress }: HomeBottomNavProps) {
   const { colors, direction } = useAppPreferences();
   const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, 12);
 
   return (
-    <View style={[styles.shell, { paddingBottom: bottomPad }]}>
-      <View
-        style={[
-          styles.dock,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.outline,
-          },
-        ]}
-      >
-        <View style={[styles.dockRow, { direction }]}>
-          <SideNavItem icon="calendar-clock" label={labels.schedule} onPress={onSchedule} colors={colors} />
-          <CenterPlay label={labels.play} onPress={onPlay} colors={colors} />
-          <SideNavItem icon="history" label={labels.history} onPress={onHistory} colors={colors} />
-        </View>
+    <View
+      style={[
+        styles.bar,
+        {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.outline,
+          paddingBottom: Math.max(insets.bottom, 8),
+        },
+      ]}
+    >
+      <View style={[styles.row, { direction }]}>
+        {tabs.map((tab) => (
+          <TabItem
+            key={tab.id}
+            icon={tab.icon}
+            label={labels[tab.id]}
+            selected={activeTab === tab.id}
+            onPress={() => onTabPress(tab.id)}
+            colors={colors}
+          />
+        ))}
       </View>
     </View>
   );
 }
 
-function CenterPlay({ label, onPress, colors }: { label: string; onPress: () => void; colors: AppColors }) {
-  return (
-    <View style={styles.playWrap}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        hitSlop={12}
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.playFab,
-          {
-            backgroundColor: pressed ? colors.primaryPressed : colors.primary,
-            borderColor: colors.surface,
-          },
-        ]}
-      >
-        <MaterialCommunityIcons name="play" size={24} color={colors.onPrimary} />
-      </Pressable>
-      <Text style={[styles.playCaption, { color: colors.textSecondary }]} numberOfLines={2}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  shell: {
-    marginTop: "auto",
-    paddingHorizontal: 20,
-    overflow: "visible",
-  },
-  dock: {
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  dockRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
+  bar: {
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 8,
     paddingTop: 8,
-    paddingBottom: 8,
   },
-  sideItem: {
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+  },
+  tab: {
     flex: 1,
     minWidth: 0,
+    minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    gap: 2,
+    paddingHorizontal: 4,
     borderRadius: 12,
-    gap: 4,
   },
-  sideLabel: {
-    fontSize: 13,
-    lineHeight: 20,
+  label: {
+    fontSize: 11,
+    lineHeight: 16,
     fontWeight: "500",
     textAlign: "center",
-  },
-  playWrap: {
-    width: 80,
-    alignItems: "center",
-    marginTop: -24,
-    gap: 4,
-  },
-  playCaption: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: "500",
-    textAlign: "center",
-    maxWidth: 80,
-  },
-  playFab: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
   },
 });
