@@ -18,7 +18,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useScreenTopInset } from "../hooks/useScreenTopInset";
 import { useAppPreferences } from "../state/appPreferences";
 import { layout } from "../theme/layout";
@@ -206,12 +205,6 @@ export function Screen({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, direction }]}>
-      <LinearGradient
-        colors={[colors.surfaceAlt, colors.background]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.7, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
       {scrollable ? (
         scrollColumn
       ) : (

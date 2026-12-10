@@ -30,6 +30,18 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# IDE and editor-local files
+.idea/
+.fleet/
+*.iml
+*.swp
+*.swo
+*~
+
+# Windows Explorer
+Thumbs.db
+Desktop.ini
+
 # local env files
 .env*.local
 

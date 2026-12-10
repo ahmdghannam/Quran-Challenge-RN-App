@@ -82,6 +82,8 @@ export type TranslationKey =
   | "home.playFab"
   | "home.history"
   | "home.settings"
+  | "home.quickPractice"
+  | "home.quickPracticeDescription"
   | "home.wordRecall"
   | "home.wordRecallHint"
   | "sessionSetup.title"
@@ -372,6 +374,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.playFab": "Guess the surah",
     "home.history": "History",
     "home.settings": "Settings",
+    "home.quickPractice": "A quick round",
+    "home.quickPracticeDescription": "Identify the Surah from an ayah",
     "home.wordRecall": "Missing word",
     "challenge.titleSession": "Session challenge",
     "challenge.sessionKindMixed": "Mixed",
@@ -605,6 +609,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     "home.playFab": "خمّن السورة",
     "home.history": "السجل",
     "home.settings": "الإعدادات",
+    "home.quickPractice": "جولة سريعة",
+    "home.quickPracticeDescription": "تعرّف إلى السورة من خلال آية",
     "home.wordRecall": "الكلمة الناقصة",
     "challenge.titleSession": "تحدي الجلسة",
     "challenge.sessionKindMixed": "مختلط",

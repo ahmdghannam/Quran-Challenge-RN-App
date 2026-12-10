@@ -25,8 +25,6 @@ export function HomeScreen({ navigation }: Props) {
 
   const streakDays = progress?.streakDays ?? 0;
   const correctCount = progress?.completedCount ?? 0;
-  const streakShort = t("home.streakStatShort");
-  const correctShort = t("home.correctStatShort");
   const streakA11y = t("home.streakLine").replace("{count}", String(streakDays));
   const correctA11y = t("home.completedLine").replace("{count}", String(correctCount));
   const modes = [
@@ -68,28 +66,50 @@ export function HomeScreen({ navigation }: Props) {
       padded
     >
       <View style={styles.page}>
-        <View style={styles.hero}>
-          <View style={[styles.heroRow, { direction }]}>
-            <View style={styles.heroCopy}>
-              <Text style={[styles.greeting, { color: colors.textPrimary }]}>{t("home.title")}</Text>
-              <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("home.settings")}
-              onPress={() => navigation.navigate("Settings")}
-              style={({ pressed }) => [
-                styles.settingsButton,
-                {
-                  borderColor: colors.outline,
-                  backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
-                },
-              ]}
-            >
-              <MaterialCommunityIcons name="cog-outline" size={20} color={colors.textPrimary} />
-            </Pressable>
+        <View style={[styles.heroRow, { direction }]}>
+          <View style={styles.heroCopy}>
+            <Text style={[styles.pageTitle, { color: colors.textPrimary }]}>{t("home.title")}</Text>
+            <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t("home.subtitle")}</Text>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("home.settings")}
+            onPress={() => navigation.navigate("Settings")}
+            style={({ pressed }) => [
+              styles.settingsButton,
+              {
+                borderColor: colors.outline,
+                backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+              },
+            ]}
+          >
+            <MaterialCommunityIcons name="cog-outline" size={20} color={colors.textSecondary} />
+          </Pressable>
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t("home.playFab")}. ${t("home.quickPracticeDescription")}`}
+          onPress={() => navigation.navigate("Challenge", { mode: "instant" })}
+          style={({ pressed }) => [
+            styles.quickPractice,
+            { backgroundColor: pressed ? colors.primaryPressed : colors.primary, direction },
+          ]}
+        >
+          <MaterialCommunityIcons name="book-open-page-variant" size={30} color={colors.onPrimary} />
+          <View style={styles.quickPracticeCopy}>
+            <Text style={[styles.quickPracticeEyebrow, { color: colors.onPrimary }]}>{t("home.quickPractice")}</Text>
+            <Text style={[styles.quickPracticeTitle, { color: colors.onPrimary }]}>{t("home.playFab")}</Text>
+            <Text style={[styles.quickPracticeDescription, { color: colors.onPrimary }]}>
+              {t("home.quickPracticeDescription")}
+            </Text>
+          </View>
+          <MaterialCommunityIcons
+            name={direction === "rtl" ? "arrow-left" : "arrow-right"}
+            size={20}
+            color={colors.onPrimary}
+          />
+        </Pressable>
 
         <View style={styles.progressSection}>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t("home.today")}</Text>
@@ -105,12 +125,12 @@ export function HomeScreen({ navigation }: Props) {
           >
             <View style={styles.progressMetric} accessible accessibilityLabel={streakA11y}>
               <Text style={[styles.progressNumber, { color: colors.textPrimary }]}>{String(streakDays)}</Text>
-              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{streakShort}</Text>
+              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("home.streakStatShort")}</Text>
             </View>
             <View style={[styles.progressDivider, { backgroundColor: colors.outline }]} />
             <View style={styles.progressMetric} accessible accessibilityLabel={correctA11y}>
               <Text style={[styles.progressNumber, { color: colors.textPrimary }]}>{String(correctCount)}</Text>
-              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{correctShort}</Text>
+              <Text style={[styles.progressCaption, { color: colors.textSecondary }]}>{t("home.correctStatShort")}</Text>
             </View>
           </View>
         </View>
@@ -160,13 +180,11 @@ const styles = StyleSheet.create({
     width: "100%",
     flexGrow: 1,
   },
-  hero: {
-    marginBottom: 24,
-  },
   heroRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    marginBottom: 24,
   },
   heroCopy: {
     flex: 1,
@@ -180,15 +198,45 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  greeting: {
-    fontSize: 30,
+  pageTitle: {
+    fontSize: 28,
     lineHeight: 40,
-    fontWeight: "600",
+    fontWeight: "500",
     marginBottom: 4,
   },
   tagline: {
     fontSize: 15,
     lineHeight: 24,
+    fontWeight: "400",
+  },
+  quickPractice: {
+    minHeight: 144,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+    borderRadius: 18,
+    marginBottom: 24,
+  },
+  quickPracticeCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  quickPracticeEyebrow: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: "400",
+    marginBottom: 2,
+  },
+  quickPracticeTitle: {
+    fontSize: 19,
+    lineHeight: 28,
+    fontWeight: "500",
+  },
+  quickPracticeDescription: {
+    fontSize: 14,
+    lineHeight: 22,
     fontWeight: "400",
   },
   progressSection: {
@@ -197,7 +245,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     lineHeight: 26,
-    fontWeight: "600",
+    fontWeight: "500",
     marginBottom: 12,
   },
   progressPanel: {
@@ -205,18 +253,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderRadius: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
     paddingHorizontal: 16,
   },
   progressMetric: {
     flex: 1,
     alignItems: "flex-start",
-    gap: 2,
+    gap: 4,
   },
   progressNumber: {
     fontSize: 28,
     lineHeight: 36,
-    fontWeight: "600",
+    fontWeight: "500",
     fontVariant: ["tabular-nums"],
   },
   progressCaption: {
@@ -256,7 +304,7 @@ const styles = StyleSheet.create({
   modeTitle: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: "600",
+    fontWeight: "500",
   },
   modeHint: {
     fontSize: 14,

@@ -28,7 +28,7 @@ export function ChevronListRow({ icon, label, hint, onPress }: ChevronListRowPro
         },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
+      <MaterialCommunityIcons name={icon} size={20} color={colors.textSecondary} />
       <View style={styles.textCol}>
         <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
         {hint ? (
@@ -37,7 +37,7 @@ export function ChevronListRow({ icon, label, hint, onPress }: ChevronListRowPro
           </Text>
         ) : null}
       </View>
-      <MaterialCommunityIcons name={isRtl ? "chevron-left" : "chevron-right"} size={22} color={colors.textSecondary} />
+      <MaterialCommunityIcons name={isRtl ? "chevron-left" : "chevron-right"} size={20} color={colors.textSecondary} />
     </Pressable>
   );
 }
@@ -46,11 +46,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    marginBottom: 10,
-    borderRadius: 14,
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 12,
     borderWidth: 1,
   },
   textCol: {

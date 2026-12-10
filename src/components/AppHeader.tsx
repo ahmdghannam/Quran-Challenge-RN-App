@@ -51,12 +51,12 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   title: {
-    fontSize: 26,
-    fontWeight: "800",
-    letterSpacing: -0.4,
-    lineHeight: 32,
+    fontSize: 25,
+    fontWeight: "500",
+    lineHeight: 36,
   },
   rtlText: {
     writingDirection: "rtl",
+    letterSpacing: 0,
   },
 });

@@ -124,14 +124,14 @@ const styles = StyleSheet.create({
   },
   loadingTitle: {
     fontSize: 28,
-    fontWeight: "800",
+    fontWeight: "500",
     marginBottom: 8,
     textAlign: "center",
   },
   loadingBody: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "600",
+    fontWeight: "400",
     textAlign: "center",
   },
 });

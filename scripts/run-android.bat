@@ -3,30 +3,41 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 cd /d "%~dp0.." || exit /b 1
 
-if not defined JAVA_HOME (
-    for /f "tokens=2,*" %%A in ('reg query "HKCU\Environment" /v JAVA_HOME 2^>nul') do (
-        if /i "%%A"=="REG_SZ" set "JAVA_HOME=%%B"
-        if /i "%%A"=="REG_EXPAND_SZ" set "JAVA_HOME=%%B"
-    )
-)
+if defined JAVA_HOME call :select_java "%JAVA_HOME%"
+if defined JAVA_HOME goto :java_ready
 
-if not defined JAVA_HOME (
-    for /f "tokens=2,*" %%A in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v JAVA_HOME 2^>nul') do (
-        if /i "%%A"=="REG_SZ" set "JAVA_HOME=%%B"
-        if /i "%%A"=="REG_EXPAND_SZ" set "JAVA_HOME=%%B"
-    )
+set "JAVA_CANDIDATE="
+for /f "tokens=2,*" %%A in ('reg query "HKCU\Environment" /v JAVA_HOME 2^>nul') do (
+    if /i "%%A"=="REG_SZ" set "JAVA_CANDIDATE=%%B"
+    if /i "%%A"=="REG_EXPAND_SZ" set "JAVA_CANDIDATE=%%B"
 )
+if defined JAVA_CANDIDATE call :select_java "%JAVA_CANDIDATE%"
+if defined JAVA_HOME goto :java_ready
 
-if not defined JAVA_HOME (
-    echo Java not found. Install JDK 21 or set JAVA_HOME to a supported JDK.
-    exit /b 1
+set "JAVA_CANDIDATE="
+for /f "tokens=2,*" %%A in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v JAVA_HOME 2^>nul') do (
+    if /i "%%A"=="REG_SZ" set "JAVA_CANDIDATE=%%B"
+    if /i "%%A"=="REG_EXPAND_SZ" set "JAVA_CANDIDATE=%%B"
 )
+if defined JAVA_CANDIDATE call :select_java "%JAVA_CANDIDATE%"
+if defined JAVA_HOME goto :java_ready
 
+for /d %%D in ("%USERPROFILE%\.gradle\jdks\eclipse_adoptium-17-*") do (
+    call :select_java "%%~fD"
+    if defined JAVA_HOME goto :java_ready
+)
+for /d %%D in ("%ProgramFiles%\Microsoft\jdk-17.*" "%ProgramFiles%\Microsoft\jdk-21.*" "%ProgramFiles%\Eclipse Adoptium\jdk-17.*" "%ProgramFiles%\Eclipse Adoptium\jdk-21.*") do (
+    call :select_java "%%~fD"
+    if defined JAVA_HOME goto :java_ready
+)
+call :select_java "%ProgramFiles%\Android\Android Studio\jbr"
+if defined JAVA_HOME goto :java_ready
+
+echo Compatible Java not found. Install JDK 17 or 21, or set JAVA_HOME to one.
+exit /b 1
+
+:java_ready
 for %%I in ("%JAVA_HOME%") do set "JAVA_HOME=%%~fI"
-if not exist "%JAVA_HOME%\bin\java.exe" (
-    echo Java executable not found under "%JAVA_HOME%".
-    exit /b 1
-)
 set "PATH=%JAVA_HOME%\bin;%PATH%"
 
 if not defined ANDROID_HOME (
@@ -89,5 +100,14 @@ echo Android device did not finish booting after about 4 minutes.
 exit /b 1
 
 :run_android
-npm run android
+npm run android -- %*
 exit /b %errorlevel%
+
+:select_java
+set "JAVA_HOME="
+set "JAVA_CANDIDATE=%~1"
+if not exist "%JAVA_CANDIDATE%\bin\java.exe" exit /b 1
+"%JAVA_CANDIDATE%\bin\java.exe" -version 2>&1 | "%SystemRoot%\System32\findstr.exe" /r /c:"version.*17\." /c:"version.*21\." >nul
+if errorlevel 1 exit /b 1
+set "JAVA_HOME=%JAVA_CANDIDATE%"
+exit /b 0
