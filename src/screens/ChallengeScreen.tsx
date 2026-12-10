@@ -11,9 +11,11 @@ import {
   type NativeSyntheticEvent,
   Platform,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   View,
+  type ViewInstance,
 } from "react-native";
 import * as Sharing from "expo-sharing";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -67,7 +69,7 @@ export function ChallengeScreen({ route, navigation }: Props) {
   const [targetWord, setTargetWord] = useState<string | null>(null);
   const [maskedLine, setMaskedLine] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const shareCardRef = useRef<View | null>(null);
+  const shareCardRef = useRef<ViewInstance | null>(null);
   const pulse = useSharedValue(1);
   const sessionTotal = route.params.sessionTotal;
   const isSession = typeof sessionTotal === "number" && sessionTotal > 0;
@@ -332,12 +334,12 @@ export function ChallengeScreen({ route, navigation }: Props) {
 
   const safeInsets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance | null>(null);
   const scrollYRef = useRef(0);
   const progressMetricsRef = useRef({ y: 0, h: 0 });
   const floatingTimerShownRef = useRef(false);
   const [showFloatingTimer, setShowFloatingTimer] = useState(false);
-  const answerSectionRef = useRef<View>(null);
+  const answerSectionRef = useRef<ViewInstance | null>(null);
   const answerFocusedRef = useRef(false);
   const floatShown = useSharedValue(0);
 

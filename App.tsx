@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import type { InitialState } from "@react-navigation/native";
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { isEdgeToEdge } from "react-native-is-edge-to-edge";
 import * as Notifications from "expo-notifications";
 import { PaperProvider } from "react-native-paper";
 import * as NavigationBar from "expo-navigation-bar";
+import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { linking } from "./src/navigation/linking";
@@ -67,21 +67,16 @@ function AppContent() {
     void SystemUI.setBackgroundColorAsync("transparent");
 
     if (Platform.OS === "android") {
-      void NavigationBar.setButtonStyleAsync(themeMode === "dark" ? "light" : "dark");
-      if (!isEdgeToEdge()) {
-        void NavigationBar.setBackgroundColorAsync(colors.surface);
-      }
+      NavigationBar.setStyle(themeMode === "dark" ? "light" : "dark");
     }
-  }, [colors.surface, themeMode]);
+  }, [themeMode]);
 
   return (
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
         <View style={[styles.appRoot, { direction }]}>
           <StatusBar
-            translucent
-            backgroundColor="transparent"
-            barStyle={themeMode === "dark" ? "light-content" : "dark-content"}
+            style={themeMode === "dark" ? "light" : "dark"}
           />
           {bootstrap === "loading" ? (
             <View style={styles.loadingShell}>

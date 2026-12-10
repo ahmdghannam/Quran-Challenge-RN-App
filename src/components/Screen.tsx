@@ -14,6 +14,7 @@ import {
   NativeSyntheticEvent,
   Platform,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   View,
 } from "react-native";
@@ -46,7 +47,7 @@ type ScreenProps = PropsWithChildren<{
   /** Fires for every scroll tick (use with `scrollViewRef` for custom scroll UX). */
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   /** Receive the inner `ScrollView` ref for imperative scroll (e.g. keyboard focus). */
-  scrollViewRef?: Ref<ScrollView>;
+  scrollViewRef?: Ref<ScrollViewInstance>;
   /** Renders above scroll content; use `pointerEvents` on children so touches pass through empty areas. */
   overlay?: ReactNode;
 }>;
@@ -72,18 +73,18 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const screenTopInset = useScreenTopInset();
   const bottomInset = respectBottomInset ? insets.bottom : 0;
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollResetPrevRef = useRef<typeof scrollResetKey>(undefined);
   const [appBarElevated, setAppBarElevated] = useState(false);
 
   const assignScrollRef = useCallback(
-    (node: ScrollView | null) => {
+    (node: ScrollViewInstance | null) => {
       scrollRef.current = node;
       const r = scrollViewRef;
       if (typeof r === "function") {
         r(node);
       } else if (r != null) {
-        (r as MutableRefObject<ScrollView | null>).current = node;
+        (r as MutableRefObject<ScrollViewInstance | null>).current = node;
       }
     },
     [scrollViewRef],
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   overlayShell: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 20,
   },
 });

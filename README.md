@@ -22,4 +22,4 @@ Then press **i** (iOS simulator), **a** (Android emulator), or scan the QR code 
 
 ## Stack (short)
 
-Expo ~54, React Navigation, React Native Paper, AsyncStorage, Expo Notifications.
+Expo SDK 58 (React Native 0.88), React Navigation, React Native Paper, AsyncStorage, Expo Notifications.
