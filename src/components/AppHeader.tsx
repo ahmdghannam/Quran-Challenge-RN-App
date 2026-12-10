@@ -13,33 +13,49 @@ type AppHeaderProps = {
 export function AppHeader({ title, onBack, rightIcon, onRightPress }: AppHeaderProps) {
   const { colors, isRtl, direction } = useAppPreferences();
   return (
-    <View style={styles.row}>
-      <View style={[styles.side, styles.sideStart]}>
-        {onBack ? <IconButton icon={isRtl ? "arrow-right" : "arrow-left"} size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
+    <View style={styles.header}>
+      <View style={styles.row}>
+        <View style={[styles.side, styles.sideStart]}>
+          {onBack ? <IconButton icon={isRtl ? "arrow-right" : "arrow-left"} size={22} onPress={onBack} iconColor={colors.textPrimary} /> : null}
+        </View>
+        <View style={styles.center}>
+          <Text
+            variant="titleLarge"
+            style={[
+              styles.title,
+              { color: colors.textPrimary, letterSpacing: direction === "rtl" ? 0 : undefined },
+              getDirectionalTextStyle(direction),
+              { textAlign: "center" },
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
+        <View style={[styles.side, styles.sideEnd]}>{rightIcon ? <IconButton icon={rightIcon} size={20} onPress={onRightPress} iconColor={colors.textPrimary} /> : null}</View>
       </View>
-      <View style={styles.center}>
-        <Text
-          variant="titleLarge"
-          style={[
-            styles.title,
-            { color: colors.textPrimary, letterSpacing: direction === "rtl" ? 0 : undefined },
-            getDirectionalTextStyle(direction),
-          ]}
-        >
-          {title}
-        </Text>
-      </View>
-      <View style={[styles.side, styles.sideEnd]}>{rightIcon ? <IconButton icon={rightIcon} size={20} onPress={onRightPress} iconColor={colors.textPrimary} /> : null}</View>
+      <View style={[styles.divider, { backgroundColor: colors.outline }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  header: {
+    width: "100%",
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 0,
     paddingTop: 2,
+    width: "100%",
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginTop: 4,
+    marginHorizontal: 8,
+    opacity: 0.65,
   },
   side: {
     width: 48,
@@ -62,5 +78,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: "500",
     lineHeight: 36,
+    width: "100%",
+    textAlign: "center",
   },
 });
